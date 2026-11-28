@@ -60,7 +60,7 @@
   --fs-lg: 18px;
 
   /* Layout */
-  --sidebar-w: 256px;
+  --sidebar-w: 176px;
   --control-h: 34px;
   --shadow-sm: 0 1px 2px rgba(2, 47, 42, 0.04);
   --shadow-md: 0 10px 30px rgba(2, 47, 42, 0.12);
@@ -86,6 +86,12 @@
 }
 
 /* ---------- 2. BASE ---------- */
+/* Always keep the scrollbar's space, so short pages (no scrollbar) and long
+   pages (scrollbar) are the same width and the top bar doesn't shift */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--font);
   font-size: var(--fs-base);
@@ -195,7 +201,7 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: 0 var(--sp-5) 0 var(--sp-3);
+  padding: 0 var(--sp-5) 0 14px; /* menu icon lines up with the sidebar icons */
   background: var(--c-surface);
   border-bottom: 1px solid var(--c-border);
   backdrop-filter: blur(10px);
@@ -273,29 +279,6 @@ code {
   font-weight: 600;
   color: var(--c-ink);
   white-space: nowrap;
-}
-
-.profile-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.profile-name {
-  max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--c-forest);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.profile-copy .profile-role {
-  margin-top: 3px;
-  color: var(--c-muted);
-  font-size: var(--fs-xs);
-  font-weight: 500;
 }
 
 .profile-icon {
@@ -560,7 +543,7 @@ code {
 
 /* Narrow screens: icon only */
 @media (max-width: 575px) {
-  .profile-copy {
+  .profile-role {
     display: none;
   }
 }
@@ -719,20 +702,112 @@ code {
 }
 
 /* Desktop: the menu button switches between the full sidebar and an
-   icon-only rail (remembered per browser). The rail keeps every section one
-   click away instead of hiding navigation completely. */
-@media (min-width: 1200px) {
-  body.sidebar-anim .sidebar {
-    transition: width 0.25s ease;
-  }
+   icon-only rail (remembered per browser). Everything animates together with
+   one timing (--sb-t): the sidebar width, each row's width (so the active
+   highlight grows out from the icon to the full row and shrinks back), the
+   label fade, the orange marker and the hover background.
+   Geometry: icons never move. Rows are inset 12px from the sidebar edge
+   and each icon sits 10px into its row, so icons are 22px from the edge
+   open or closed, which centres them in the 64px rail. Only the row's
+   width changes: full row open, 40px icon box in the rail. */
+:root {
+  --sb-t: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-  body.sidebar-collapsed .sidebar {
-    width: 76px;
+.sidebar .nav-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 1200px) {
+  .sidebar {
     overflow: hidden;
   }
 
+  body.sidebar-anim .sidebar {
+    transition: width var(--sb-t);
+  }
+
+  body.sidebar-anim .sidebar .nav-link-item,
+  body.sidebar-anim .sidebar .nav-group-toggle {
+    transition: width var(--sb-t), margin var(--sb-t), background-color var(--sb-t),
+      color var(--sb-t), transform var(--sb-t);
+  }
+
+  body.sidebar-anim .sidebar .nav-icon {
+    transition: color var(--sb-t);
+  }
+
+  /* Labels fade in a moment after the rows start growing, and out at once */
+  body.sidebar-anim .sidebar .nav-text,
+  body.sidebar-anim .sidebar .nav-chevron {
+    transition: opacity var(--sb-t) 0.06s, transform 0.2s;
+  }
+
+  body.sidebar-anim .sidebar .nav-link-item.active::before,
+  body.sidebar-anim .sidebar .nav-group-toggle.has-active::before {
+    transition: top var(--sb-t), bottom var(--sb-t), opacity var(--sb-t);
+  }
+
+  body.sidebar-anim .sidebar .nav-label {
+    transition: height var(--sb-t), margin var(--sb-t), color var(--sb-t), background-color var(--sb-t);
+  }
+
+  /* Top-level rows (not group sub-links) */
+  .sidebar-nav > .nav-link-item,
+  .sidebar-nav > .nav-group-toggle,
+  .sidebar-footer > .nav-link-item {
+    width: calc(100% - 16px);
+    margin-left: 8px;
+  }
+
+  /* Section heading lines up with the icons */
+  .sidebar .nav-label {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .sidebar .nav-label {
+    height: 14px;
+    line-height: 14px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* ---- Rail ---- */
+  body.sidebar-collapsed .sidebar {
+    width: 64px;
+  }
+
+  body.sidebar-collapsed .sidebar .sidebar-nav {
+    overflow-x: hidden;
+    scrollbar-width: none; /* a scrollbar would push the icons off centre */
+  }
+
+  body.sidebar-collapsed .sidebar .sidebar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  body.sidebar-collapsed .sidebar-nav > .nav-link-item,
+  body.sidebar-collapsed .sidebar-nav > .nav-group-toggle,
+  body.sidebar-collapsed .sidebar-footer > .nav-link-item {
+    width: 40px;
+    overflow: hidden;
+  }
+
+  body.sidebar-collapsed .sidebar .nav-link-item:hover,
+  body.sidebar-collapsed .sidebar .nav-group-toggle:hover {
+    transform: none; /* keep icons centred */
+  }
+
   body.sidebar-collapsed .sidebar .nav-text,
-  body.sidebar-collapsed .sidebar .nav-chevron,
+  body.sidebar-collapsed .sidebar .nav-chevron {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
   body.sidebar-collapsed .sidebar .collapse {
     display: none !important;
   }
@@ -741,14 +816,15 @@ code {
   body.sidebar-collapsed .sidebar .nav-label {
     height: 1px;
     margin: var(--sp-3) 14px;
-    background: rgba(255, 255, 255, 0.12);
+    color: transparent;
+    background-color: rgba(255, 255, 255, 0.12);
   }
 
-  body.sidebar-collapsed .sidebar .nav-link-item,
-  body.sidebar-collapsed .sidebar .nav-group-toggle {
-    justify-content: center;
-    padding: 8px 0;
-    gap: 0;
+  /* Active marker: a shorter bar beside the icon-sized highlight */
+  body.sidebar-collapsed .sidebar .nav-link-item.active::before,
+  body.sidebar-collapsed .sidebar .nav-group-toggle.has-active::before {
+    top: 10px;
+    bottom: 10px;
   }
 
   /* A group that holds the current page stays highlighted in the rail */
@@ -756,7 +832,7 @@ code {
     background: rgba(255, 255, 255, 0.11);
   }
 
-  body.sidebar-collapsed .sidebar .nav-group-toggle.has-active::before {
+  .sidebar .nav-group-toggle.has-active::before {
     content: "";
     position: absolute;
     left: 0;
@@ -765,10 +841,56 @@ code {
     width: 3px;
     border-radius: 0 3px 3px 0;
     background: var(--c-orange);
+    opacity: 0;
   }
 
-  body.sidebar-collapsed .sidebar .nav-icon {
-    font-size: 16px;
+  body.sidebar-collapsed .sidebar .nav-group-toggle.has-active::before {
+    opacity: 1;
+  }
+}
+
+/* Page change: on click the highlight slides from the current row to the
+   clicked one (up or down) while the page opens. Colour and corners are
+   copied from the active row by app.js. transform only, so the browser can
+   animate it without re-laying out the sidebar every frame. */
+.nav-ghost {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 0.32s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.nav-ghost::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--c-orange);
+}
+
+@media (min-width: 1200px) {
+  body.sidebar-collapsed .nav-ghost::before {
+    top: 10px;
+    bottom: 10px;
+  }
+}
+
+.sidebar .nav-link-item.is-arriving {
+  background: transparent !important;
+}
+
+.sidebar .nav-link-item.is-arriving::before {
+  content: none; /* instant on/off, so the marker doesn't blink at hand-over */
+}
+
+@media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
+  body.sidebar-anim .sidebar,
+  body.sidebar-anim .sidebar * {
+    transition: none !important;
   }
 }
 
@@ -788,12 +910,11 @@ code {
 }
 
 .sidebar-nav {
+  position: relative; /* positions the sliding highlight (.nav-ghost) */
   flex: 1;
   overflow-y: auto;
   margin: 0 -4px;
   padding: 0 4px var(--sp-2);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 .nav-label {
@@ -938,6 +1059,141 @@ code {
 .nav-sub .nav-link-item:hover .nav-sub-icon,
 .nav-sub .nav-link-item.active .nav-sub-icon {
   color: #fff;
+}
+
+/* ---- Current page: marker on the sidebar's edge ----
+   The current page has no background box: its label turns white and bold
+   and a rounded orange bar sits flush against the sidebar's left edge (open,
+   collapsed and in the phone drawer). Rows keep their soft hover background.
+   For the bar to touch the edge, the sidebar has no side padding; the rows
+   carry the spacing instead. Rows are inset 12px and icons sit 22px from the
+   edge, which also centres them in the 64px collapsed rail. */
+.sidebar {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar-nav {
+  margin: 0;
+  padding: 0 0 var(--sp-2);
+}
+
+.sidebar-footer {
+  margin: var(--sp-2) 6px 0;
+  padding: var(--sp-3) 0 0;
+}
+
+.sidebar-nav > .nav-link-item,
+.sidebar-nav > .nav-group-toggle {
+  width: calc(100% - 24px);
+  margin-left: 12px;
+}
+
+.sidebar-footer > .nav-link-item {
+  width: calc(100% - 12px);
+  margin-left: 6px;
+}
+
+.sidebar .nav-label {
+  margin-left: 22px;
+  margin-right: 22px;
+}
+
+.sidebar .nav-link-item.active,
+.sidebar .nav-link-item.active:hover {
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.sidebar-nav > .nav-link-item.active::before,
+.sidebar-nav > .nav-group-toggle.has-active::before {
+  left: -12px; /* the row starts 12px in: this puts the bar on the edge */
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+}
+
+@media (min-width: 1200px) {
+  /* Rail: no clipping, or the edge bar would be cut off; the label is
+     already zero-width and invisible */
+  body.sidebar-collapsed .sidebar-nav > .nav-link-item,
+  body.sidebar-collapsed .sidebar-nav > .nav-group-toggle,
+  body.sidebar-collapsed .sidebar-footer > .nav-link-item {
+    overflow: visible;
+    gap: 0;
+  }
+
+  body.sidebar-anim .sidebar .nav-link-item,
+  body.sidebar-anim .sidebar .nav-group-toggle {
+    transition: width var(--sb-t), gap var(--sb-t), background-color var(--sb-t),
+      color var(--sb-t), transform var(--sb-t);
+  }
+
+  body.sidebar-collapsed .sidebar .nav-label {
+    margin: var(--sp-3) 18px;
+  }
+
+  body.sidebar-collapsed .sidebar .nav-group-toggle.has-active {
+    background: transparent;
+  }
+}
+
+/* Hover and current-page backgrounds run edge to edge across the sidebar.
+   They're drawn by ::after, which reaches 12px past each side of the row
+   (the rows are inset 12px), behind the row's icon and label. */
+.sidebar-nav > .nav-link-item,
+.sidebar-nav > .nav-group-toggle,
+.sidebar-footer > .nav-link-item {
+  isolation: isolate; /* keeps the ::after background behind the content */
+  background: transparent !important;
+}
+
+.sidebar-nav > .nav-link-item::after,
+.sidebar-nav > .nav-group-toggle::after,
+.sidebar-footer > .nav-link-item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  right: -12px;
+  z-index: -1;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--sb-t);
+}
+
+.sidebar-nav > .nav-link-item:hover::after,
+.sidebar-nav > .nav-group-toggle:hover::after,
+.sidebar-footer > .nav-link-item:hover::after {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-nav > .nav-link-item.active::after {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 1200px) {
+  /* Rail: a group holding the current page keeps its background */
+  body.sidebar-collapsed .sidebar-nav > .nav-group-toggle.has-active::after {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* During a page change the moving copy carries the background and bar */
+.sidebar .nav-link-item.is-arriving::after {
+  background: transparent !important;
+  transition: none;
+}
+
+.nav-ghost::before {
+  left: 0; /* the copy itself already spans edge to edge */
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
 }
 
 /* ---------- 5. CARDS & PANELS ---------- */
@@ -1364,20 +1620,6 @@ textarea.form-control {
   padding-inline: 14px;
 }
 
-/* Hint that a wide table scrolls sideways (visible thin scrollbar) */
-.table-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--c-border-2) transparent;
-}
-
-.table-scroll::-webkit-scrollbar {
-  height: 8px;
-}
-
-.table-scroll::-webkit-scrollbar-thumb {
-  background: var(--c-border-2);
-  border-radius: 4px;
-}
 
 .filter-bar .form-select {
   min-width: 180px;
@@ -1721,7 +1963,6 @@ textarea.form-control {
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
 }
 
 .module-tabs .nav-link {
@@ -2335,12 +2576,12 @@ a.report-row:hover .report-row-title {
 
 .nav-link-item,
 .nav-group-toggle {
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background-color var(--sb-t), color var(--sb-t), transform var(--sb-t);
 }
 
 .nav-link-item:hover,
 .nav-group-toggle:hover {
-  transform: translateX(1px);
+  transform: none;
 }
 
 .card {
@@ -3267,6 +3508,511 @@ a.stat-card:hover {
   .modal.fade .modal-dialog {
     transform: none;
     transition: none;
+  }
+}
+
+/* ---------- BUTTON MOTION ----------
+   Smooth, slightly springy hover and press for the regular buttons:
+   Bootstrap .btn variants (primary, outline, danger, success, light...) and
+   .btn-pill (modal Cancel / Log Out / Delete). Hover lifts 3px and scales
+   1.02 with a deeper version of the system's shadow; pressing settles back
+   to 0.98. Colours, borders, type and radius stay as defined above.
+   The table's icon buttons (.btn-icon-action) don't lift or zoom: they only
+   change colour and slide their label out (see below).
+   Hover effects apply to real mouse pointers only, so touch screens don't
+   get "stuck" lifted buttons. */
+:root {
+  --btn-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --btn-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --btn-lift-shadow: 0 6px 14px -4px rgba(2, 47, 42, 0.18), 0 2px 4px rgba(2, 47, 42, 0.06);
+  --btn-lift-shadow-solid: 0 8px 18px -6px rgba(2, 47, 42, 0.38), 0 2px 5px rgba(2, 47, 42, 0.12);
+  --btn-lift-shadow-danger: 0 8px 18px -6px rgba(180, 35, 24, 0.36), 0 2px 5px rgba(180, 35, 24, 0.1);
+}
+
+.btn:not(.btn-link):not(.btn-close),
+.btn-pill {
+  --bs-btn-focus-box-shadow: none; /* replaced by the outline below */
+  transition: transform 0.3s var(--btn-spring), box-shadow 0.3s ease,
+    background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Icons inside buttons can move (inline elements can't be transformed) */
+.btn > .bi,
+.btn-pill > .bi {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn:not(.btn-link):not(.btn-close), .btn-pill):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--btn-lift-shadow);
+  }
+
+  :is(.btn-primary, .btn-success, .btn-dark, .btn-pill-primary):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
+    box-shadow: var(--btn-lift-shadow-solid);
+  }
+
+  :is(.btn-danger, .btn-pill-danger):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
+    box-shadow: var(--btn-lift-shadow-danger);
+  }
+
+  /* Forward / action icons nudge ahead (add data-icon-move to any other) */
+  :is(.btn, .btn-pill):hover:not(:disabled):not(.disabled) > :is(.bi-arrow-right, .bi-arrow-right-short, .bi-chevron-right,
+    .bi-arrow-up-right, .bi-box-arrow-up-right, .bi-box-arrow-right, .bi-box-arrow-in-right, .bi-send, [data-icon-move]) {
+    transform: translateX(4px);
+  }
+
+  /* Table icon buttons: the existing soft hover shadow, no movement */
+  .btn-icon-action:hover:not(:disabled):not([aria-busy="true"]) {
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Pressed: back down, slightly smaller, quick */
+:is(.btn:not(.btn-link):not(.btn-close), .btn-pill):active:not(:disabled):not(.disabled):not([aria-busy="true"]) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+  transition-duration: 0.1s;
+}
+
+/* Keyboard focus: the system's green (red on danger buttons) */
+:is(.btn:not(.btn-close), .btn-pill, .btn-icon-action):focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 3px;
+}
+
+:is(.btn-danger, .btn-outline-danger, .btn-pill-danger, .btn-icon-action.is-danger):focus-visible {
+  outline-color: var(--tone-red);
+}
+
+/* Disabled or busy: no movement, no shadow; existing disabled colours stay */
+:is(.btn, .btn-pill, .btn-icon-action):is(:disabled, .disabled, [aria-busy="true"]) {
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-pill:disabled,
+.btn-icon-action:disabled {
+  opacity: 0.65;
+}
+
+/* ---- Icon buttons in tables: icon only, label slides out on hover/focus ----
+   Each button grows evenly to both sides from its centre: the buttons are
+   centred in the actions cell, which reserves room for one open label, so
+   the neighbours move apart by the same amount and the table never reflows. */
+.btn-icon-action {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 30px;
+  max-width: 30px;
+  padding: 0 7px;
+  gap: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.28s var(--btn-ease), padding 0.28s var(--btn-ease), gap 0.28s var(--btn-ease),
+    box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+a.btn-icon-action {
+  text-decoration: none;
+}
+
+/* IDs like PRG-2026-001 stay on one line next to the wider Actions column */
+.table td code {
+  white-space: nowrap;
+}
+
+.btn-icon-action > .bi {
+  flex: 0 0 14px;
+  width: 14px;
+  text-align: center;
+}
+
+.btn-icon-action .btn-label {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  transition: max-width 0.28s var(--btn-ease), opacity 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-icon-action:is(:hover, :focus-visible):not(:disabled):not(.is-loading) {
+    max-width: 116px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .btn-icon-action:is(:hover, :focus-visible):not(:disabled):not(.is-loading) .btn-label {
+    max-width: 66px;
+    opacity: 1;
+    transition-delay: 0s, 0.05s;
+  }
+
+  /* Room for one open label (66px + 6px gap + 3px padding each side) */
+  .table-actions .row-actions {
+    justify-content: center;
+    --n: 1;
+    min-width: calc(var(--n) * 30px + (var(--n) - 1) * 4px + 80px);
+  }
+
+  th.table-actions,
+  td.table-actions {
+    text-align: center;
+  }
+
+  .table-actions .row-actions:has(> :nth-child(2)) { --n: 2; }
+  .table-actions .row-actions:has(> :nth-child(3)) { --n: 3; }
+  .table-actions .row-actions:has(> :nth-child(4)) { --n: 4; }
+}
+
+/* Touch screens: square, finger-sized, icon only (the name is still read
+   out from aria-label) */
+@media (hover: none), (pointer: coarse) {
+  .btn-icon-action {
+    width: 36px;
+    min-width: 36px;
+    max-width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .btn-icon-action .btn-label {
+    display: none;
+  }
+}
+
+/* ---- Loading (set by app.js on submit) ----
+   The contents turn invisible but keep their space, and a small spinner sits
+   in the middle, so the button keeps its exact width. */
+:is(.btn, .btn-pill, .btn-icon-action).is-loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+:is(.btn, .btn-pill, .btn-icon-action).is-loading > * {
+  visibility: hidden;
+}
+
+:is(.btn, .btn-pill, .btn-icon-action).is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  border: 2px solid var(--btn-spin, var(--c-primary));
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+:is(.btn-primary, .btn-success, .btn-danger, .btn-dark, .btn-pill-primary, .btn-pill-danger) {
+  --btn-spin: #fff;
+}
+
+:is(.btn-outline-danger, .btn-icon-action.is-danger) {
+  --btn-spin: var(--tone-red);
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .btn-pill, .btn-icon-action),
+  :is(.btn, .btn-pill, .btn-icon-action):is(:hover, :active),
+  :is(.btn, .btn-pill) > .bi {
+    transform: none !important;
+  }
+
+  :is(.btn, .btn-pill, .btn-icon-action) {
+    transition: max-width 0.28s ease, padding 0.28s ease, gap 0.28s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-icon-action .btn-label {
+    transition: none;
+  }
+
+  :is(.btn, .btn-pill, .btn-icon-action).is-loading::after {
+    animation-duration: 1.6s;
+  }
+}
+
+/* Table data: every cell left-aligned, numbers included (headings above
+   stay centred; the Actions buttons stay centred so they can open evenly) */
+.table > tbody > tr > td,
+.table > tbody > tr > td.num,
+.table > tfoot > tr > td,
+.table > tfoot > tr > td.num,
+.table > tfoot > tr > th {
+  text-align: left;
+}
+
+/* Table title row: every column heading centred */
+.table > thead > tr > th,
+.table > thead > tr > th.num,
+.table > thead > tr > th.table-actions {
+  text-align: center;
+}
+
+/* ---------- SCROLLBARS: one thin, subtle style everywhere ----------
+   Replaces the browser's default bars (page, tables, tabs, sidebar, modals).
+   Chrome, Edge and Safari use ::-webkit-scrollbar; Firefox uses the
+   standard properties (only set there, because in Chrome they would switch
+   the custom bar back to the default one). */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(2, 47, 42, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 47, 42, 0.3);
+}
+
+/* Light bar on the dark sidebar */
+.sidebar ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sidebar ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(2, 47, 42, 0.2) transparent;
+  }
+
+  .sidebar,
+  .sidebar * {
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+}
+
+/* ---------- TOASTS (public/assets/js/toast.js) ----------
+   Top-right stack, newest on top. Each toast is a grid row that grows from
+   0 to its height (so the others slide down) while its card slides in from
+   the screen edge with a small scale/fade; closing runs the same in reverse.
+   The progress bar's animation is the timer: pausing it pauses the toast. */
+.mao-toasts {
+  position: fixed;
+  top: var(--toast-top, 16px);
+  right: 16px;
+  z-index: 1090; /* above modals and dropdowns */
+  width: min(330px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  pointer-events: none; /* clicks pass through the gaps */
+}
+
+.mao-toast {
+  --toast-tone: var(--tone-blue);
+  --toast-tone-bg: var(--tone-blue-bg);
+  display: grid;
+  grid-template-rows: 1fr;
+  pointer-events: auto;
+  transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.mao-toast-success { --toast-tone: var(--tone-green); --toast-tone-bg: var(--tone-green-bg); }
+.mao-toast-warning { --toast-tone: var(--tone-amber); --toast-tone-bg: var(--tone-amber-bg); }
+.mao-toast-error   { --toast-tone: var(--tone-red);   --toast-tone-bg: var(--tone-red-bg); }
+
+.mao-toast.is-entering,
+.mao-toast.is-leaving {
+  grid-template-rows: 0fr;
+}
+
+.mao-toast.is-leaving {
+  transition-delay: 0.16s; /* card slides out first, then the gap closes */
+  pointer-events: none;
+}
+
+.mao-toast-clip {
+  min-height: 0;
+  padding-bottom: 10px; /* space between toasts; collapses with the toast */
+}
+
+/* While the slot grows or shrinks, clip vertically only, so the card can
+   still slide in from beyond the screen edge */
+.mao-toast:not(.is-shown) .mao-toast-clip {
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.mao-toast-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 12px 16px 14px;
+  background: var(--c-surface, #fff);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(2, 47, 42, 0.14), 0 2px 6px rgba(2, 47, 42, 0.06);
+  overflow: hidden; /* rounds the progress bar */
+  transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s, opacity 0.3s ease 0.05s;
+}
+
+.mao-toast.is-entering .mao-toast-card,
+.mao-toast.is-leaving .mao-toast-card {
+  transform: translateX(calc(100% + 24px)) scale(0.96);
+  opacity: 0;
+}
+
+.mao-toast.is-leaving .mao-toast-card {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1), opacity 0.24s ease;
+}
+
+.mao-toast-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--toast-tone-bg);
+  color: var(--toast-tone);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.mao-toast-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.mao-toast-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--c-ink);
+}
+
+.mao-toast-message {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-muted);
+  overflow-wrap: anywhere;
+}
+
+.mao-toast-close {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  margin: -3px -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mao-toast-close:hover {
+  background: #f1f3f2;
+  color: var(--c-ink);
+}
+
+.mao-toast-close:focus-visible {
+  outline: 2px solid var(--toast-tone);
+  outline-offset: 1px;
+}
+
+.mao-toast-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--toast-tone-bg);
+}
+
+.mao-toast-progress span {
+  display: block;
+  height: 100%;
+  background: var(--toast-tone);
+  transform-origin: left center;
+  animation: mao-toast-progress linear forwards;
+}
+
+.mao-toast.is-paused .mao-toast-progress span {
+  animation-play-state: paused;
+}
+
+@keyframes mao-toast-progress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+
+/* Phones: full width under the top bar */
+@media (max-width: 575px) {
+  .mao-toasts {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .mao-toast-card {
+    padding: 12px 10px 14px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mao-toast,
+  .mao-toast.is-leaving,
+  .mao-toast-card,
+  .mao-toast.is-leaving .mao-toast-card {
+    transition: opacity 0.15s linear;
+    transition-delay: 0s;
+  }
+
+  .mao-toast.is-entering,
+  .mao-toast.is-leaving {
+    grid-template-rows: 1fr;
+  }
+
+  .mao-toast.is-entering .mao-toast-card,
+  .mao-toast.is-leaving .mao-toast-card {
+    transform: none;
+  }
+}
+
+@media print {
+  .mao-toasts {
+    display: none !important;
   }
 }
 

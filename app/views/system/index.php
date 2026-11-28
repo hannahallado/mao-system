@@ -36,13 +36,13 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         ['label' => 'Status', 'render' => fn ($u) => $u['is_active'] ? Ui::badge('Active', 'success') : Ui::badge('Deactivated', 'muted')],
         ['label' => 'Actions', 'class' => 'table-actions', 'render' => function ($u) {
             $id = (int) $u['id'];
-            $html = '<div class="row-actions"><button type="button" class="btn-icon-action" title="Edit" aria-label="Edit ' . e($u['full_name']) . '" data-user-action="edit" data-id="' . $id . '"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>';
+            $html = '<div class="row-actions"><button type="button" class="btn-icon-action" aria-label="Edit ' . e($u['full_name']) . '" data-user-action="edit" data-id="' . $id . '"><i class="bi bi-pencil-square" aria-hidden="true"></i><span class="btn-label">Edit</span></button>';
             if ($id !== Auth::id()) {
                 $html .= '<form method="post" action="' . e(url('/system/users/' . $id . '/status')) . '" class="d-inline">' . Csrf::field()
-                    . '<button type="submit" class="btn-icon-action' . ($u['is_active'] ? ' is-danger' : '') . '" title="' . ($u['is_active'] ? 'Deactivate' : 'Reactivate') . '"'
+                    . '<button type="submit" class="btn-icon-action' . ($u['is_active'] ? ' is-danger' : '') . '"'
                     . ' aria-label="' . ($u['is_active'] ? 'Deactivate ' : 'Reactivate ') . e($u['full_name']) . '"'
                     . ' data-confirm="' . e(($u['is_active'] ? 'Deactivate ' : 'Reactivate ') . $u['full_name'] . '?') . '">'
-                    . '<i class="bi bi-' . ($u['is_active'] ? 'person-slash' : 'person-check') . '" aria-hidden="true"></i></button></form>';
+                    . '<i class="bi bi-' . ($u['is_active'] ? 'person-slash' : 'person-check') . '" aria-hidden="true"></i><span class="btn-label">' . ($u['is_active'] ? 'Deactivate' : 'Reactivate') . '</span></button></form>';
             }
             return $html . '</div>';
         }],
@@ -224,26 +224,26 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
                 <?php else: ?>
                     <div class="table-scroll">
                         <table class="table mb-0">
-                            <thead><tr><th>File</th><th>Created</th><th class="num">Size</th><th>Actions</th></tr></thead>
+                            <thead><tr><th>File</th><th>Created</th><th class="num">Size</th><th class="table-actions">Actions</th></tr></thead>
                             <tbody>
                                 <?php foreach ($storedBackups as $b): ?>
                                     <tr>
                                         <td><code><?= e($b['file']) ?></code></td>
                                         <td><?= e(date('M j, Y g:i A', $b['created'])) ?></td>
                                         <td class="num"><?= number_format($b['size_kb']) ?> KB</td>
-                                        <td>
-                                            <div class="d-flex flex-wrap gap-1">
-                                                <form method="post" action="<?= url('/system/backup') ?>" data-no-loading>
+                                        <td class="table-actions">
+                                            <div class="row-actions">
+                                                <form method="post" action="<?= url('/system/backup') ?>" class="d-inline" data-no-loading>
                                                     <?= Csrf::field() ?>
                                                     <input type="hidden" name="mode" value="verify">
                                                     <input type="hidden" name="file" value="<?= e($b['file']) ?>">
-                                                    <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-shield-check" aria-hidden="true"></i> Verify</button>
+                                                    <?= Ui::action('Verify', 'shield-check', ['type' => 'submit', 'aria' => 'Verify ' . $b['file']]) ?>
                                                 </form>
-                                                <form method="post" action="<?= url('/system/backup') ?>" data-confirm-restore>
+                                                <form method="post" action="<?= url('/system/backup') ?>" class="d-inline" data-confirm-restore>
                                                     <?= Csrf::field() ?>
                                                     <input type="hidden" name="mode" value="restore">
                                                     <input type="hidden" name="file" value="<?= e($b['file']) ?>">
-                                                    <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restore</button>
+                                                    <?= Ui::action('Restore', 'arrow-counterclockwise', ['type' => 'submit', 'danger' => true, 'aria' => 'Restore ' . $b['file']]) ?>
                                                 </form>
                                             </div>
                                         </td>

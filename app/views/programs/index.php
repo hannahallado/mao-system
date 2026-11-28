@@ -10,9 +10,10 @@ $columns = [
         ? e(format_date($r['start_date'], 'M d, Y') ?: '?') . ' &ndash; ' . e(format_date($r['end_date'], 'M d, Y') ?: 'open') : '<span class="text-muted">&mdash;</span>'],
     ['label' => 'Beneficiaries', 'class' => 'num', 'render' => fn ($r) => e($r['served_count']) . ' served / ' . e($r['beneficiary_count']) . ($r['target_beneficiaries'] !== null ? ' of ' . e($r['target_beneficiaries']) . ' target' : '')],
     ['label' => 'Status', 'render' => fn ($r) => Ui::statusBadge($r['status'], Program::STATUSES[$r['status']] ?? null)],
-    ['label' => '', 'class' => 'table-actions', 'render' => fn ($r) =>
-        '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/programs/' . $r['id'])) . '">View</a>'
-      . (Auth::isAgriculturist() ? ' <a class="btn btn-outline-secondary btn-sm" href="' . e(url('/programs/' . $r['id'] . '/edit')) . '">Edit</a>' : '')],
+    ['label' => 'Actions', 'class' => 'table-actions', 'render' => fn ($r) => Ui::actions(
+        Ui::action('View', 'eye', ['href' => url('/programs/' . $r['id']), 'aria' => 'View ' . $r['name']]),
+        Auth::isAgriculturist() ? Ui::action('Edit', 'pencil-square', ['href' => url('/programs/' . $r['id'] . '/edit'), 'aria' => 'Edit ' . $r['name']]) : ''
+    )],
 ];
 
 $createBtn = Auth::isAgriculturist() ? '<a class="btn btn-primary btn-sm" href="' . e(url('/programs/create')) . '">+ Create Program</a>' : '';

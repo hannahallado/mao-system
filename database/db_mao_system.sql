@@ -378,7 +378,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `username`, `password_hash`, `role`, `sector`, `is_active`, `last_login_at`, `created_at`, `updated_at`) VALUES
-(1, 'MAO Agriculturist', 'admin', '$2y$10$Jc.x1CmENNMnkBSGUSq3qOcIC6LVMYyJRACwi3PFpuqdqivmuUjJO', 'agriculturist', 'all', 1, '2026-11-22 23:46:06', '2026-11-19 02:35:39', '2026-11-19 02:35:39'),
+(1, 'Municipal Agriculturist', 'admin', '$2y$10$Jc.x1CmENNMnkBSGUSq3qOcIC6LVMYyJRACwi3PFpuqdqivmuUjJO', 'agriculturist', 'all', 1, '2026-11-22 23:46:06', '2026-11-19 02:35:39', '2026-11-19 02:35:39'),
 (2, 'Crop Technician', 'tech1', '$2y$10$0Hardx7wGYSPe6N.uqiQAOrRzxau7Ctt9v7QuDY6LPy2o5aaWi2h2', 'technician', 'crops', 1, '2026-11-22 23:38:08', '2026-11-19 02:36:32', '2026-11-19 02:36:32');
 
 --

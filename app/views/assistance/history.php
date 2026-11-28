@@ -22,7 +22,9 @@ $seg = fn (string $key, string $label) => '<li class="nav-item"><a class="nav-li
             ['label' => 'Barangay', 'key' => 'barangay_name'],
             ['label' => 'Status', 'render' => fn ($r) => Ui::statusBadge($r['status'], Profile::STATUSES[$r['status']] ?? null)],
             ['label' => 'Assistance received', 'class' => 'num', 'render' => fn ($r) => e($counts[$r['id']] ?? 0)],
-            ['label' => '', 'class' => 'table-actions', 'render' => fn ($r) => '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/profiles/' . $r['id'] . '/assistance-history')) . '">View history</a>'],
+            ['label' => 'Actions', 'class' => 'table-actions', 'render' => fn ($r) => Ui::actions(
+                Ui::action('History', 'clock-history', ['href' => url('/profiles/' . $r['id'] . '/assistance-history'), 'aria' => 'View assistance history of ' . Profile::fullName($r)])
+            )],
         ], $people, ['empty' => Ui::emptyState('No matching profiles', 'Check the spelling, or search by RSBSA/FishR number.')]) ?>
     <?php endif; ?>
 

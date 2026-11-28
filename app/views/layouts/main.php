@@ -40,8 +40,7 @@ unset($_SESSION['just_logged_in']);
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
         <div class="app-main">
             <main class="app-content" id="main-content" tabindex="-1">
-                <?php require APP_PATH . '/views/partials/flash.php'; ?>
-                <?php require APP_PATH . '/views/partials/breadcrumbs.php'; ?>
+                <?php require APP_PATH . '/views/partials/toasts.php'; ?>
                 <?= $content ?>
             </main>
             <footer class="app-footer">
@@ -51,6 +50,7 @@ unset($_SESSION['just_logged_in']);
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= asset('js/toast.js') ?>"></script>
 <script src="<?= asset('js/app.js') ?>"></script>
 <script src="<?= asset('js/session-guard.js') ?>"></script>
 <?php foreach (($scripts ?? []) as $script): ?>
