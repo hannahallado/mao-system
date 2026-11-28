@@ -120,6 +120,35 @@ class Ui
         return $html . '</tbody></table></div></div>';
     }
 
+    /**
+     * One table action: a compact icon button whose short label slides out on
+     * hover / keyboard focus (.btn-icon-action in style.css).
+     * $attrs: 'href' => makes a link; otherwise a <button> ('type' defaults to
+     * 'button'); 'danger' => true for red; 'aria' => full accessible name
+     * (e.g. "Edit Juan Dela Cruz"); any other attributes are added as given.
+     */
+    public static function action(string $label, string $icon, array $attrs = []): string
+    {
+        $danger = !empty($attrs['danger']);
+        $aria   = (string) ($attrs['aria'] ?? $label);
+        unset($attrs['danger'], $attrs['aria']);
+        $tag = isset($attrs['href']) ? 'a' : 'button';
+        if ($tag === 'button') {
+            $attrs['type'] ??= 'button';
+        }
+        $html = '<' . $tag . ' class="btn-icon-action' . ($danger ? ' is-danger' : '') . '" aria-label="' . e($aria) . '"';
+        foreach ($attrs as $k => $v) {
+            $html .= ' ' . e((string) $k) . '="' . e((string) $v) . '"';
+        }
+        return $html . '><i class="bi bi-' . e($icon) . '" aria-hidden="true"></i><span class="btn-label">' . e($label) . '</span></' . $tag . '>';
+    }
+
+    /** Wraps table actions (HTML from action(), or forms holding one) in the shared row. */
+    public static function actions(string ...$items): string
+    {
+        return '<div class="row-actions">' . implode('', array_filter($items, fn ($i) => $i !== '')) . '</div>';
+    }
+
     /** $page = ['total','page','pages','per_page'] as returned by the model search/paginate methods. */
     public static function pagination(array $page, string $path, array $query = []): string
     {

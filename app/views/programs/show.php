@@ -88,13 +88,15 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
             }],
             ['label' => 'Assistance', 'class' => 'num', 'render' => fn ($r) => $r['assistance_count'] > 0
                 ? '<a href="' . e(url('/profiles/' . $r['profile_id'] . '/assistance-history')) . '">' . e($r['assistance_count']) . ' received</a>' : '<span class="text-muted">None yet</span>'],
-            ['label' => '', 'class' => 'table-actions', 'render' => function ($r) use ($id) {
-                $give = '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/assistance/create?program_id=' . $id . '&beneficiary=' . $r['id'])) . '">Give assistance</a> ';
+            ['label' => 'Actions', 'class' => 'table-actions', 'render' => function ($r) use ($id) {
+                $name = Profile::fullName($r);
+                $give = Ui::action('Give aid', 'box-seam', ['href' => url('/assistance/create?program_id=' . $id . '&beneficiary=' . $r['id']),
+                                                            'aria' => 'Give assistance to ' . $name]);
                 if ($r['assistance_count'] > 0) {
-                    return $give;
+                    return Ui::actions($give);   // people who already received something stay on the list
                 }
-                return $give . '<form method="post" class="d-inline" action="' . e(url('/programs/' . $id . '/beneficiaries/' . $r['id'] . '/remove')) . '" onsubmit="return confirm(\'Remove this beneficiary from the program?\')">'
-                    . Csrf::field() . '<button class="btn btn-outline-secondary btn-sm" type="submit">Remove</button></form>';
+                return Ui::actions($give, '<form method="post" class="d-inline" action="' . e(url('/programs/' . $id . '/beneficiaries/' . $r['id'] . '/remove')) . '" onsubmit="return confirm(\'Remove this beneficiary from the program?\')">'
+                    . Csrf::field() . Ui::action('Remove', 'person-dash', ['type' => 'submit', 'danger' => true, 'aria' => 'Remove ' . $name . ' from the program']) . '</form>');
             }],
         ];
         $emptyB = Ui::emptyState('No beneficiaries yet', 'Search the registry above and add the people who qualify for this program.');

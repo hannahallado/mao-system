@@ -47,7 +47,7 @@
                         <td><code><?= e($id) ?></code></td><td class="fw-semibold"><?= e($n) ?></td><td><?= e($b) ?></td><td><?= e($lv) ?></td>
                         <td><span class="badge <?= $cls ?>"><?= e($st) ?></span></td>
                         <td class="num"><?= number_format($ha, 2) ?></td>
-                        <td class="table-actions"><button class="btn btn-outline-secondary btn-sm">View</button> <button class="btn btn-outline-secondary btn-sm">Edit</button></td>
+                        <td class="table-actions"><?= Ui::actions(Ui::action('View', 'eye', ['aria' => 'View ' . $n]), Ui::action('Edit', 'pencil-square', ['aria' => 'Edit ' . $n])) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

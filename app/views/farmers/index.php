@@ -37,18 +37,18 @@ $actions = function (array $r) use ($canDelete): string {
     $id   = (int) $r['id'];
     $name = e(Farmer::fullName($r));
     $html = '<div class="row-actions">'
-        . '<button type="button" class="btn-icon-action" title="View" aria-label="View ' . $name . '"'
+        . '<button type="button" class="btn-icon-action" aria-label="View ' . $name . '"'
         . ' data-action="view" data-name="' . $name . '" data-url="' . e(url('/farmers/' . $id)) . '"'
         . ' data-edit-url="' . e(url('/farmers/' . $id . '/edit')) . '" data-update-url="' . e(url('/farmers/' . $id)) . '">'
-        . '<i class="bi bi-eye" aria-hidden="true"></i></button>'
-        . '<button type="button" class="btn-icon-action" title="Edit" aria-label="Edit ' . $name . '"'
+        . '<i class="bi bi-eye" aria-hidden="true"></i><span class="btn-label">View</span></button>'
+        . '<button type="button" class="btn-icon-action" aria-label="Edit ' . $name . '"'
         . ' data-action="edit" data-name="' . $name . '" data-url="' . e(url('/farmers/' . $id . '/edit')) . '"'
         . ' data-update-url="' . e(url('/farmers/' . $id)) . '">'
-        . '<i class="bi bi-pencil-square" aria-hidden="true"></i></button>';
+        . '<i class="bi bi-pencil-square" aria-hidden="true"></i><span class="btn-label">Edit</span></button>';
     if ($canDelete) {
-        $html .= '<button type="button" class="btn-icon-action is-danger" title="Delete" aria-label="Delete ' . $name . '"'
+        $html .= '<button type="button" class="btn-icon-action is-danger" aria-label="Delete ' . $name . '"'
             . ' data-action="delete" data-name="' . $name . '" data-url="' . e(url('/farmers/' . $id . '/delete')) . '">'
-            . '<i class="bi bi-trash3" aria-hidden="true"></i></button>';
+            . '<i class="bi bi-trash3" aria-hidden="true"></i><span class="btn-label">Delete</span></button>';
     }
     return $html . '</div>';
 };

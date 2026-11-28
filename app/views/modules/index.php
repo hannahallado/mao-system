@@ -55,14 +55,14 @@ if (!$isOverview && $ready && $canWrite) {
         <?php else: ?>
             <div class="table-scroll">
                 <table class="table mb-0">
-                    <thead><tr><th>Date</th><th>Entry</th><th>Barangay</th><th></th></tr></thead>
+                    <thead><tr><th>Date</th><th>Entry</th><th>Barangay</th><th class="table-actions">Actions</th></tr></thead>
                     <tbody>
                     <?php foreach ($overview['recent'] as $r): ?>
                         <tr>
                             <td class="text-nowrap"><?= e(format_date($r['d'])) ?></td>
                             <td><?= e($r['title']) ?></td>
                             <td><?= e($r['barangay'] ?? '—') ?></td>
-                            <td class="table-actions"><a class="btn btn-outline-secondary btn-sm" href="<?= e($tabUrl($r['tab'])) ?>">Open list</a></td>
+                            <td class="table-actions"><?= Ui::actions(Ui::action('Open', 'list-ul', ['href' => $tabUrl($r['tab']), 'aria' => 'Open the list for ' . $r['title']])) ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -112,12 +112,12 @@ if (!$isOverview && $ready && $canWrite) {
     $columns[] = ['label' => 'Actions', 'class' => 'table-actions', 'render' => function ($r) use ($canWrite, $canDelete) {
         $id = (int) $r['id'];
         $html = '<div class="row-actions">'
-            . '<button type="button" class="btn-icon-action" title="View" aria-label="View" data-module-action="view" data-id="' . $id . '"><i class="bi bi-eye" aria-hidden="true"></i></button>';
+            . '<button type="button" class="btn-icon-action" aria-label="View" data-module-action="view" data-id="' . $id . '"><i class="bi bi-eye" aria-hidden="true"></i><span class="btn-label">View</span></button>';
         if ($canWrite) {
-            $html .= '<button type="button" class="btn-icon-action" title="Edit" aria-label="Edit" data-module-action="edit" data-id="' . $id . '"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>';
+            $html .= '<button type="button" class="btn-icon-action" aria-label="Edit" data-module-action="edit" data-id="' . $id . '"><i class="bi bi-pencil-square" aria-hidden="true"></i><span class="btn-label">Edit</span></button>';
         }
         if ($canDelete) {
-            $html .= '<button type="button" class="btn-icon-action is-danger" title="Delete" aria-label="Delete" data-module-action="delete" data-id="' . $id . '"><i class="bi bi-trash3" aria-hidden="true"></i></button>';
+            $html .= '<button type="button" class="btn-icon-action is-danger" aria-label="Delete" data-module-action="delete" data-id="' . $id . '"><i class="bi bi-trash3" aria-hidden="true"></i><span class="btn-label">Delete</span></button>';
         }
         return $html . '</div>';
     }];

@@ -132,7 +132,8 @@ function confirm(message, onConfirm, onCancel = null) {
   // The content area changes width with the sidebar; tell width-dependent
   // widgets (charts, map) once the slide has finished
   document.getElementById("appSidebar")?.addEventListener("transitionend", (e) => {
-    if (e.propertyName === "width") window.dispatchEvent(new Event("resize"));
+    // Rows animate their width too; only react to the sidebar itself
+    if (e.propertyName === "width" && e.target === e.currentTarget) window.dispatchEvent(new Event("resize"));
   });
 
   // Rail: a group's links are hidden, so expand the sidebar and open the group
@@ -223,17 +224,33 @@ document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
     );
 });
 
-// Keep form actions unambiguous and prevent accidental duplicate submissions.
-document.querySelectorAll("form").forEach((form) => {
-  form.addEventListener("submit", () => {
-    if (form.matches("[data-no-loading], [data-duplicate-check]")) return;
-    const submit = form.querySelector('[type="submit"]:not([disabled])');
-    if (!submit) return;
-    submit.disabled = true;
-    submit.dataset.originalHtml = submit.innerHTML;
-    submit.innerHTML =
-      '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Saving...';
-  });
+// Submit buttons: while a form is on its way, disable the button that sent it
+// and show a small spinner in place of its contents (.is-loading in style.css;
+// the button keeps its width, so nothing nearby moves). Runs after every other
+// submit handler, and only if none of them cancelled the submit (e.g. a
+// confirmation modal), so a cancelled form never gets stuck.
+// Opt out with data-no-loading; duplicate-guard forms handle this themselves.
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement) || form.matches("[data-no-loading], [data-duplicate-check]")) return;
+  const submitter = e.submitter || form.querySelector('[type="submit"]');
+  setTimeout(() => {
+    if (e.defaultPrevented || !submitter) return;
+    setButtonLoading(submitter, true);
+  }, 0);
+});
+
+function setButtonLoading(btn, loading) {
+  btn.classList.toggle("is-loading", loading);
+  btn.disabled = loading;
+  if (loading) btn.setAttribute("aria-busy", "true");
+  else btn.removeAttribute("aria-busy");
+}
+
+// Back button can restore a page from memory with buttons still loading
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  document.querySelectorAll(".is-loading").forEach((btn) => setButtonLoading(btn, false));
 });
 
 // Successful feedback is visible long enough to notice, then closes cleanly.
@@ -252,3 +269,75 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
     }
   });
 });
+
+// Sliding page highlight: clicking a sidebar link slides the highlight from
+// the current row up or down to the clicked one while the page opens. The
+// slide is a transform-only transition, so the browser keeps animating it
+// while the next page loads; that page then shows its highlight on the row.
+(function () {
+  const nav = document.querySelector(".sidebar .sidebar-nav");
+  if (!nav) return;
+  const current = nav.querySelector("a.nav-link-item.active");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const drawer = window.matchMedia("(max-width: 1199px)");
+  let ghost = null;
+  let target = null;
+
+  function reset() {
+    ghost?.remove();
+    ghost = null;
+    target?.classList.remove("active", "is-arriving");
+    target = null;
+    current?.classList.remove("is-arriving");
+    current?.classList.add("active");
+  }
+  // Back button may restore this page from memory mid-slide
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) reset();
+  });
+
+  nav.querySelectorAll("a.nav-link-item").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!current || link === current || ghost || reduce.matches || drawer.matches) return;
+      if (!current.offsetParent || !link.offsetParent) return; // hidden row (closed group)
+      e.preventDefault();
+
+      // The highlight is the row's ::after, which reaches past the row to the
+      // sidebar edges; copy its size and colour
+      const look = getComputedStyle(current, "::after");
+      const inset = parseFloat(look.left) || 0;
+      ghost = document.createElement("span");
+      ghost.className = "nav-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      Object.assign(ghost.style, {
+        left: current.offsetLeft + inset + "px",
+        top: current.offsetTop + "px",
+        width: current.offsetWidth - 2 * inset + "px",
+        height: current.offsetHeight + "px",
+        background: look.backgroundColor,
+        borderRadius: look.borderRadius,
+      });
+      nav.prepend(ghost);
+
+      // Text and icon colours cross-fade from the old row to the new one;
+      // the moving copy draws the background and marker meanwhile
+      target = link;
+      current.classList.remove("active");
+      current.classList.add("is-arriving"); // its background leaves with the copy
+      link.classList.add("active", "is-arriving");
+
+      const dy = link.offsetTop - current.offsetTop;
+      void ghost.offsetWidth; // start from the current row
+      ghost.style.transform = "translate3d(0, " + dy + "px, 0)";
+
+      // Open the page right away: wait only until the slide's first frame is
+      // drawn, so it keeps running while the next page loads
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (ghost) window.location.href = link.href;
+        }),
+      );
+    });
+  });
+})();
