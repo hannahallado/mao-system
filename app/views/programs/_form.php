@@ -27,10 +27,7 @@ for ($year = (int) date('Y') + 1; $year >= (int) date('Y') - 10; $year--) {
 
 <?php
 // Build assistance selector with dropdown
-$assistanceInputs = '<div class="col-md-12">'
-    . '<p class="text-muted small mb-4">Add assistance items to allocate. For each item, specify the quantity and the value per unit (PHP).</p>'
-    . '</div>'
-    . '<div class="col-md-4">'
+$assistanceInputs = '<div class="col-md-4">'
     . '<label class="form-label">Assistance Item</label>'
     . '<select class="form-select" id="assistance_type_select">'
     . '<option value="">Select an item...</option>';
