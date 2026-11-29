@@ -13,19 +13,22 @@ function livelihoodBadges($r) {
 }
 }
 
-if (!function_exists('registryNumbers')) {
-function registryNumbers($r) {
+if (!function_exists('rsbsaNumber')) {
+function rsbsaNumber($r) {
     $nums = [];
     if ($r['farming_rsbsa']) {
-        $nums[] = '<code>' . e($r['farming_rsbsa']) . '</code>';
+        $nums[] = e($r['farming_rsbsa']);
     }
     if ($r['fishery_rsbsa']) {
-        $nums[] = '<code>' . e($r['fishery_rsbsa']) . '</code>';
+        $nums[] = e($r['fishery_rsbsa']);
     }
-    if ($r['fishr_no']) {
-        $nums[] = '<code>' . e($r['fishr_no']) . '</code>';
-    }
-    return implode(' ', $nums) ?: '<span class="text-muted">—</span>';
+    return implode(' / ', $nums) ?: '<span class="text-muted">—</span>';
+}
+}
+
+if (!function_exists('fishrNumber')) {
+function fishrNumber($r) {
+    return $r['fishr_no'] ? e($r['fishr_no']) : '<span class="text-muted">—</span>';
 }
 }
 
@@ -60,7 +63,8 @@ $columns = [
         . e(Farmer::fullName($r)) . '</button>'],
     ['label' => 'Home barangay', 'key' => 'barangay_name'],
     ['label' => 'Livelihood', 'render' => fn ($r) => livelihoodBadges($r)],
-    ['label' => 'RSBSA / FishR', 'render' => fn ($r) => registryNumbers($r)],
+    ['label' => 'RSBSA', 'render' => fn ($r) => rsbsaNumber($r)],
+    ['label' => 'FishR', 'render' => fn ($r) => fishrNumber($r)],
     ['label' => 'Contact', 'key' => 'contact_no'],
     ['label' => 'Status', 'render' => fn ($r) => Ui::statusBadge($r['status'], Profile::STATUSES[$r['status']] ?? null)],
     ['label' => 'Actions', 'class' => 'table-actions', 'render' => $actions],

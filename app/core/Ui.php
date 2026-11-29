@@ -69,9 +69,10 @@ class Ui
             $val  = (string) ($values[$name] ?? '');
             $active = $active || $val !== '';
             if (($f['type'] ?? 'select') === 'search') {
-                $html .= '<div class="filter-search"><i class="bi bi-search" aria-hidden="true"></i>'
-                    . '<input type="search" class="form-control" name="' . e($name) . '" value="' . e($val)
-                    . '" placeholder="' . e($f['placeholder'] ?? 'Search') . '" aria-label="' . e($f['placeholder'] ?? 'Search') . '"></div>';
+                $html .= '<div class="filter-field"><label class="filter-label" for="filter_search"></label>'
+                    . '<div class="filter-search"><i class="bi bi-search" aria-hidden="true"></i>'
+                    . '<input type="search" class="form-control" id="filter_search" name="' . e($name) . '" value="' . e($val)
+                    . '" placeholder="' . e($f['placeholder'] ?? 'Search') . '" aria-label="' . e($f['placeholder'] ?? 'Search') . '"></div></div>';
                 continue;
             }
             $allLabel = (string) ($f['all'] ?? 'All');
@@ -85,10 +86,7 @@ class Ui
             }
             $html .= '</select></div>';
         }
-        $html .= '<button class="btn btn-outline-secondary btn-sm" type="submit">Search</button>';
-        if ($active) {
-            $html .= '<a class="btn btn-sm btn-link filter-clear" href="' . e(url($action)) . '"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a>';
-        }
+        $html .= '<a class="btn btn-sm btn-link filter-clear" href="' . e(url($action)) . '"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a>';
         return $html . '</form>';
     }
 
