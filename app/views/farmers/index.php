@@ -105,8 +105,15 @@ $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close"><span class="bar"></span><span class="bar"></span></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info small">
-                    Required columns: <strong>last_name, first_name, sex, barangay</strong>. Optional: <strong>middle_name, suffix, birthdate, contact_no, address_detail, livelihood_type, rsbsa_no, fishr_no</strong>.
+                <div class="alert alert-info small" style="display: flex; gap: 24px; flex-wrap: wrap;">
+                    <div>
+                        <strong>Required columns:</strong><br>
+                        last_name, first_name, sex, barangay
+                    </div>
+                    <div>
+                        <strong>Optional:</strong><br>
+                        middle_name, suffix, birthdate, contact_no, address_detail, livelihood_type, rsbsa_no, fishr_no
+                    </div>
                 </div>
                 <div class="d-flex gap-2 mb-3">
                     <a class="btn btn-outline-secondary btn-sm" href="data:text/csv;charset=utf-8,last_name,first_name,middle_name,suffix,sex,birthdate,contact_no,barangay,address_detail,livelihood_type,rsbsa_no,fishr_no%0ADela%20Cruz,Juan,,,Male,,09171234567,Barangay%20Zone%201,Purok%201,farmer,,"

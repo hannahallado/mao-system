@@ -3762,14 +3762,13 @@ a.btn-icon-action {
   }
 }
 
-/* Table data: every cell left-aligned, numbers included (headings above
-   stay centred; the Actions buttons stay centred so they can open evenly) */
+/* Table data: every cell centered (except Actions which are already centered) */
 .table > tbody > tr > td,
 .table > tbody > tr > td.num,
 .table > tfoot > tr > td,
 .table > tfoot > tr > td.num,
 .table > tfoot > tr > th {
-  text-align: left;
+  text-align: center;
 }
 
 /* Table title row: every column heading centred */
