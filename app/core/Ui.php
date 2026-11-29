@@ -86,7 +86,7 @@ class Ui
             }
             $html .= '</select></div>';
         }
-        $html .= '<a class="btn btn-sm btn-link filter-clear" href="' . e(url($action)) . '"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a>';
+        $html .= '<a class="btn btn-sm btn-outline-danger filter-clear" href="' . e(url($action)) . '"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a>';
         return $html . '</form>';
     }
 

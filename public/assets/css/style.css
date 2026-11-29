@@ -1641,6 +1641,17 @@ textarea.form-control {
   align-self: flex-end;
 }
 
+.filter-clear {
+  color: var(--c-danger);
+  border-color: var(--c-danger);
+}
+
+.filter-clear:hover {
+  background-color: var(--c-danger);
+  color: #fff;
+  border-color: var(--c-danger);
+}
+
 
 .filter-bar .form-select {
   min-width: 180px;
