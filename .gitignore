@@ -1,5 +1,6 @@
 storage/logs/*
 storage/backups/*
+storage/profile-photos/*
 !storage/logs/.gitkeep
 !storage/backups/.gitkeep
 !storage/backups/.htaccess

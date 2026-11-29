@@ -5,8 +5,10 @@ class FarmerController extends Controller
     /** Friendly names for validation messages. */
     private const LABELS = [
         'last_name' => 'Last name', 'first_name' => 'First name', 'middle_name' => 'Middle name',
-        'contact_no' => 'Contact number', 'barangay_id' => 'Barangay', 'address_detail' => 'Address',
+        'contact_no' => 'Contact number', 'barangay_id' => 'Home barangay', 'address_detail' => 'Home address',
         'livelihood_type' => 'Livelihood type', 'rsbsa_no' => 'RSBSA number', 'fishr_no' => 'FishR number',
+        'farm_barangay_id' => 'Farm barangay', 'farm_address_detail' => 'Farm address',
+        'fishery_barangay_id' => 'Fishery barangay', 'fishery_address_detail' => 'Fishery / pond address',
         'status' => 'Status',
     ];
 
@@ -16,7 +18,8 @@ class FarmerController extends Controller
     ];
 
     private const LIVELIHOOD_FIELDS = [
-        'livelihood_type', 'rsbsa_no', 'fishr_no',
+        'livelihood_type', 'rsbsa_no', 'fishr_no', 'farm_barangay_id', 'farm_address_detail',
+        'fishery_barangay_id', 'fishery_address_detail',
     ];
 
     // ------------------------------------------------------------------ list
@@ -50,7 +53,7 @@ class FarmerController extends Controller
             'editProfile'      => $editProfile,
             'duplicatePayload' => $duplicate['payload'] ?? null,
             'duplicateFor'     => $duplicate['for'] ?? null,
-            'scripts'          => ['js/duplicate-guard.js', 'js/registry.js'],
+            'scripts'          => ['js/duplicate-guard.js', 'js/registry.js', 'js/profile-addresses.js'],
         ]);
     }
 
@@ -174,7 +177,7 @@ class FarmerController extends Controller
     public function store(): void
     {
         $data  = $this->formData();
-        $clean = $this->validate($data, $this->rules(), self::REGISTER_URL, self::LABELS);
+        $clean = $this->validate($data, $this->rules(null, (string) ($data['livelihood_type'] ?? '')), self::REGISTER_URL, self::LABELS);
 
         // Server-side duplicate guard
         $reason = trim((string) $this->input('duplicate_override_reason', ''));
@@ -184,6 +187,7 @@ class FarmerController extends Controller
             $_SESSION['profile_duplicate'] = ['for' => 'register', 'payload' => DuplicateProfileService::toPayload($result)];
             $this->redirect(self::REGISTER_URL);
         }
+        $photoUpload = $this->validatedPhotoUpload($data, self::REGISTER_URL);
 
         $profileData = [
             'last_name'      => $clean['last_name'],
@@ -208,17 +212,21 @@ class FarmerController extends Controller
             $type = $clean['livelihood_type'] ?? 'farmer';
             if (in_array($type, ['farmer', 'both'])) {
                 FarmingProfile::insert([
-                    'id'       => $profileId,
-                    'rsbsa_no' => $clean['rsbsa_no'] ?? null,
-                    'status'   => 'active',
+                    'id'                  => $profileId,
+                    'rsbsa_no'            => $clean['rsbsa_no'] ?? null,
+                    'farm_barangay_id'    => $clean['farm_barangay_id'],
+                    'farm_address_detail' => $clean['farm_address_detail'],
+                    'status'              => 'active',
                 ]);
             }
             if (in_array($type, ['fisherfolk', 'both'])) {
                 FisheryProfile::insert([
-                    'id'       => $profileId,
-                    'rsbsa_no' => $clean['rsbsa_no'] ?? null,
-                    'fishr_no' => $clean['fishr_no'] ?? null,
-                    'status'   => 'active',
+                    'id'                      => $profileId,
+                    'rsbsa_no'                => $clean['rsbsa_no'] ?? null,
+                    'fishr_no'                => $clean['fishr_no'] ?? null,
+                    'fishery_barangay_id'     => $clean['fishery_barangay_id'],
+                    'fishery_address_detail'  => $clean['fishery_address_detail'],
+                    'status'                  => 'active',
                 ]);
             }
 
@@ -233,7 +241,11 @@ class FarmerController extends Controller
             throw $e;
         }
 
+        $photoError = $photoUpload ? $this->saveProfilePhoto($profileId, $photoUpload) : null;
         flash('success', 'Registered ' . Profile::fullName($profileData) . '.');
+        if ($photoError !== null) {
+            flash('danger', $photoError);
+        }
         $this->redirect('/farmers/' . $profileId);
     }
 
@@ -267,6 +279,24 @@ class FarmerController extends Controller
             'breadcrumbs' => [['Home', '/home'], ['Registry', '/farmers'], [Profile::fullName($profile), null]],
             'profile'     => $profile,
         ]);
+    }
+
+    public function photo(string $id): void
+    {
+        $profile = $this->findOr404($id);
+        $photoPath = $this->photoFile((int) $profile['id']);
+        if ($photoPath === null) {
+            abort(404, 'Profile photo not found.');
+        }
+
+        $extension = strtolower(pathinfo($photoPath, PATHINFO_EXTENSION));
+        $mimeTypes = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+        header('Content-Type: ' . $mimeTypes[$extension]);
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        header('Content-Length: ' . filesize($photoPath));
+        readfile($photoPath);
+        exit;
     }
 
     public function edit(string $id): void
@@ -314,7 +344,8 @@ class FarmerController extends Controller
     {
         $profile = $this->findOr404($id);
         $data    = $this->formData() + ['status' => (string) $this->input('status', '')];
-        $rules   = $this->rules((int) $profile['id']) + ['status' => 'required|in:' . implode(',', array_keys(Profile::STATUSES))];
+        $rules   = $this->rules((int) $profile['id'], (string) ($data['livelihood_type'] ?? ''))
+            + ['status' => 'required|in:' . implode(',', array_keys(Profile::STATUSES))];
         $back    = '/farmers?edit=' . $profile['id'];   // reopens the Edit modal on the list
         $clean   = $this->validate($data, $rules, $back, self::LABELS);
 
@@ -328,6 +359,7 @@ class FarmerController extends Controller
                 $this->redirect($back);
             }
         }
+        $photoUpload = $this->validatedPhotoUpload($data, $back);
 
         // Update profile data
         $profileData = [];
@@ -345,12 +377,18 @@ class FarmerController extends Controller
 
         if (in_array($type, ['farmer', 'both'])) {
             if ($livelihoods['farming']) {
-                FarmingProfile::update((int) $profile['id'], ['rsbsa_no' => $clean['rsbsa_no'] ?? null]);
+                FarmingProfile::update((int) $profile['id'], [
+                    'rsbsa_no' => $clean['rsbsa_no'] ?? null,
+                    'farm_barangay_id' => $clean['farm_barangay_id'],
+                    'farm_address_detail' => $clean['farm_address_detail'],
+                ]);
             } else {
                 FarmingProfile::insert([
-                    'id'       => (int) $profile['id'],
-                    'rsbsa_no' => $clean['rsbsa_no'] ?? null,
-                    'status'   => $clean['status'] ?? 'active',
+                    'id'                  => (int) $profile['id'],
+                    'rsbsa_no'            => $clean['rsbsa_no'] ?? null,
+                    'farm_barangay_id'    => $clean['farm_barangay_id'],
+                    'farm_address_detail' => $clean['farm_address_detail'],
+                    'status'              => $clean['status'] ?? 'active',
                 ]);
             }
         } elseif ($livelihoods['farming']) {
@@ -360,13 +398,20 @@ class FarmerController extends Controller
 
         if (in_array($type, ['fisherfolk', 'both'])) {
             if ($livelihoods['fishery']) {
-                FisheryProfile::update((int) $profile['id'], ['rsbsa_no' => $clean['rsbsa_no'] ?? null, 'fishr_no' => $clean['fishr_no'] ?? null]);
-            } else {
-                FisheryProfile::insert([
-                    'id'       => (int) $profile['id'],
+                FisheryProfile::update((int) $profile['id'], [
                     'rsbsa_no' => $clean['rsbsa_no'] ?? null,
                     'fishr_no' => $clean['fishr_no'] ?? null,
-                    'status'   => $clean['status'] ?? 'active',
+                    'fishery_barangay_id' => $clean['fishery_barangay_id'],
+                    'fishery_address_detail' => $clean['fishery_address_detail'],
+                ]);
+            } else {
+                FisheryProfile::insert([
+                    'id'                      => (int) $profile['id'],
+                    'rsbsa_no'                => $clean['rsbsa_no'] ?? null,
+                    'fishr_no'                => $clean['fishr_no'] ?? null,
+                    'fishery_barangay_id'     => $clean['fishery_barangay_id'],
+                    'fishery_address_detail'  => $clean['fishery_address_detail'],
+                    'status'                  => $clean['status'] ?? 'active',
                 ]);
             }
         } elseif ($livelihoods['fishery']) {
@@ -383,7 +428,11 @@ class FarmerController extends Controller
                 ['matched_ids' => array_column($result['matches'], 'id')], 'Duplicate override: ' . $reason);
         }
 
+        $photoError = $photoUpload ? $this->saveProfilePhoto((int) $profile['id'], $photoUpload) : null;
         flash('success', Profile::fullName($profileData + $profile) . ' was updated.');
+        if ($photoError !== null) {
+            flash('danger', $photoError);
+        }
         $this->redirect('/farmers');
     }
 
@@ -402,7 +451,7 @@ class FarmerController extends Controller
             'profile'          => $profile ?? [],
             'barangays'        => Lookup::barangays(),
             'duplicatePayload' => $duplicatePayload,
-            'scripts'          => ['js/duplicate-guard.js'],
+            'scripts'          => ['js/duplicate-guard.js', 'js/profile-addresses.js'],
         ]);
     }
 
@@ -415,6 +464,117 @@ class FarmerController extends Controller
         return $profile;
     }
 
+    private function photoFile(int $profileId): ?string
+    {
+        $directory = BASE_PATH . '/storage/profile-photos';
+        foreach (['jpg', 'png', 'webp'] as $extension) {
+            $path = $directory . '/profile-' . $profileId . '.' . $extension;
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+        return null;
+    }
+
+    private function validatedPhotoUpload(array $oldInput, string $back): ?array
+    {
+        $upload = $_FILES['photo'] ?? null;
+        if ($upload === null) {
+            return null;
+        }
+        if (!is_array($upload) || !isset($upload['error']) || !is_int($upload['error'])) {
+            $this->photoValidationFailure('The selected photo could not be verified.', $oldInput, $back);
+        }
+        if ($upload['error'] === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        if ($upload['error'] !== UPLOAD_ERR_OK || !isset($upload['tmp_name']) || !is_string($upload['tmp_name'])) {
+            $message = in_array($upload['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+                ? 'The selected photo exceeds the server upload limit.'
+                : 'The photo could not be uploaded. Please try again.';
+            $this->photoValidationFailure($message, $oldInput, $back);
+        }
+        if (!is_uploaded_file($upload['tmp_name'])) {
+            $this->photoValidationFailure('The selected photo could not be verified.', $oldInput, $back);
+        }
+        $size = filesize($upload['tmp_name']);
+        if ($size === false || $size > 5 * 1024 * 1024) {
+            $this->photoValidationFailure('Photos must be 5 MB or smaller.', $oldInput, $back);
+        }
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $image = $mime && isset($extensions[$mime]) ? @getimagesize($upload['tmp_name']) : false;
+        if (!$image || ($image['mime'] ?? null) !== $mime) {
+            $this->photoValidationFailure('Use a valid JPG, PNG, or WebP image.', $oldInput, $back);
+        }
+        $width = (int) ($image[0] ?? 0);
+        $height = (int) ($image[1] ?? 0);
+        if ($width < 1 || $height < 1 || $width > 6000 || $height > 6000 || $width * $height > 25000000) {
+            $this->photoValidationFailure('The image dimensions are too large. Please use a smaller photo.', $oldInput, $back);
+        }
+
+        return ['tmp_name' => $upload['tmp_name'], 'extension' => $extensions[$mime]];
+    }
+
+    private function photoValidationFailure(string $message, array $oldInput, string $back): never
+    {
+        flash_old($oldInput);
+        flash('danger', $message);
+        $this->redirect($back);
+    }
+
+    private function saveProfilePhoto(int $profileId, array $photo): ?string
+    {
+        $directory = BASE_PATH . '/storage/profile-photos';
+        if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
+            return 'Photo storage is unavailable. Please contact the system administrator.';
+        }
+        if (!is_writable($directory)) {
+            return 'Photo storage is not writable. Please contact the system administrator.';
+        }
+
+        $temporaryFile = tempnam($directory, '.photo-');
+        if ($temporaryFile === false || !move_uploaded_file($photo['tmp_name'], $temporaryFile)) {
+            if (is_string($temporaryFile) && is_file($temporaryFile)) {
+                unlink($temporaryFile);
+            }
+            return 'The photo could not be saved. Please try again.';
+        }
+
+        $destination = $directory . '/profile-' . $profileId . '.' . $photo['extension'];
+        $oldPhoto = $this->photoFile($profileId);
+        $backup = null;
+        if ($oldPhoto === $destination) {
+            $backup = $directory . '/.photo-backup-' . bin2hex(random_bytes(8));
+            if (!rename($destination, $backup)) {
+                unlink($temporaryFile);
+                return 'The existing photo could not be replaced. Please try again.';
+            }
+        }
+
+        if (!rename($temporaryFile, $destination)) {
+            if ($backup !== null && !rename($backup, $destination)) {
+                error_log('[profile-photo] Could not restore photo for profile ' . $profileId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+            }
+            if (is_file($temporaryFile) && !unlink($temporaryFile)) {
+                error_log('[profile-photo] Could not remove temporary upload for profile ' . $profileId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+            }
+            return 'The photo could not be saved. Please try again.';
+        }
+
+        if ($oldPhoto !== null && $oldPhoto !== $destination && !unlink($oldPhoto)) {
+            error_log('[profile-photo] Could not remove replaced photo for profile ' . $profileId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+        }
+        if ($backup !== null && is_file($backup) && !unlink($backup)) {
+            error_log('[profile-photo] Could not remove photo backup for profile ' . $profileId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+        }
+
+        AuditService::log('update', 'profiles', $profileId, ['photo' => $oldPhoto ? basename($oldPhoto) : null],
+            ['photo' => basename($destination)], 'Profile photo updated');
+        return null;
+    }
+
     /** Profile + livelihood details, or null if it doesn't exist. */
     private function loadProfile(int $id): ?array
     {
@@ -422,13 +582,28 @@ class FarmerController extends Controller
         if (!$profile) {
             return null;
         }
+        $photoPath = $this->photoFile($id);
+        $profile['photo_url'] = $photoPath
+            ? url('/farmers/' . $id . '/photo?v=' . filemtime($photoPath))
+            : null;
 
         $livelihoods = Profile::getLivelihoods((int) $profile['id']);
+        $barangays = Lookup::barangays();
         $profile['has_farming']   = $livelihoods['farming'] !== null;
         $profile['has_fishery']   = $livelihoods['fishery'] !== null;
         $profile['farming_rsbsa'] = $livelihoods['farming']['rsbsa_no'] ?? null;
         $profile['fishery_rsbsa'] = $livelihoods['fishery']['rsbsa_no'] ?? null;
         $profile['fishr_no']      = $livelihoods['fishery']['fishr_no'] ?? null;
+        $profile['farm_barangay_id'] = $livelihoods['farming']['farm_barangay_id'] ?? null;
+        $profile['farm_barangay_name'] = $profile['farm_barangay_id'] === null
+            ? null
+            : ($barangays[(int) $profile['farm_barangay_id']] ?? null);
+        $profile['farm_address_detail'] = $livelihoods['farming']['farm_address_detail'] ?? null;
+        $profile['fishery_barangay_id'] = $livelihoods['fishery']['fishery_barangay_id'] ?? null;
+        $profile['fishery_barangay_name'] = $profile['fishery_barangay_id'] === null
+            ? null
+            : ($barangays[(int) $profile['fishery_barangay_id']] ?? null);
+        $profile['fishery_address_detail'] = $livelihoods['fishery']['fishery_address_detail'] ?? null;
 
         // Fields the shared form reads (they were missing, so Edit showed them blank)
         $profile['rsbsa_no'] = $profile['farming_rsbsa'] ?? $profile['fishery_rsbsa'];
@@ -453,9 +628,10 @@ class FarmerController extends Controller
         return $data;
     }
 
-    private function rules(?int $ignoreId = null): array
+    private function rules(?int $ignoreId = null, string $livelihoodType = ''): array
     {
-        $ign = $ignoreId ? ',' . $ignoreId : '';
+        $needsFarmAddress = in_array($livelihoodType, ['farmer', 'both'], true);
+        $needsFisheryAddress = in_array($livelihoodType, ['fisherfolk', 'both'], true);
         return [
             'last_name'       => 'required|max:60',
             'first_name'      => 'required|max:60',
@@ -469,6 +645,10 @@ class FarmerController extends Controller
             'livelihood_type' => 'required|in:' . implode(',', array_keys(Farmer::LIVELIHOODS)),
             'rsbsa_no'        => 'nullable|max:30',
             'fishr_no'        => 'nullable|max:30',
+            'farm_barangay_id' => ($needsFarmAddress ? 'required' : 'nullable') . '|integer|exists:barangays,id',
+            'farm_address_detail' => 'nullable|max:150',
+            'fishery_barangay_id' => ($needsFisheryAddress ? 'required' : 'nullable') . '|integer|exists:barangays,id',
+            'fishery_address_detail' => 'nullable|max:150',
         ];
     }
 }

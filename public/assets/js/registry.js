@@ -65,6 +65,7 @@
     modal(editEl).show();
     load(editUrl, editEl.querySelector('[data-role="body"]')).then((ok) => {
       submit.disabled = !ok;
+      if (ok && window.initProfileAddressForm) window.initProfileAddressForm(form);
     });
   }
 

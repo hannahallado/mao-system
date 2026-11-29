@@ -1,9 +1,11 @@
 Quick check after install:
   1. Import database/db_mao_system.sql, then run database/schema_modules.sql (phpMyAdmin > SQL).
+     For an existing database, also run database/add_livelihood_addresses.sql.
   2. php tests/route_check.php /resources agriculturist   (repeat for /monitoring, /reports, /system, /map)
 
 Manual checks:
 - Register a farmer -> Resources > Farms > Add (enter latitude AND longitude) -> GIS Map shows it -> the profile's Farms tab lists it.
+- Register a farmer, fisherfolk, or both -> home address and the matching farm/fishery address are saved separately; Purok/Sitio/Street details are optional.
 - Profile page > Farms/Fishery/Livestock tab > "+ Add" opens the form with that person already selected.
 - Farms / Fishery: latitude without longitude -> error. Area 0 -> error.
 - Fishery: Fishpond or Aquaculture unit without area -> error. Same registration no. as another asset -> error.

@@ -6,7 +6,7 @@
  */
 return [
     'farmer-resource' => ['title' => 'Farmer and Resource Reports', 'icon' => 'people', 'reports' => [
-        'masterlist'      => ['Farmer/Fisherfolk Masterlist', 'Registered profiles with livelihood, RSBSA/FishR numbers and status.'],
+        'masterlist'      => ['Farmer/Fisherfolk Masterlist', 'Registered profiles with home, farm, and fishery addresses, livelihood, registry numbers and status.'],
         'equipment'       => ['Equipment Inventory', 'Machinery and equipment, condition and who holds them.'],
         'organizations'   => ['Organization Report', 'Associations and cooperatives, registration and members.'],
         'livestock'       => ['Livestock and Poultry Report', 'Raisers and number of heads by barangay and species.'],

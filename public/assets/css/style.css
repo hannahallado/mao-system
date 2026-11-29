@@ -3775,14 +3775,13 @@ a.btn-icon-action {
   }
 }
 
-/* Table data: every cell left-aligned, numbers included (headings above
-   stay centred; the Actions buttons stay centred so they can open evenly) */
+/* Table data: every cell centered (except Actions which are already centered) */
 .table > tbody > tr > td,
 .table > tbody > tr > td.num,
 .table > tfoot > tr > td,
 .table > tfoot > tr > td.num,
 .table > tfoot > tr > th {
-  text-align: left;
+  text-align: center;
 }
 
 /* Table title row: every column heading centred */
@@ -4175,6 +4174,43 @@ a.btn-icon-action {
   margin: 0;
   color: var(--c-ink);
   white-space: pre-line;
+}
+
+.farmer-photo-placeholder {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px dashed var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-page);
+  color: var(--c-muted);
+}
+
+.farmer-photo-placeholder i {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c-mint);
+  color: var(--c-primary);
+  font-size: 42px;
+}
+
+.farmer-photo-placeholder img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.farmer-form-photo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .match-list {

@@ -58,7 +58,7 @@ $columns = [
         . ' data-name="' . e(Farmer::fullName($r)) . '" data-url="' . e(url('/farmers/' . $r['id'])) . '"'
         . ' data-edit-url="' . e(url('/farmers/' . $r['id'] . '/edit')) . '" data-update-url="' . e(url('/farmers/' . $r['id'])) . '">'
         . e(Farmer::fullName($r)) . '</button>'],
-    ['label' => 'Barangay', 'key' => 'barangay_name'],
+    ['label' => 'Home barangay', 'key' => 'barangay_name'],
     ['label' => 'Livelihood', 'render' => fn ($r) => livelihoodBadges($r)],
     ['label' => 'RSBSA / FishR', 'render' => fn ($r) => registryNumbers($r)],
     ['label' => 'Contact', 'key' => 'contact_no'],
@@ -105,8 +105,15 @@ $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close"><span class="bar"></span><span class="bar"></span></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info small">
-                    Required columns: <strong>last_name, first_name, sex, barangay</strong>. Optional: <strong>middle_name, suffix, birthdate, contact_no, address_detail, livelihood_type, rsbsa_no, fishr_no</strong>.
+                <div class="alert alert-info small" style="display: flex; gap: 24px; flex-wrap: wrap;">
+                    <div>
+                        <strong>Required columns:</strong><br>
+                        last_name, first_name, sex, barangay
+                    </div>
+                    <div>
+                        <strong>Optional:</strong><br>
+                        middle_name, suffix, birthdate, contact_no, address_detail, livelihood_type, rsbsa_no, fishr_no
+                    </div>
                 </div>
                 <div class="d-flex gap-2 mb-3">
                     <a class="btn btn-outline-secondary btn-sm" href="data:text/csv;charset=utf-8,last_name,first_name,middle_name,suffix,sex,birthdate,contact_no,barangay,address_detail,livelihood_type,rsbsa_no,fishr_no%0ADela%20Cruz,Juan,,,Male,,09171234567,Barangay%20Zone%201,Purok%201,farmer,,"
@@ -145,7 +152,7 @@ if ($editing) {
 <div class="modal fade register-modal" id="registerModal" tabindex="-1" aria-labelledby="registerModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $openRegister ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-        <form class="modal-content" method="post" action="<?= url('/farmers') ?>"
+        <form class="modal-content" method="post" action="<?= url('/farmers') ?>" enctype="multipart/form-data"
               data-duplicate-check="<?= url('/farmers/check-duplicate') ?>" data-duplicate-key="register" novalidate>
             <div class="modal-header">
                 <div>
@@ -196,7 +203,7 @@ if ($editing) {
 <div class="modal fade register-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-        <form class="modal-content" method="post" action="<?= $editing ? e(url('/farmers/' . $editProfile['id'])) : '' ?>"
+        <form class="modal-content" method="post" action="<?= $editing ? e(url('/farmers/' . $editProfile['id'])) : '' ?>" enctype="multipart/form-data"
               data-duplicate-check="<?= url('/farmers/check-duplicate') ?>" data-duplicate-key="edit" novalidate>
             <div class="modal-header">
                 <div>

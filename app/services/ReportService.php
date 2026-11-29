@@ -13,7 +13,7 @@ class ReportService
 {
     /** Report slug => [needed tables, filters the report supports]. */
     public const DEFINITIONS = [
-        'masterlist'                 => [['profiles'], ['barangay_id', 'livelihood', 'status', 'date_from', 'date_to']],
+        'masterlist'                 => [['profiles', 'barangays', 'farming_profiles', 'fishery_profiles'], ['barangay_id', 'livelihood', 'status', 'date_from', 'date_to']],
         'equipment'                  => [['equipment', 'organizations'], ['barangay_id', 'equipment_type', 'item_condition']],
         'organizations'              => [['organizations', 'organization_members'], ['barangay_id', 'org_type', 'org_status']],
         'livestock'                  => [['livestock_records'], ['barangay_id', 'category', 'species']],
@@ -137,21 +137,28 @@ class ReportService
         $rows = Model::raw(self::sql(
             "SELECT CONCAT(p.last_name, ', ', p.first_name, IF(p.middle_name IS NULL OR p.middle_name = '', '', CONCAT(' ', LEFT(p.middle_name, 1), '.')),
                            IF(p.suffix IS NULL OR p.suffix = '', '', CONCAT(' ', p.suffix))) AS name,
-                    p.sex, p.birthdate, b.name AS barangay, p.address_detail, p.contact_no,
+                    p.sex, p.birthdate,
+                    CONCAT_WS(', ', b.name, NULLIF(p.address_detail, '')) AS home_address,
+                    CONCAT_WS(', ', farm_b.name, NULLIF(fp.farm_address_detail, '')) AS farm_address,
+                    CONCAT_WS(', ', fish_b.name, NULLIF(fs.fishery_address_detail, '')) AS fishery_address,
+                    p.contact_no,
                     CASE WHEN fp.id IS NOT NULL AND fs.id IS NOT NULL THEN 'Farmer, Fisherfolk'
                          WHEN fp.id IS NOT NULL THEN 'Farmer' WHEN fs.id IS NOT NULL THEN 'Fisherfolk' ELSE '' END AS livelihood,
                     COALESCE(fp.rsbsa_no, fs.rsbsa_no) AS rsbsa_no, fs.fishr_no, p.status, DATE(p.created_at) AS registered
              FROM profiles p
              JOIN barangays b ON b.id = p.barangay_id
              LEFT JOIN farming_profiles fp ON fp.id = p.id AND fp.deleted_at IS NULL
-             LEFT JOIN fishery_profiles fs ON fs.id = p.id AND fs.deleted_at IS NULL",
+             LEFT JOIN fishery_profiles fs ON fs.id = p.id AND fs.deleted_at IS NULL
+             LEFT JOIN barangays farm_b ON farm_b.id = fp.farm_barangay_id
+             LEFT JOIN barangays fish_b ON fish_b.id = fs.fishery_barangay_id",
             array_merge(['p.deleted_at IS NULL'], $live), $w, 'ORDER BY b.name, p.last_name, p.first_name'), $p);
         foreach ($rows as &$r) {
             $r['status'] = Profile::STATUSES[$r['status']] ?? $r['status'];
         }
         return ['rows' => $rows, 'columns' => [
-            ['Name', 'name'], ['Sex', 'sex'], ['Birthdate', 'birthdate', 'date'], ['Barangay', 'barangay'],
-            ['Address', 'address_detail'], ['Contact', 'contact_no'], ['Livelihood', 'livelihood'],
+            ['Name', 'name'], ['Sex', 'sex'], ['Birthdate', 'birthdate', 'date'],
+            ['Home Address', 'home_address'], ['Farm Address', 'farm_address'], ['Fishery / Pond Address', 'fishery_address'],
+            ['Contact', 'contact_no'], ['Livelihood', 'livelihood'],
             ['RSBSA no.', 'rsbsa_no'], ['FishR no.', 'fishr_no'], ['Status', 'status'], ['Registered', 'registered', 'date'],
         ]];
     }
