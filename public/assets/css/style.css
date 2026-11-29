@@ -1071,6 +1071,9 @@ code {
 .sidebar {
   padding-left: 0;
   padding-right: 0;
+  /* Same space above Dashboard and below Log out */
+  padding-top: 18px;
+  padding-bottom: 18px;
 }
 
 .sidebar-nav {
@@ -2565,10 +2568,7 @@ a.report-row:hover .report-row-title {
   box-shadow: 0 2px 5px rgba(3, 78, 70, 0.12);
 }
 
-.btn-primary:hover {
-  box-shadow: 0 4px 10px rgba(3, 78, 70, 0.18);
-  transform: translateY(-1px);
-}
+
 
 .sidebar {
   box-shadow: inset -1px 0 rgba(255, 255, 255, 0.03);
@@ -3295,6 +3295,28 @@ a.stat-card:hover {
   color: var(--c-forest);
 }
 
+/* "MAO" wordmark in the landing page's logo font (landing.css .logo) */
+@font-face {
+  font-family: "Logo";
+  src: url("../fonts/BARABARA.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.app-brand-logo {
+  font-family: "Logo", var(--font);
+  font-size: 22px;
+  font-weight: normal; /* the font has one weight; 700 made the browser fake a heavier one */
+  font-synthesis: none;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  /* nudge so the letters' middle lines up exactly with the menu icon's middle */
+  position: relative;
+  top: -0.5px;
+  overflow: visible;
+}
+
 /* ---- Page title ---- */
 .page-head h1 {
   font-size: 26px;
@@ -3514,9 +3536,9 @@ a.stat-card:hover {
 /* ---------- BUTTON MOTION ----------
    Smooth, slightly springy hover and press for the regular buttons:
    Bootstrap .btn variants (primary, outline, danger, success, light...) and
-   .btn-pill (modal Cancel / Log Out / Delete). Hover lifts 3px and scales
-   1.02 with a deeper version of the system's shadow; pressing settles back
-   to 0.98. Colours, borders, type and radius stay as defined above.
+   .btn-pill (modal Cancel / Log Out / Delete). Hover lifts 3px with a
+   springy curve and pressing settles it back down; no zoom and no shadow
+   on hover or press. Colours, borders, type and radius stay as defined above.
    The table's icon buttons (.btn-icon-action) don't lift or zoom: they only
    change colour and slide their label out (see below).
    Hover effects apply to real mouse pointers only, so touch screens don't
@@ -3545,16 +3567,8 @@ a.stat-card:hover {
 
 @media (hover: hover) and (pointer: fine) {
   :is(.btn:not(.btn-link):not(.btn-close), .btn-pill):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: var(--btn-lift-shadow);
-  }
-
-  :is(.btn-primary, .btn-success, .btn-dark, .btn-pill-primary):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
-    box-shadow: var(--btn-lift-shadow-solid);
-  }
-
-  :is(.btn-danger, .btn-pill-danger):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
-    box-shadow: var(--btn-lift-shadow-danger);
+    transform: translateY(-3px);
+    box-shadow: none;
   }
 
   /* Forward / action icons nudge ahead (add data-icon-move to any other) */
@@ -3563,15 +3577,15 @@ a.stat-card:hover {
     transform: translateX(4px);
   }
 
-  /* Table icon buttons: the existing soft hover shadow, no movement */
+  /* Table icon buttons: no movement and no shadow, colour change only */
   .btn-icon-action:hover:not(:disabled):not([aria-busy="true"]) {
-    box-shadow: var(--shadow-hover);
+    box-shadow: none;
   }
 }
 
-/* Pressed: back down, slightly smaller, quick */
-:is(.btn:not(.btn-link):not(.btn-close), .btn-pill):active:not(:disabled):not(.disabled):not([aria-busy="true"]) {
-  transform: translateY(0) scale(0.98);
+/* Pressed: back down, quick */
+:is(.btn:not(.btn-link):not(.btn-close), .btn-pill, .btn-icon-action):active:not(:disabled):not(.disabled):not([aria-busy="true"]) {
+  transform: translateY(0);
   box-shadow: none;
   transition-duration: 0.1s;
 }
