@@ -19,10 +19,11 @@ class FarmingProfile extends Model
         return self::rawOne(
             'SELECT fp.*, p.last_name, p.first_name, p.middle_name, p.suffix, p.sex, p.birthdate,
                     p.contact_no, p.barangay_id, p.address_detail, p.status AS profile_status,
-                    b.name AS barangay_name
+                    b.name AS barangay_name, fb.name AS farm_barangay_name
              FROM farming_profiles fp
              JOIN profiles p ON p.id = fp.id
              LEFT JOIN barangays b ON b.id = p.barangay_id
+             LEFT JOIN barangays fb ON fb.id = fp.farm_barangay_id
              WHERE fp.id = ? AND fp.deleted_at IS NULL LIMIT 1',
             [$id]
         );
@@ -33,12 +34,14 @@ class FarmingProfile extends Model
      */
     public static function insert(array $data): int
     {
-        $cols = ['id', 'rsbsa_no', 'status'];
+        $cols = ['id', 'rsbsa_no', 'farm_barangay_id', 'farm_address_detail', 'status'];
+        $insertCols = [];
         $vals = [];
         $params = [];
 
         foreach ($cols as $col) {
-            if (isset($data[$col])) {
+            if (array_key_exists($col, $data)) {
+                $insertCols[] = $col;
                 $vals[] = '?';
                 $params[] = $data[$col];
             }
@@ -48,7 +51,7 @@ class FarmingProfile extends Model
             throw new Exception('No data provided for farming profile');
         }
 
-        $colList = implode(', ', array_map(fn ($c) => "`$c`", array_slice($cols, 0, count($params))));
+        $colList = implode(', ', array_map(fn ($c) => "`$c`", $insertCols));
         $sql = "INSERT INTO farming_profiles ($colList) VALUES (" . implode(', ', $vals) . ")";
         self::query($sql, $params);
         return (int) $data['id'];
@@ -62,7 +65,7 @@ class FarmingProfile extends Model
         $updates = [];
         $params = [];
 
-        foreach (['rsbsa_no', 'status'] as $col) {
+        foreach (['rsbsa_no', 'farm_barangay_id', 'farm_address_detail', 'status'] as $col) {
             if (array_key_exists($col, $data)) {
                 $updates[] = "`$col` = ?";
                 $params[] = $data[$col];

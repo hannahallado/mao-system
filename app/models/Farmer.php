@@ -77,17 +77,21 @@ class Farmer extends Model
         $type = $data['livelihood_type'] ?? 'farmer';
         if (in_array($type, ['farmer', 'both'])) {
             FarmingProfile::insert([
-                'id'       => $profileId,
-                'rsbsa_no' => $data['rsbsa_no'] ?? null,
-                'status'   => $data['status'] ?? 'active',
+                'id'                  => $profileId,
+                'rsbsa_no'            => $data['rsbsa_no'] ?? null,
+                'farm_barangay_id'    => $data['farm_barangay_id'] ?? null,
+                'farm_address_detail' => $data['farm_address_detail'] ?? null,
+                'status'              => $data['status'] ?? 'active',
             ]);
         }
         if (in_array($type, ['fisherfolk', 'both'])) {
             FisheryProfile::insert([
-                'id'       => $profileId,
-                'rsbsa_no' => $data['rsbsa_no'] ?? null,
-                'fishr_no' => $data['fishr_no'] ?? null,
-                'status'   => $data['status'] ?? 'active',
+                'id'                     => $profileId,
+                'rsbsa_no'               => $data['rsbsa_no'] ?? null,
+                'fishr_no'               => $data['fishr_no'] ?? null,
+                'fishery_barangay_id'    => $data['fishery_barangay_id'] ?? null,
+                'fishery_address_detail' => $data['fishery_address_detail'] ?? null,
+                'status'                 => $data['status'] ?? 'active',
             ]);
         }
 

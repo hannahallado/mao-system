@@ -61,10 +61,12 @@
             this.setBusy(true);
             let payload;
             try {
+                const formData = new FormData(this.form);
+                this.form.querySelectorAll('input[type="file"]').forEach((input) => formData.delete(input.name));
                 const res = await fetch(this.form.dataset.duplicateCheck, {
                     method: 'POST',
                     headers: csrfHeaders(),
-                    body: new FormData(this.form),
+                    body: formData,
                 });
                 if (!res.ok) { throw new Error('check failed'); }
                 payload = await res.json();

@@ -58,7 +58,7 @@ $columns = [
         . ' data-name="' . e(Farmer::fullName($r)) . '" data-url="' . e(url('/farmers/' . $r['id'])) . '"'
         . ' data-edit-url="' . e(url('/farmers/' . $r['id'] . '/edit')) . '" data-update-url="' . e(url('/farmers/' . $r['id'])) . '">'
         . e(Farmer::fullName($r)) . '</button>'],
-    ['label' => 'Barangay', 'key' => 'barangay_name'],
+    ['label' => 'Home barangay', 'key' => 'barangay_name'],
     ['label' => 'Livelihood', 'render' => fn ($r) => livelihoodBadges($r)],
     ['label' => 'RSBSA / FishR', 'render' => fn ($r) => registryNumbers($r)],
     ['label' => 'Contact', 'key' => 'contact_no'],
@@ -145,7 +145,7 @@ if ($editing) {
 <div class="modal fade register-modal" id="registerModal" tabindex="-1" aria-labelledby="registerModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $openRegister ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-        <form class="modal-content" method="post" action="<?= url('/farmers') ?>"
+        <form class="modal-content" method="post" action="<?= url('/farmers') ?>" enctype="multipart/form-data"
               data-duplicate-check="<?= url('/farmers/check-duplicate') ?>" data-duplicate-key="register" novalidate>
             <div class="modal-header">
                 <div>
@@ -196,7 +196,7 @@ if ($editing) {
 <div class="modal fade register-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-        <form class="modal-content" method="post" action="<?= $editing ? e(url('/farmers/' . $editProfile['id'])) : '' ?>"
+        <form class="modal-content" method="post" action="<?= $editing ? e(url('/farmers/' . $editProfile['id'])) : '' ?>" enctype="multipart/form-data"
               data-duplicate-check="<?= url('/farmers/check-duplicate') ?>" data-duplicate-key="edit" novalidate>
             <div class="modal-header">
                 <div>
