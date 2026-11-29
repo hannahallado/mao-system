@@ -10,19 +10,19 @@
   --c-primary: #034e46;      /* landing --secondary: buttons, headings, icons */
   --c-forest: #022f2a;       /* landing --primary: hover, sidebar */
   --c-sidebar: #022f2a;
-  --c-secondary: #2d6a5a;
+  --c-secondary: #228657;
   --c-accent: #243629;
   --c-orange: #e05a2b;       /* landing --accent: small highlights only */
   --c-beige: #f2f0eb;
-  --c-mint: #e3efe8;         /* soft green tiles / pills */
+  --c-mint: #e9f5ee;         /* soft green tiles / pills */
 
   /* Neutrals (slightly warm, to sit with the beige) */
   --c-ink: #13261f;
   --c-text-2: #3b564c;
-  --c-muted: #6f8078;
-  --c-border: #e6e4de;
-  --c-border-2: #d4d1c8;
-  --c-page: #f8fafb;         /* content background (cool near-white) */
+  --c-muted: #718078;
+  --c-border: #e2e9e4;
+  --c-border-2: #cfdad2;
+  --c-page: #f5f8f6;         /* soft green-tinted page canvas */
   --c-surface: #ffffff;
   --c-row-hover: #f7f8f5;
   --c-head-bg: #f9f8f5;
@@ -37,9 +37,9 @@
 
   /* Border Radius */
   --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 10px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
   --r-pill: 999px;
 
   /* Spacing Scale */
@@ -60,11 +60,11 @@
   --fs-lg: 18px;
 
   /* Layout */
-  --sidebar-w: 176px;
-  --control-h: 34px;
-  --shadow-sm: 0 1px 2px rgba(2, 47, 42, 0.04);
-  --shadow-md: 0 10px 30px rgba(2, 47, 42, 0.12);
-  --shadow-hover: 0 2px 8px rgba(2, 47, 42, 0.08);
+  --sidebar-w: 224px;
+  --control-h: 36px;
+  --shadow-sm: 0 2px 8px rgba(25, 65, 43, 0.06);
+  --shadow-md: 0 12px 32px rgba(25, 65, 43, 0.12);
+  --shadow-hover: 0 8px 24px rgba(25, 65, 43, 0.09);
 
   /* Bootstrap Variable Overrides */
   --bs-body-font-family: var(--font);
@@ -262,6 +262,19 @@ code {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.app-brand-subtitle {
+  color: var(--c-muted);
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .app-brand-subtitle {
+    display: none;
+  }
 }
 
 .profile {
@@ -840,7 +853,7 @@ code {
     bottom: 8px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--c-orange);
+    background: #9ee0b5;
     opacity: 0;
   }
 
@@ -869,7 +882,7 @@ code {
   bottom: 7px;
   width: 3px;
   border-radius: 0 2px 2px 0;
-  background: var(--c-orange);
+  background: #9ee0b5;
 }
 
 @media (min-width: 1200px) {
@@ -968,7 +981,7 @@ code {
   bottom: 7px;
   width: 3px;
   border-radius: 0 2px 2px 0;
-  background: var(--c-orange);
+  background: #9ee0b5;
 }
 
 .nav-icon {
@@ -1171,17 +1184,17 @@ code {
 .sidebar-nav > .nav-link-item:hover::after,
 .sidebar-nav > .nav-group-toggle:hover::after,
 .sidebar-footer > .nav-link-item:hover::after {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .sidebar-nav > .nav-link-item.active::after {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.13);
 }
 
 @media (min-width: 1200px) {
   /* Rail: a group holding the current page keeps its background */
   body.sidebar-collapsed .sidebar-nav > .nav-group-toggle.has-active::after {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.13);
   }
 }
 
@@ -3537,8 +3550,8 @@ a.stat-card:hover {
    Smooth, slightly springy hover and press for the regular buttons:
    Bootstrap .btn variants (primary, outline, danger, success, light...) and
    .btn-pill (modal Cancel / Log Out / Delete). Hover lifts 3px with a
-   springy curve and pressing settles it back down; no zoom and no shadow
-   on hover or press. Colours, borders, type and radius stay as defined above.
+   springy curve, a restrained scale and a soft shadow. Colours, borders,
+   type and radius stay as defined above.
    The table's icon buttons (.btn-icon-action) don't lift or zoom: they only
    change colour and slide their label out (see below).
    Hover effects apply to real mouse pointers only, so touch screens don't
@@ -3567,7 +3580,7 @@ a.stat-card:hover {
 
 @media (hover: hover) and (pointer: fine) {
   :is(.btn:not(.btn-link):not(.btn-close), .btn-pill):hover:not(:disabled):not(.disabled):not([aria-busy="true"]) {
-    transform: translateY(-3px);
+    transform: none;
     box-shadow: none;
   }
 
@@ -3583,9 +3596,9 @@ a.stat-card:hover {
   }
 }
 
-/* Pressed: back down, quick */
+/* Pressed: settle back, quick */
 :is(.btn:not(.btn-link):not(.btn-close), .btn-pill, .btn-icon-action):active:not(:disabled):not(.disabled):not([aria-busy="true"]) {
-  transform: translateY(0);
+  transform: none;
   box-shadow: none;
   transition-duration: 0.1s;
 }
@@ -4190,6 +4203,66 @@ a.btn-icon-action {
   font-size: var(--fs-sm);
   color: var(--c-muted);
   margin: 1px 0 4px;
+}
+
+/* ---------- PROTOTYPE INTEGRATION ----------
+   Carry the prototype's airy surfaces and soft green hierarchy into the
+   existing PHP screens without changing their routes or data behavior. */
+.app-main {
+  background: var(--c-page);
+}
+
+.card {
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(25, 65, 43, 0.045);
+}
+
+.card-header {
+  background: #fff;
+}
+
+.table-wrap {
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(25, 65, 43, 0.04);
+}
+
+.stat-card {
+  min-height: 120px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(25, 65, 43, 0.055);
+}
+
+a.stat-card:hover {
+  transform: translateY(-3px) scale(1.005);
+  box-shadow: 0 10px 24px rgba(25, 65, 43, 0.11);
+}
+
+.form-section {
+  border-radius: 12px;
+}
+
+.notif-menu,
+.modal-content {
+  border-radius: 14px;
+}
+
+@media (max-width: 575px) {
+  .card {
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.stat-card:hover {
+    transform: none;
+  }
+}
+
+@media print {
+  .card,
+  .table-wrap {
+    box-shadow: none;
+  }
 }
 
 @media (max-width: 575px) {

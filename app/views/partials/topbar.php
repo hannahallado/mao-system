@@ -15,6 +15,7 @@ $readsReady    = NotificationService::readsReady();
         <a href="<?= url('/home') ?>" class="app-brand" title="<?= e(config('app_name')) ?>" aria-label="<?= e(config('app_name')) ?>, go to Dashboard">
             <span class="app-brand-text">
                 <span class="app-brand-name app-brand-logo" aria-hidden="true">MAO</span>
+                <span class="app-brand-subtitle"><?= e(config('app_name')) ?></span>
             </span>
         </a>
     </div>
