@@ -165,6 +165,8 @@ INSERT INTO `barangays` (`id`, `name`, `psgc_code`) VALUES
 
 CREATE TABLE `farming_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
+  `farm_barangay_id` int(10) UNSIGNED DEFAULT NULL,
+  `farm_address_detail` varchar(150) DEFAULT NULL,
   `rsbsa_no` varchar(30) DEFAULT NULL,
   `status` enum('active','inactive','transferred','deceased') NOT NULL DEFAULT 'active',
   `created_by` int(10) UNSIGNED DEFAULT NULL,
@@ -190,6 +192,8 @@ INSERT INTO `farming_profiles` (`id`, `rsbsa_no`, `status`, `created_by`, `creat
 
 CREATE TABLE `fishery_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
+  `fishery_barangay_id` int(10) UNSIGNED DEFAULT NULL,
+  `fishery_address_detail` varchar(150) DEFAULT NULL,
   `rsbsa_no` varchar(30) DEFAULT NULL,
   `fishr_no` varchar(30) DEFAULT NULL,
   `status` enum('active','inactive','transferred','deceased') NOT NULL DEFAULT 'active',
@@ -426,6 +430,7 @@ ALTER TABLE `farming_profiles`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`),
   ADD KEY `idx_farming_status` (`status`),
+  ADD KEY `idx_farming_profiles_barangay` (`farm_barangay_id`),
   ADD KEY `fk_farming_profiles_created_by` (`created_by`);
 
 --
@@ -436,6 +441,7 @@ ALTER TABLE `fishery_profiles`
   ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`),
   ADD UNIQUE KEY `fishr_no` (`fishr_no`),
   ADD KEY `idx_fishery_status` (`status`),
+  ADD KEY `idx_fishery_profiles_barangay` (`fishery_barangay_id`),
   ADD KEY `fk_fishery_profiles_created_by` (`created_by`);
 
 --
@@ -564,6 +570,7 @@ ALTER TABLE `assistance_records`
 --
 ALTER TABLE `farming_profiles`
   ADD CONSTRAINT `fk_farming_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_farming_profiles_barangay` FOREIGN KEY (`farm_barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_farming_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
 
 --
@@ -571,6 +578,7 @@ ALTER TABLE `farming_profiles`
 --
 ALTER TABLE `fishery_profiles`
   ADD CONSTRAINT `fk_fishery_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
+  ADD CONSTRAINT `fk_fishery_profiles_barangay` FOREIGN KEY (`fishery_barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_fishery_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
 
 --

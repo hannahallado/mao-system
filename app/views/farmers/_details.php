@@ -98,13 +98,21 @@ $linked = [
             <div class="col-lg-6">
                 <div class="card h-100"><div class="card-body">
                     <h6 class="card-title">Personal Information</h6>
+                    <div class="farmer-photo-placeholder mb-3" role="img"
+                         aria-label="<?= !empty($profile['photo_url']) ? 'Profile photo of ' . e(Profile::fullName($profile)) : 'No profile photo' ?>">
+                        <?php if (!empty($profile['photo_url'])): ?>
+                            <img src="<?= e($profile['photo_url']) ?>" alt="" loading="lazy">
+                        <?php else: ?>
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                        <?php endif; ?>
+                    </div>
                     <?= Ui::detailList([
                         'Full name'      => Profile::fullName($profile),
                         'Sex'            => $profile['sex'],
                         'Birthdate'      => $profile['birthdate'] ? format_date($profile['birthdate']) : null,
                         'Contact number' => $profile['contact_no'],
-                        'Barangay'       => $profile['barangay_name'],
-                        'Address'        => $profile['address_detail'],
+                        'Home barangay'  => $profile['barangay_name'],
+                        'Home address'   => $profile['address_detail'],
                         'Status'         => Profile::STATUSES[$profile['status']] ?? $profile['status'],
                         'Registered'     => format_date($profile['created_at']),
                     ]) ?>
@@ -116,7 +124,11 @@ $linked = [
                     <?php if ($profile['has_farming']): ?>
                         <div class="mb-3">
                             <h6 class="mb-2"><span class="badge badge-soft-success">Farmer</span></h6>
-                            <?= Ui::detailList(['RSBSA Number' => $profile['farming_rsbsa']]) ?>
+                            <?= Ui::detailList([
+                                'RSBSA Number' => $profile['farming_rsbsa'],
+                                'Farm barangay' => $profile['farm_barangay_name'],
+                                'Farm address' => $profile['farm_address_detail'],
+                            ]) ?>
                         </div>
                     <?php endif; ?>
                     <?php if ($profile['has_fishery']): ?>
@@ -125,6 +137,8 @@ $linked = [
                             <?= Ui::detailList([
                                 'RSBSA Number' => $profile['fishery_rsbsa'],
                                 'FishR Number' => $profile['fishr_no'],
+                                'Fishery barangay' => $profile['fishery_barangay_name'],
+                                'Fishery / pond address' => $profile['fishery_address_detail'],
                             ]) ?>
                         </div>
                     <?php endif; ?>
