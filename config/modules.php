@@ -41,7 +41,7 @@ return [
                 'fields' => [
                     'farm_name'    => ['label' => 'Farm / parcel name', 'type' => 'text', 'required' => true, 'max' => 120, 'col' => 'col-md-6'],
                     'profile_id'   => ['label' => 'Owner / operator', 'type' => 'profile', 'required' => true, 'col' => 'col-md-6'],
-                    'barangay_id'  => ['label' => 'Farm / parcel barangay', 'type' => 'barangay', 'required' => true, 'col' => 'col-md-4',
+                    'barangay_id'  => ['label' => 'Barangay', 'type' => 'barangay', 'required' => true, 'col' => 'col-md-4',
                                        'help' => "This is the farm location, separate from the owner's home address."],
                     'area_ha'      => ['label' => 'Area (ha)', 'type' => 'number', 'required' => true, 'positive' => true, 'step' => '0.0001', 'col' => 'col-md-4'],
                     'commodity'    => ['label' => 'Main commodity', 'type' => 'select', 'required' => true, 'options' => $commodities, 'col' => 'col-md-4'],
