@@ -12,9 +12,9 @@ $readsReady    = NotificationService::readsReady();
                 aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="true">
             <i class="bi bi-list" aria-hidden="true"></i>
         </button>
-        <a href="<?= url('/home') ?>" class="app-brand">
+        <a href="<?= url('/home') ?>" class="app-brand" title="<?= e(config('app_name')) ?>" aria-label="<?= e(config('app_name')) ?>, go to Dashboard">
             <span class="app-brand-text">
-                <span class="app-brand-name"><?= e(config('app_name')) ?></span>
+                <span class="app-brand-name app-brand-logo" aria-hidden="true">MAO</span>
             </span>
         </a>
     </div>
