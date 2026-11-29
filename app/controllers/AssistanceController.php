@@ -137,7 +137,7 @@ class AssistanceController extends Controller
 
         flash('success', 'Recorded ' . $record['assistance_no'] . ' for ' . Profile::fullName($row) . '.'
             . ($record['duplicate_flag'] ? ' Saved with a duplicate override.' : ''));
-        $this->redirect('/assistance');
+        $this->redirect('/programs/' . (int) $row['program_id'] . '?tab=beneficiaries');
     }
 
     /** JSON endpoint used by the warning modal. Shape: see DuplicateAssistanceService::toPayload(). */

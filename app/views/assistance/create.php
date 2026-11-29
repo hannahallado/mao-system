@@ -20,7 +20,7 @@ $programSelected = (string) old('program_id', $programId);
       . '</select>'
       . (errors('program_beneficiary_id') ? '<div class="invalid-feedback d-block">' . e(errors('program_beneficiary_id')) . '</div>' : '<div class="form-text">Only people on the program\'s beneficiary list appear here.</div>')
       . '</div>'
-      . Ui::select('assistance_type_id', 'Assistance type', $types, ['value' => '', 'required' => true, 'col' => 'col-md-4', 'placeholder' => 'Select type'])
+      . Ui::select('assistance_type_id', 'Assistance type', $types, ['value' => count($types) === 1 ? (string) array_key_first($types) : '', 'required' => true, 'col' => 'col-md-4', 'placeholder' => 'Select type'])
       . Ui::input('quantity', 'Quantity', ['required' => true, 'col' => 'col-md-3', 'inputmode' => 'decimal', 'placeholder' => '0'])
       . '<div class="col-md-2"><label class="form-label" for="f_unit">Unit</label>'
       . '<select class="form-select" id="f_unit" name="unit">'
