@@ -8,6 +8,22 @@ class HomeController extends Controller
 {
     public function index(): void
     {
+        // Check if user needs to change password on first login
+        $user = Auth::user();
+        $showPasswordModal = false;
+        
+        // Debug logging
+        error_log('HomeController: user=' . json_encode($user));
+        
+        if ($user && $user['password_status'] === 'needs_change') {
+            error_log('HomeController: Showing modal - password_status is needs_change');
+            $showPasswordModal = true;
+        } elseif (isset($_SESSION['show_password_modal'])) {
+            error_log('HomeController: Showing modal - session flag set');
+            $showPasswordModal = true;
+            unset($_SESSION['show_password_modal']);
+        }
+
         $hour = (int) date('G');
         $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
         $full = Auth::isAgriculturist();
@@ -88,6 +104,7 @@ class HomeController extends Controller
             'recentDamage'   => $recentDamage,
             'setupNeeded'    => !$ready('farms'),
             'scripts'        => $charts ? ['js/dashboard.js'] : [],
+            'showPasswordModal' => $showPasswordModal,
         ]);
     }
 

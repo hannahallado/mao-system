@@ -16,6 +16,11 @@ $router->get('/login',   'AuthController@showLogin', ['public' => true]);
 $router->post('/login',  'AuthController@login',     ['public' => true]);
 $router->post('/logout', 'AuthController@logout');
 
+// --- Account ---
+$router->get('/account/password',  'AccountController@showChangePassword');
+$router->post('/account/password', 'AccountController@changePassword');
+$router->get('/account',           'AccountController@profile');
+
 // --- Home ---
 $router->get('/',     'LandingController@index', ['public' => true]);
 $router->get('/home', 'HomeController@index');

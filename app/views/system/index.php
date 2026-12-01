@@ -17,7 +17,22 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
     $editing = $editId ? array_values(array_filter($users, fn ($u) => (int) $u['id'] === $editId))[0] ?? null : null;
     $userData = [];
     foreach ($users as $u) {
-        $userData[$u['id']] = ['full_name' => $u['full_name'], 'username' => $u['username'], 'role' => $u['role'], 'sector' => $u['sector']];
+        // Use sectors from controller's pre-fetched userSectors data
+        $userSectorIds = $userSectors[$u['id']] ?? [];
+        $userData[$u['id']] = [
+            'full_name' => $u['full_name'], 
+            'username' => $u['username'], 
+            'role' => $u['role'], 
+            'email' => $u['email'] ?? '',
+            'sectors' => $userSectorIds,
+        ];
+    }
+    
+    // Build sector lookup map (id => name)
+    $sectorLookup = [];
+    $allSectors = Model::raw('SELECT id, name FROM sectors WHERE is_active = 1');
+    foreach ($allSectors as $s) {
+        $sectorLookup[$s['id']] = $s['name'];
     }
     ?>
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="users"></form>', Ui::filterBar('/system', [
@@ -31,7 +46,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
             . ((int) $u['id'] === Auth::id() ? ' <span class="badge badge-soft-muted">You</span>' : '')],
         ['label' => 'Username', 'render' => fn ($u) => '<code>' . e($u['username']) . '</code>'],
         ['label' => 'Role', 'render' => fn ($u) => e(SystemController::ROLES[$u['role']] ?? $u['role'])],
-        ['label' => 'Sector', 'render' => fn ($u) => e(SystemController::SECTORS[$u['sector']] ?? $u['sector'])],
+        ['label' => 'Sector', 'render' => fn ($u) => $u['role'] === 'technician' ? implode(', ', array_map(fn($sId) => $sectorLookup[$sId] ?? 'Unknown', $userSectors[$u['id']] ?? [])) ?: '<span class="text-muted">None assigned</span>' : e(SystemController::SECTORS[$u['sector']] ?? $u['sector'])],
         ['label' => 'Last login', 'render' => fn ($u) => $u['last_login_at'] ? e(date('M j, Y g:i A', strtotime($u['last_login_at']))) : '<span class="text-muted">Never</span>'],
         ['label' => 'Status', 'render' => fn ($u) => $u['is_active'] ? Ui::badge('Active', 'success') : Ui::badge('Deactivated', 'muted')],
         ['label' => 'Actions', 'class' => 'table-actions', 'render' => function ($u) {
@@ -66,14 +81,33 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
                     <?= Csrf::field() ?>
                     <div class="row g-3">
                         <?= Ui::input('full_name', 'Full name', ['required' => true, 'col' => 'col-12', 'maxlength' => 120, 'value' => $editing['full_name'] ?? '']) ?>
-                        <?= Ui::input('username', 'Username', ['required' => true, 'col' => 'col-md-6', 'maxlength' => 50, 'value' => $editing['username'] ?? '',
+                        <?= Ui::input('username', 'Username', ['required' => true, 'col' => 'col-12', 'maxlength' => 50, 'value' => $editing['username'] ?? '',
                             'help' => 'Letters, numbers, dots, dashes, underscores.']) ?>
-                        <?= Ui::select('role', 'Role', SystemController::ROLES, ['required' => true, 'col' => 'col-md-6', 'value' => $editing['role'] ?? 'technician']) ?>
-                        <?= Ui::select('sector', 'Sector', SystemController::SECTORS, ['required' => true, 'col' => 'col-md-6', 'value' => $editing['sector'] ?? 'all',
-                            'help' => 'Technicians can only add and edit records for their sector.']) ?>
-                        <div class="col-md-6"></div>
-                        <?= Ui::input('password', 'Password', ['type' => 'password', 'col' => 'col-md-6', 'required' => !$editing, 'maxlength' => 72, 'help' => 'At least 8 characters.']) ?>
-                        <?= Ui::input('password_confirm', 'Confirm password', ['type' => 'password', 'col' => 'col-md-6', 'required' => !$editing, 'maxlength' => 72]) ?>
+                        <?= Ui::input('email', 'Email', ['type' => 'email', 'col' => 'col-12', 'maxlength' => 255, 'value' => $editing['email'] ?? '']) ?>
+                        <?php 
+                        $roleOptions = ['technician' => 'Technician', 'agriculturist' => 'Municipal Agriculturist'];
+                        $sectorOptions = array_column(Model::raw('SELECT id, name FROM sectors WHERE is_active = 1 ORDER BY name'), null, 'id');
+                        $sectorOptions = array_map(fn($s) => $s['name'], $sectorOptions);
+                        $currentUserSectors = $editing && $editing['id'] ? array_column(UserSector::active($editing['id']), 'sector_id') : [];
+                        ?>
+                        <?= Ui::select('role', 'Role', $roleOptions, ['required' => true, 'col' => 'col-12', 'value' => $editing['role'] ?? 'technician']) ?>
+                        <div id="sectorsWrapper" class="col-12" style="display: none;">
+                            <label class="form-label">Sectors <span class="text-danger">*</span></label>
+                            <div class="sectors-checkboxes">
+                                <?php foreach ($sectorOptions as $sectorId => $sectorName): ?>
+                                    <div class="form-check">
+                                        <input class="form-check-input sectors-checkbox" type="checkbox" name="sectors[]" value="<?= (int) $sectorId ?>" 
+                                               id="sector_<?= (int) $sectorId ?>" <?= in_array((int) $sectorId, $currentUserSectors) ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="sector_<?= (int) $sectorId ?>">
+                                            <?= e($sectorName) ?>
+                                        </label>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="invalid-feedback" id="sectors-error" style="display: none; margin-top: 0.25rem;">At least one sector must be selected</div>
+                        </div>
+                        <?= Ui::input('password', 'Password', ['type' => 'password', 'col' => 'col-12', 'required' => !$editing, 'maxlength' => 72, 'help' => 'At least 8 characters.']) ?>
+                        <?= Ui::input('password_confirm', 'Confirm password', ['type' => 'password', 'col' => 'col-12', 'required' => !$editing, 'maxlength' => 72]) ?>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -105,7 +139,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         <div class="card-header">Role capabilities</div>
         <div class="table-scroll">
             <table class="table mb-0 access-table">
-                <thead><tr><th>Action</th><th class="text-center">Agricultural Technologist</th><th class="text-center">Municipal Agriculturist</th></tr></thead>
+                <thead><tr><th>Action</th><th class="text-center">Technician</th><th class="text-center">Municipal Agriculturist</th></tr></thead>
                 <tbody>
                     <?php foreach ($matrix as [$label, $tech, $agri]): ?>
                         <tr><td><?= e($label) ?></td><td class="text-center"><?= $tech ?></td><td class="text-center"><?= $agri ?></td></tr>
@@ -118,7 +152,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         <div class="col-md-6">
             <div class="card h-100"><div class="card-body">
                 <h6 class="card-title">Sector restriction (technicians)</h6>
-                <p class="small mb-2">Each technician has a sector: Crops, Livestock and Poultry, Fisheries, or All. They can view everything, but only add and edit records for their sector:</p>
+                <p class="small mb-2">Each technician can be assigned one or more sectors. They can view everything, but only add and edit records for their assigned sectors:</p>
                 <ul class="small mb-0">
                     <li><strong>Crops:</strong> farms, production, damage and pest</li>
                     <li><strong>Livestock and Poultry:</strong> livestock records</li>
@@ -131,7 +165,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
             <div class="card h-100"><div class="card-body">
                 <h6 class="card-title">Where it is enforced</h6>
                 <p class="small mb-0">Buttons a role can't use are hidden, and the server checks the role and sector again on every save, so a direct link can't get around it.
-                    Change a person's role or sector in the <a href="<?= e($tabUrl('users')) ?>">Users</a> tab.</p>
+                    Change a person's role or sectors in the <a href="<?= e($tabUrl('users')) ?>">Users</a> tab.</p>
             </div></div>
         </div>
     </div>
