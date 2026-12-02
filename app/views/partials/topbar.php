@@ -66,8 +66,9 @@ $readsReady    = NotificationService::readsReady();
         <span class="header-divider" aria-hidden="true"></span>
 
         <!-- Profile: display + change password link -->
-        <div class="profile" title="<?= e($name) ?>" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-title="Click to change password">
-            <span class="profile-icon" aria-hidden="true" style="cursor: pointer;" onclick="document.getElementById('changePasswordModal')?.parentElement && new bootstrap.Modal(document.getElementById('changePasswordModal')).show(); return false;" title="Click to change password"><i class="bi bi-person-fill"></i></span>
+        <div class="profile" title="<?= e($name) ?>">
+            <span class="profile-icon" aria-hidden="true" id="openChangePassword" role="button" tabindex="0"
+                  title="Change password" style="cursor: pointer;"><i class="bi bi-person-fill"></i></span>
             <span class="profile-role"><?= e($roleName) ?></span>
         </div>
     </div>
@@ -101,3 +102,18 @@ $readsReady    = NotificationService::readsReady();
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    const btn = document.getElementById('openChangePassword');
+    if (!btn) return;
+    function openModal() {
+        const el = document.getElementById('changePasswordModal');
+        if (el) new bootstrap.Modal(el).show();
+    }
+    btn.addEventListener('click', openModal);
+    btn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(); }
+    });
+})();
+</script>

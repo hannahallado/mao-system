@@ -11,16 +11,16 @@ class HomeController extends Controller
         // Check if user needs to change password on first login
         $user = Auth::user();
         $showPasswordModal = false;
+        $forcePasswordChange = false;
         
-        // Debug logging
-        error_log('HomeController: user=' . json_encode($user));
-        
-        if ($user && $user['password_status'] === 'needs_change') {
-            error_log('HomeController: Showing modal - password_status is needs_change');
+        if ($user && ($user['password_status'] ?? null) === 'needs_change') {
             $showPasswordModal = true;
-        } elseif (isset($_SESSION['show_password_modal'])) {
-            error_log('HomeController: Showing modal - session flag set');
+            $forcePasswordChange = true;
+            $_SESSION['show_password_modal'] = true; // persist across redirects (e.g. after failed attempt)
+        } elseif (!empty($_SESSION['show_password_modal'])) {
             $showPasswordModal = true;
+            // If status is still needs_change, keep forced mode
+            $forcePasswordChange = ($user['password_status'] ?? null) === 'needs_change';
             unset($_SESSION['show_password_modal']);
         }
 
@@ -105,6 +105,7 @@ class HomeController extends Controller
             'setupNeeded'    => !$ready('farms'),
             'scripts'        => $charts ? ['js/dashboard.js'] : [],
             'showPasswordModal' => $showPasswordModal,
+            'forcePasswordChange' => $forcePasswordChange,
         ]);
     }
 

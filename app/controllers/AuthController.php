@@ -37,8 +37,7 @@ class AuthController extends Controller
 
         // Check if user needs to change password on first login
         $user = Auth::user();
-        if ($user && $user['password_status'] === 'needs_change') {
-            flash('warning', 'You must change your password on your first login.');
+        if ($user && ($user['password_status'] ?? null) === 'needs_change') {
             $_SESSION['show_password_modal'] = true;
         }
 
