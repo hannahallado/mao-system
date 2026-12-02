@@ -1,152 +1,232 @@
 <?php
-$activeFeatures = array_values(array_filter(
-    $features,
-    static fn ($feature) => $preset === 'all' || $feature['kind'] === $preset
-));
-$barangays = [];
-$commodities = [];
-$categories = [];
-$plottableCount = 0;
-foreach ($activeFeatures as $feature) {
-    $barangays[$feature['barangay']] = true;
-    $commodities[$feature['commodity']] = true;
-    $categories[$feature['category']] = true;
-    if (($feature['latitude'] !== null && $feature['longitude'] !== null) || $feature['boundary'] !== null) {
-        $plottableCount++;
+$kindLabels = ['farms' => 'Farms', 'fishery' => 'Fishery', 'livestock' => 'Livestock', 'equipment' => 'Equipment'];
+
+// Count mapped features per kind
+$counts = ['farms' => 0, 'fishery' => 0, 'livestock' => 0, 'equipment' => 0];
+$mappedFeatures = [];
+foreach ($features as $f) {
+    $counts[$f['kind']] = ($counts[$f['kind']] ?? 0) + 1;
+    if ($f['latitude'] !== null && $f['longitude'] !== null) {
+        $mappedFeatures[] = $f;
     }
 }
-ksort($barangays);
-ksort($commodities);
-ksort($categories);
-$presetName = $preset === 'farms' ? 'Farm' : ($preset === 'fishery' ? 'Fishery' : 'Farm and fishery');
+$totalMapped = count($mappedFeatures);
 ?>
-<div class="page-head">
-    <div>
-        <h1><?= e($title) ?></h1>
-    </div>
-</div>
 
-<section class="map-workspace" aria-label="Farm and fishery map">
-    <aside class="map-controls card">
-        <div class="map-panel-heading">
-            <div>
-                <h2>Map layers</h2>
-                <p class="map-panel-subtitle">Choose what to display</p>
+<div class="map-layout">
+
+    <!-- ── Left sidebar: location list ───────────────────────────────── -->
+    <aside class="map-sidebar no-print">
+
+        <!-- Selected location detail -->
+        <div class="map-selected-detail" id="mapSelectedDetail">
+            <div class="map-selected-detail-head">
+                <span class="map-selected-detail-title">Selected location</span>
+                <button type="button" class="map-selected-close" id="mapSelectedClose" aria-label="Clear selection">×</button>
             </div>
-            <span class="map-count" id="map-visible-count" aria-live="polite"><?= $plottableCount ?></span>
+            <dl class="map-selected-body" id="mapSelectedBody">
+                <div class="map-selected-row"><dt id="mapSelKindLabel">Farm / parcel</dt><dd id="mapSelName">—</dd></div>
+                <div class="map-selected-row"><dt>Owner / operator</dt><dd id="mapSelOwner">—</dd></div>
+                <div class="map-selected-row"><dt>Barangay</dt><dd id="mapSelBarangay">—</dd></div>
+                <div class="map-selected-row" id="mapSelAreaRow"><dt>Area (ha)</dt><dd id="mapSelArea">—</dd></div>
+                <div class="map-selected-row" id="mapSelCommodityRow"><dt>Commodity</dt><dd id="mapSelCommodity">—</dd></div>
+                <div class="map-selected-row" id="mapSelStatusRow"><dt>Status</dt><dd id="mapSelStatus">—</dd></div>
+            </dl>
         </div>
 
-        <div class="map-layer-list">
-            <label class="map-layer-option" for="map-layer-farms">
-                <input class="form-check-input" id="map-layer-farms" type="checkbox" value="farms"
-                       data-default-checked="<?= $preset !== 'fishery' ? 'true' : 'false' ?>"
-                    <?= $preset !== 'fishery' ? 'checked' : '' ?>>
-                <span>Farms</span>
-                <span class="map-layer-total"><?= count(array_filter($features, static fn ($item) => $item['kind'] === 'farms')) ?></span>
-            </label>
-            <label class="map-layer-option" for="map-layer-fishery">
-                <input class="form-check-input" id="map-layer-fishery" type="checkbox" value="fishery"
-                       data-default-checked="<?= $preset !== 'farms' ? 'true' : 'false' ?>"
-                    <?= $preset !== 'farms' ? 'checked' : '' ?>>
-                <span>Fishery</span>
-                <span class="map-layer-total"><?= count(array_filter($features, static fn ($item) => $item['kind'] === 'fishery')) ?></span>
-            </label>
+        <!-- Count + list -->
+        <div class="map-sidebar-head">
+            <span class="map-sidebar-count" id="mapSidebarCount"><?= $totalMapped ?> location<?= $totalMapped !== 1 ? 's' : '' ?></span>
         </div>
-
-        <div class="map-filter-heading">
-            <h2>Filters</h2>
-            <button type="button" class="map-reset-button" id="map-reset">Reset</button>
-        </div>
-        <div class="map-filter-list">
-            <label for="map-filter-barangay">Barangay</label>
-            <select class="form-select form-select-sm" id="map-filter-barangay">
-                <option value="">All barangays</option>
-                <?php foreach (array_keys($barangays) as $barangay): ?>
-                    <option value="<?= e($barangay) ?>"><?= e($barangay) ?></option>
-                <?php endforeach; ?>
-            </select>
-
-            <label for="map-filter-commodity">Commodity</label>
-            <select class="form-select form-select-sm" id="map-filter-commodity">
-                <option value="">All commodities</option>
-                <?php foreach (array_keys($commodities) as $commodity): ?>
-                    <option value="<?= e($commodity) ?>"><?= e($commodity) ?></option>
-                <?php endforeach; ?>
-            </select>
-
-            <label for="map-filter-category">Category</label>
-            <select class="form-select form-select-sm" id="map-filter-category">
-                <option value="">All categories</option>
-                <?php foreach (array_keys($categories) as $category): ?>
-                    <option value="<?= e($category) ?>"><?= e($category) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="map-selection" aria-live="polite">
-            <h2>Location details</h2>
-            <div class="map-selection-empty" id="map-selection-empty">Select a marker or boundary to view its record.</div>
-            <div class="map-selection-content" id="map-selection-content" hidden>
-                <h3 id="map-detail-name"></h3>
-                <dl>
-                    <div><dt>Type</dt><dd id="map-detail-kind"></dd></div>
-                    <div><dt>Category</dt><dd id="map-detail-category"></dd></div>
-                    <div><dt>Barangay</dt><dd id="map-detail-barangay"></dd></div>
-                    <div><dt>Commodity</dt><dd id="map-detail-commodity"></dd></div>
-                    <div id="map-detail-owner-row" hidden><dt>Owner</dt><dd id="map-detail-owner"></dd></div>
-                    <div id="map-detail-description-row" hidden><dt>Description</dt><dd id="map-detail-description"></dd></div>
-                    <div id="map-detail-area-row" hidden><dt>Area / Capacity</dt><dd id="map-detail-area"></dd></div>
-                    <div id="map-detail-status-row" hidden><dt>Status</dt><dd id="map-detail-status"></dd></div>
-                </dl>
-                <div class="map-detail-links">
-                    <a class="btn btn-primary btn-sm" id="map-record-link" href="#">Open D2 record</a>
-                    <a class="btn btn-outline-secondary btn-sm" id="map-profile-link" href="#" hidden>Open D1 profile</a>
-                </div>
-            </div>
-        </div>
+        <ul class="map-sidebar-list" id="mapSidebarList">
+            <?php foreach ($mappedFeatures as $f): ?>
+                <li class="map-sidebar-item" data-id="<?= e($f['id']) ?>" data-kind="<?= e($f['kind']) ?>"
+                    data-name="<?= e($f['label']) ?>" data-owner="<?= e($f['owner']) ?>"
+                    data-barangay="<?= e($f['barangay']) ?>" data-area="<?= e($f['area'] ?? '') ?>"
+                    data-commodity="<?= e($f['commodity'] ?? '') ?>" data-status="<?= e($f['status'] ?? '') ?>"
+                    data-category="<?= e($f['category'] ?? '') ?>">
+                    <span class="map-sidebar-name"><?= e($f['label']) ?></span>
+                    <a class="map-sidebar-owner" href="<?= e($f['profileUrl']) ?>" onclick="event.stopPropagation()"><?= e($f['owner']) ?></a>
+                </li>
+            <?php endforeach; ?>
+            <?php if (!$mappedFeatures): ?>
+                <li class="map-sidebar-empty">No georeferenced records yet.</li>
+            <?php endif; ?>
+        </ul>
     </aside>
 
-    <div class="map-card card">
-        <div class="map-card-header">
-            <div>
-                <strong>Location map</strong>
-                <span id="map-status" role="status" aria-live="polite">
-                    <?= $activeFeatures
-                        ? ($plottableCount ? $plottableCount . ' locations on map' : 'No records have map coordinates or boundaries')
-                        : ($preset === 'farms' ? 'No farm records available'
-                            : ($preset === 'fishery' ? 'No fishery records available' : 'No farm or fishery records available')) ?>
-                </span>
+    <!-- ── Right panel: toolbar + map ───────────────────────────────── -->
+    <div class="map-panel">
+
+        <!-- Panel header -->
+        <div class="map-panel-header">
+            <div class="map-panel-title-group">
+                <h1 class="map-panel-title">Agricultural resource map</h1>
+                <p class="map-panel-subtitle">Municipal coverage &middot; illustrative geography</p>
             </div>
-            <button type="button" class="btn btn-light btn-sm" id="map-fit">Fit locations</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="mapResetView">Reset view</button>
         </div>
+
+        <!-- Toolbar -->
+        <div class="map-toolbar no-print">
+            <label class="map-toolbar-item">
+                <span>Resource layer</span>
+                <select class="form-select form-select-sm" id="mapLayerSelect">
+                    <option value="">All layers</option>
+                    <?php foreach ($kindLabels as $kind => $label): ?>
+                        <?php if (($counts[$kind] ?? 0) > 0): ?>
+                            <option value="<?= e($kind) ?>"><?= e($label) ?></option>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+
+            <label class="map-toolbar-item map-toolbar-search">
+                <span>Search locations</span>
+                <div class="map-search-wrap">
+                    <input type="search" id="mapSearch" class="form-control form-control-sm"
+                           placeholder="Find resource or barangay" autocomplete="off">
+                </div>
+            </label>
+        </div>
+
+        <!-- Map canvas -->
         <div class="map-canvas-wrap">
-            <div id="location-map" class="location-map" role="application" aria-label="Interactive map of farm and fishery locations"></div>
-            <div class="map-empty-state" id="map-empty-state" <?= $plottableCount ? 'hidden' : '' ?>>
-                <div class="map-empty-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></div>
-                <strong id="map-empty-title">
-                    <?= $activeFeatures
-                        ? 'No georeferenced locations'
-                        : ($preset === 'farms' ? 'No farm records yet'
-                            : ($preset === 'fishery' ? 'No fishery records yet' : 'No map records yet')) ?>
-                </strong>
-                <span id="map-empty-message">
-                    <?= $activeFeatures
-                        ? 'The map is centered on Pulupandan, Negros Occidental. Add valid coordinates or a GeoJSON boundary to ' . strtolower($presetName) . ' records.'
-                        : ($preset === 'farms'
-                            ? 'The map is centered on Pulupandan, Negros Occidental. Farm records will appear here once they are added.'
-                            : ($preset === 'fishery'
-                                ? 'The map is centered on Pulupandan, Negros Occidental. Fishery records will appear here once they are added.'
-                                : 'The map is centered on Pulupandan, Negros Occidental. Farm and fishery records will appear here once they are added.')) ?>
-                </span>
-            </div>
+            <div id="location-map" class="location-map"
+                 role="application" aria-label="Interactive map of agricultural resource locations"></div>
+            <?php if (!$mappedFeatures): ?>
+                <div class="map-empty-overlay">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                    <strong>No georeferenced locations</strong>
+                    <span>Add latitude and longitude to farm or fishery records to show them here.</span>
+                </div>
+            <?php endif; ?>
         </div>
+
+        <!-- Legend -->
+        <div class="map-legend no-print">
+            <span class="map-legend-item" data-kind="farms">
+                <span class="map-legend-dot" style="background:#26864a;"></span> Farms
+            </span>
+            <span class="map-legend-item" data-kind="fishery">
+                <span class="map-legend-dot" style="background:#2175b8;"></span> Fishery
+            </span>
+            <span class="map-legend-item" data-kind="livestock">
+                <span class="map-legend-dot" style="background:#c07a2a;"></span> Livestock
+            </span>
+            <span class="map-legend-item" data-kind="equipment">
+                <span class="map-legend-dot" style="background:#8e44ad;"></span> Equipment
+            </span>
+        </div>
+
         <div class="map-attribution-note">
-            Center reference: Pulupandan, Negros Occidental · Map tiles ©
-            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
+            Schematic map only &middot; marker positions are simulated, not GPS coordinates. ·
+            Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
         </div>
-    </div>
-</section>
+    </div><!-- /map-panel -->
+</div><!-- /map-layout -->
 
 <script type="application/json" id="map-features"><?= json_encode($features, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="<?= e(asset('js/map.js')) ?>" defer></script>
+
+<script>
+(function () {
+    const body      = document.getElementById('mapSelectedBody');
+    const closeBtn  = document.getElementById('mapSelectedClose');
+    const kindLabel = document.getElementById('mapSelKindLabel');
+    const selName   = document.getElementById('mapSelName');
+    const selOwner  = document.getElementById('mapSelOwner');
+    const selBrgy   = document.getElementById('mapSelBarangay');
+    const selArea   = document.getElementById('mapSelArea');
+    const selAreaR  = document.getElementById('mapSelAreaRow');
+    const selComm   = document.getElementById('mapSelCommodity');
+    const selCommR  = document.getElementById('mapSelCommodityRow');
+    const selStat   = document.getElementById('mapSelStatus');
+    const selStatR  = document.getElementById('mapSelStatusRow');
+
+    function showDetail(item) {
+        const kind = item.dataset.kind;
+        kindLabel.textContent = kind === 'farms' ? 'Farm / parcel' : kind === 'fishery' ? 'Fishery asset' : kind === 'livestock' ? 'Livestock' : 'Equipment';
+        selName.textContent   = item.dataset.name   || '—';
+        selOwner.textContent  = item.dataset.owner  || '—';
+        selBrgy.textContent   = item.dataset.barangay || '—';
+
+        const area = item.dataset.area;
+        selAreaR.style.display = area ? '' : 'none';
+        selArea.textContent = area || '';
+
+        const comm = item.dataset.commodity;
+        selCommR.style.display = comm ? '' : 'none';
+        selComm.textContent = comm || '';
+
+        const stat = item.dataset.status;
+        selStatR.style.display = stat ? '' : 'none';
+        selStat.textContent = stat || '';
+
+        body.classList.add('is-visible');
+    }
+
+    function clearDetail() {
+        body.classList.remove('is-visible');
+        document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.classList.remove('is-active'); });
+        document.dispatchEvent(new CustomEvent('map:deselect'));
+    }
+
+    closeBtn?.addEventListener('click', clearDetail);
+
+    // Sidebar item click
+    document.getElementById('mapSidebarList')?.addEventListener('click', function (e) {
+        const item = e.target.closest('.map-sidebar-item');
+        if (!item) return;
+        document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.classList.remove('is-active'); });
+        item.classList.add('is-active');
+        showDetail(item);
+        document.dispatchEvent(new CustomEvent('map:select', { detail: { id: item.dataset.id } }));
+    });
+
+    // Layer select
+    document.getElementById('mapLayerSelect')?.addEventListener('change', function () {
+        const kind = this.value;
+        document.dispatchEvent(new CustomEvent('map:layer', { detail: { kind: kind } }));
+        document.querySelectorAll('.map-sidebar-item').forEach(function (el) {
+            el.style.display = (!kind || el.dataset.kind === kind) ? '' : 'none';
+        });
+        const visible = document.querySelectorAll('.map-sidebar-item:not([style*="none"])').length;
+        const countEl = document.getElementById('mapSidebarCount');
+        if (countEl) countEl.textContent = visible + ' location' + (visible !== 1 ? 's' : '');
+    });
+
+    // Search
+    let searchTimer;
+    document.getElementById('mapSearch')?.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        const q = this.value.trim().toLowerCase();
+        searchTimer = setTimeout(function () {
+            document.dispatchEvent(new CustomEvent('map:search', { detail: { q: q } }));
+            let visible = 0;
+            document.querySelectorAll('.map-sidebar-item').forEach(function (el) {
+                const match = !q || el.textContent.toLowerCase().includes(q);
+                el.style.display = match ? '' : 'none';
+                if (match) visible++;
+            });
+            const countEl = document.getElementById('mapSidebarCount');
+            if (countEl) countEl.textContent = visible + ' location' + (visible !== 1 ? 's' : '');
+        }, 250);
+    });
+
+    // Reset view
+    document.getElementById('mapResetView')?.addEventListener('click', function () {
+        document.dispatchEvent(new CustomEvent('map:reset'));
+        const sel  = document.getElementById('mapLayerSelect');
+        const srch = document.getElementById('mapSearch');
+        if (sel)  sel.value  = '';
+        if (srch) srch.value = '';
+        document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.style.display = ''; });
+        const total  = document.querySelectorAll('.map-sidebar-item').length;
+        const countEl = document.getElementById('mapSidebarCount');
+        if (countEl) countEl.textContent = total + ' location' + (total !== 1 ? 's' : '');
+        clearDetail();
+    });
+})();
+</script>

@@ -84,14 +84,15 @@
     const modal = document.getElementById('changePasswordModal');
     if (!modal) return;
 
-    // Auto-show modal if there are errors from failed password change attempt
-    if (document.querySelector('.modal-body .alert-danger')) {
+    // Auto-show modal if there are validation errors from a failed attempt
+    if (document.querySelector('#changePasswordModal .alert-danger')) {
         new bootstrap.Modal(modal).show();
     }
 
-    // Reset form when closing modal
+    // Reset form when modal closes (voluntary flow only; forced mode never reaches this)
     modal.addEventListener('hidden.bs.modal', function() {
-        document.querySelector('#changePasswordModal form').reset();
+        const form = modal.querySelector('form');
+        if (form) form.reset();
     });
 })();
 </script>

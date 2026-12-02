@@ -158,7 +158,12 @@
           <input type="text" id="adminUsername" name="username" autocomplete="username" placeholder="Enter username" value="<?= e(old('username')) ?>" required />
 
           <label for="adminPassword">Password</label>
-          <input type="password" id="adminPassword" name="password" autocomplete="current-password" placeholder="Enter password" required />
+          <div class="password-field-wrap" style="position:relative;">
+            <input type="password" id="adminPassword" name="password" autocomplete="current-password" placeholder="Enter password" required />
+            <button type="button" class="pw-toggle-btn" id="togglePassword" aria-label="Show password" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:0;color:inherit;opacity:0.6;">
+                <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
+            </button>
+          </div>
 
           <div class="checkbox-row">
             <input type="checkbox" id="agree" required>
@@ -529,6 +534,20 @@
   </div>
 </section>
 
+<script>
+(function () {
+    const btn = document.getElementById('togglePassword');
+    const inp = document.getElementById('adminPassword');
+    const ico = document.getElementById('togglePasswordIcon');
+    if (!btn || !inp || !ico) return;
+    btn.addEventListener('click', function () {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        ico.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+})();
+</script>
 <script src="<?= asset('js/landing.js') ?>"></script>
 </body>
 </html> 

@@ -191,6 +191,9 @@ class SystemController extends Controller
                 $this->updateUserSectors($id, $data['sectors']);
             }
             
+            // Sync legacy users.sector column to match actual assignments
+            $this->syncLegacySectorField($id, $clean['role']);
+            
             // Log to user_audit as well
             if (isset($row['password_hash'])) {
                 UserAudit::logAction($id, 'password_changed', Auth::id());
@@ -215,6 +218,9 @@ class SystemController extends Controller
                 $sectorIds = array_column($allSectors, 'id');
                 $this->assignUserSectors($newId, $sectorIds);
             }
+            
+            // Sync legacy users.sector column to match actual assignments
+            $this->syncLegacySectorField($newId, $clean['role']);
             
             // Log to user_audit
             UserAudit::logAction($newId, 'created', Auth::id(), null, [
@@ -290,6 +296,35 @@ class SystemController extends Controller
                 'sector_name' => $sector['name'],
             ]);
         }
+    }
+
+    /**
+     * Keep the legacy users.sector column in sync with the user_sectors table.
+     *
+     * Agriculturists are always 'all'. For technicians we look at the actual
+     * active assignments: a single distinct sector code maps directly; multiple
+     * codes collapse to 'all'.
+     */
+    private function syncLegacySectorField(int $userId, string $role): void
+    {
+        if ($role === 'agriculturist') {
+            User::update($userId, ['sector' => 'all']);
+            return;
+        }
+
+        // Technician: derive from the live user_sectors rows.
+        $rows = Model::raw(
+            'SELECT s.code FROM user_sectors us
+             JOIN sectors s ON s.id = us.sector_id
+             WHERE us.user_id = ? AND us.removed_at IS NULL',
+            [$userId]
+        );
+
+        $codes = array_unique(array_column($rows, 'code'));
+
+        $sector = count($codes) === 1 ? $codes[0] : 'all';
+
+        User::update($userId, ['sector' => $sector]);
     }
 
     /** Deactivate / reactivate (accounts are never deleted, so the audit trail keeps its names). */
