@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="<?= asset('css/landing.css') ?>">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
@@ -37,10 +37,10 @@
         <a href="#Hero" class="logo-link">MAO</a>
       </div>
       <div class="nav-right">
-        <button type="button" class="access-btn" onclick="toggleFaq()" aria-expanded="false" aria-controls="modal">
+        <a href="#Faqs" class="access-btn">
           <span>FAQs</span>
           <div class="access-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></div>
-        </button>
+        </a>
         <div class="menu-icon" id="menuButton" aria-label="menu button" role="button">
           <div class="menu-btn-wrapper">
           <span class="bar top"></span>
@@ -76,307 +76,6 @@
         </div>
       </div>
     </nav>
-
-    <div class="modal-overlay faq-modal" id="modal">
-  <div class="faq-panel" role="region" aria-labelledby="faqTitle">
-    <div class="faq-scroll" tabindex="0">
-      <header class="faq-header">
-        <h2 class="faq-title" id="faqTitle">Frequently Ask Questions</h2>
-        <!-- Same X as the login modal (styles in .login-close-btn); part of the
-             header, so it scrolls away with the content -->
-        <button type="button" class="login-close-btn faq-close-btn" onclick="toggleFaq()" aria-label="Close FAQs">
-          <span class="bar"></span>
-          <span class="bar"></span>
-        </button>
-      </header>
-        <section class="faq-section">
-          <h3 class="faq-section-title">General</h3>
-          <div class="faq-list">
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">
-                <span>What is MAO</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-1">
-              <div class="faq-answer-inner">
-                <p>MAO is an Agriculture and Fisheries Information Management System. Office personnel use it to keep the farmer and fisherfolk registries, agricultural records, production data, and program information in one organized place, supported by GIS maps, dashboards, and reports.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">
-                <span>Who can use MAO?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-2">
-              <div class="faq-answer-inner">
-                <p>MAO is operated by authorized MAO personnel. Farmers, fisherfolk, and residents take part by coordinating with the office, whose staff record, update, and review information on their behalf.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">
-                <span>What information is available through the system?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-3">
-              <div class="faq-answer-inner">
-                <p>The system keeps records of registered farmers and fisherfolk, farm and fishing area details, crop, livestock, and fisheries production, and the programs and assistance provided by the office. This information is shown on GIS maps and summarized in dashboards and reports for planning. Personal records are handled by office personnel and released according to the office's procedures.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">
-                <span>How does MAO help the community?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-4">
-              <div class="faq-answer-inner">
-                <p>Organized records, maps, and reports help the office see where support is needed, monitor production, and keep track of the assistance it provides. This allows programs to be planned and delivered more fairly and transparently.</p>
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-        <section class="faq-section">
-          <h3 class="faq-section-title">Farmers</h3>
-          <div class="faq-list">
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">
-                <span>How can I update my farmer registration?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-5">
-              <div class="faq-answer-inner">
-                <p>Visit the Municipal Agriculture Office and tell the staff what has changed, such as your contact details, farm location, farm area, or crops planted. Please bring a valid ID and any supporting documents the office may ask for. Staff will verify the details and update your record in the Farmer Registry.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">
-                <span>What assistance programs are available?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-6">
-              <div class="faq-answer-inner">
-                <p>Available programs depend on what the Municipal Agriculture Office and its partner agencies are implementing, and may change by season and funding. Please check the office's announcements or inquire at the office to learn which programs are currently open. Assistance given to farmers is recorded by the office.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-7" aria-expanded="false" aria-controls="faq-a-7">
-                <span>How can I participate in trainings?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-7">
-              <div class="faq-answer-inner">
-                <p>Trainings and orientations are announced by the office when they are scheduled. You may inform the office of your interest, and staff will advise you on the schedule, venue, and any requirements. Slots may be limited, so early coordination is encouraged.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-8" aria-expanded="false" aria-controls="faq-a-8">
-                <span>How are farm records maintained?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-8">
-              <div class="faq-answer-inner">
-                <p>Office personnel encode farm information such as location, area, crops, and production into the system's Agricultural Records and Production Monitoring. Records are checked and updated based on the information farmers provide and on the office's own validation. Farm locations may also be shown on GIS maps.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-9" aria-expanded="false" aria-controls="faq-a-9">
-                <span>Can I view my agricultural data online?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-9">
-              <div class="faq-answer-inner">
-                <p>MAO is used by office personnel, so records are not open for public viewing online. If you would like to see or confirm the information on your record, please visit the office with a valid ID. Staff can review it with you and correct it during the same visit.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-10" aria-expanded="false" aria-controls="faq-a-10">
-                <span>Who should I contact for concerns?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-10">
-              <div class="faq-answer-inner">
-                <p>Please coordinate directly with the Municipal Agriculture Office at the Municipal Hall. Office staff can receive your questions, concerns, and requests and refer them to the proper personnel. Contact details are listed at the bottom of the main page.</p>
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-        <section class="faq-section">
-          <h3 class="faq-section-title">Fisherfolk</h3>
-          <div class="faq-list">
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-11" aria-expanded="false" aria-controls="faq-a-11">
-                <span>How can I update my fisherfolk registration?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-11">
-              <div class="faq-answer-inner">
-                <p>Visit the Municipal Agriculture Office and inform the staff of any changes, such as your contact details, fishing area, or boat and gear information. Please bring a valid ID and any supporting documents the office may ask for. Staff will verify the details and update your record in the Fisherfolk Registry.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-12" aria-expanded="false" aria-controls="faq-a-12">
-                <span>What support programs are available?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-12">
-              <div class="faq-answer-inner">
-                <p>Support programs depend on what the Municipal Agriculture Office and its partner agencies are implementing, and may change depending on funding and priorities. Please follow the office's announcements or inquire at the office to learn which programs are currently open to fisherfolk.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-13" aria-expanded="false" aria-controls="faq-a-13">
-                <span>How is fisheries data maintained?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-13">
-              <div class="faq-answer-inner">
-                <p>Office personnel encode fisheries information, such as registered fisherfolk, fishing activity, and production, into the system and update it regularly. Records are verified with the information provided by fisherfolk, and fishing areas may be shown on GIS maps for planning.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-14" aria-expanded="false" aria-controls="faq-a-14">
-                <span>Can I request record corrections?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-14">
-              <div class="faq-answer-inner">
-                <p>Yes. If any detail in your record is incorrect or out of date, you may request a correction at the office. Please bring a valid ID and any document that shows the correct information. Staff will verify it and update your record.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-15" aria-expanded="false" aria-controls="faq-a-15">
-                <span>How can I receive announcements?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-15">
-              <div class="faq-answer-inner">
-                <p>Announcements are shared through the office's regular channels, such as notices at the Municipal Hall and coordination with barangay officials and fisherfolk groups. Giving the office your current contact details helps ensure that you are informed of schedules and activities.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-16" aria-expanded="false" aria-controls="faq-a-16">
-                <span>Where can I get further assistance?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-16">
-              <div class="faq-answer-inner">
-                <p>You may visit the Municipal Agriculture Office at the Municipal Hall, where staff can answer questions about registration, records, and available programs. Contact details are listed at the bottom of the main page.</p>
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-        <section class="faq-section">
-          <h3 class="faq-section-title">Programs &amp; Assistance</h3>
-          <div class="faq-list">
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-17" aria-expanded="false" aria-controls="faq-a-17">
-                <span>What agricultural assistance programs may be available?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-17">
-              <div class="faq-answer-inner">
-                <p>Programs may include support for farm inputs, equipment, training, and livelihood for farmers and fisherfolk, depending on available funding and the priorities of the municipality and partner agencies. The office announces programs that are currently open.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-18" aria-expanded="false" aria-controls="faq-a-18">
-                <span>Who may qualify for assistance programs?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-18">
-              <div class="faq-answer-inner">
-                <p>Eligibility depends on each program. In general, applicants should be residents of the municipality and registered with the Farmer Registry or Fisherfolk Registry. Some programs have additional criteria, and the office will explain these when you inquire.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-19" aria-expanded="false" aria-controls="faq-a-19">
-                <span>What requirements may be needed?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-19">
-              <div class="faq-answer-inner">
-                <p>Requirements vary by program, but may include a valid ID, proof of residence, proof of registration, and a completed application form. Some programs may ask for additional documents. Please confirm with the office before preparing your papers.</p>
-              </div>
-            </div>
-          </div>
-          <div class="faq-item">
-            <h4 class="faq-heading">
-              <button type="button" class="faq-question" id="faq-q-20" aria-expanded="false" aria-controls="faq-a-20">
-                <span>How are program announcements communicated?</span>
-                <span class="faq-icon" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="faq-answer" id="faq-a-20">
-              <div class="faq-answer-inner">
-                <p>The office communicates announcements through notices at the Municipal Hall, coordination with barangay officials and farmer and fisherfolk groups, and direct inquiries at the office. Please keep your contact details updated with the office.</p>
-              </div>
-            </div>
-          </div>
-          </div>
-        </section>
-      <div class="faq-footer">
-        <button type="button" class="faq-close" aria-label="Back to top"
-  onclick="document.querySelector('.faq-scroll').scrollTo({ top: 0, behavior: 'smooth' })">
-  ↑ Back to Top
-</button>
-      </div>
-    </div>
-  </div>
 </div>
 
     <div class="hero-content">
@@ -656,14 +355,105 @@
 </div>
   </section>
 
-<footer class="footer-cta-wrapper" id="Contact">
-  <div class="footer-faq-prompt">
-    <p class="footer-faq-text">
-      Do you have any questions?<br />
-      Maybe you can find the answer here!
-    </p>
-    <button type="button" class="footer-faq-btn" onclick="toggleFaq()">REVEAL FAQS</button>
+<section class="faq-preview-section" id="Faqs">
+  <div class="faq-preview-container">
+    <div class="faq-preview-header">
+      <h2 class="faq-preview-title">
+        Do you have any questions?<br />
+        Maybe you can find the answer here!
+      </h2>
+    </div>
+
+    <p class="faq-preview-category" id="faqPreviewCategory">General</p>
+
+    <div class="faq-preview-list" id="faqPreviewList">
+      <div class="faq-preview-card" data-category="General">
+        <div class="faq-preview-head"><span class="faq-card-left">What is MAO?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>MAO is an Agriculture and Fisheries Information Management System. Office personnel use it to keep the farmer and fisherfolk registries, agricultural records, production data, and program information in one organized place, supported by GIS maps, dashboards, and reports.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="General">
+        <div class="faq-preview-head"><span class="faq-card-left">Who can use MAO?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>MAO is operated by authorized MAO personnel. Farmers, fisherfolk, and residents take part by coordinating with the office, whose staff record, update, and review information on their behalf.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="General">
+        <div class="faq-preview-head"><span class="faq-card-left">What information is available through the system?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>The system keeps records of registered farmers and fisherfolk, farm and fishing area details, crop, livestock, and fisheries production, and the programs and assistance provided by the office. Personal records are handled by office personnel and released according to office procedures.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="General">
+        <div class="faq-preview-head"><span class="faq-card-left">How does MAO help the community?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Organized records, maps, and reports help the office see where support is needed, monitor production, and keep track of the assistance it provides. This allows programs to be planned and delivered more fairly and transparently.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Farmers">
+        <div class="faq-preview-head"><span class="faq-card-left">How can I update my farmer registration?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Visit the Municipal Agriculture Office and tell the staff what has changed, such as your contact details, farm location, farm area, or crops planted. Please bring a valid ID and any supporting documents the office may ask for.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Farmers">
+        <div class="faq-preview-head"><span class="faq-card-left">What assistance programs are available?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Available programs depend on what the Municipal Agriculture Office and its partner agencies are implementing, and may change by season and funding. Please check the office's announcements or inquire at the office.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Farmers">
+        <div class="faq-preview-head"><span class="faq-card-left">How can I participate in trainings?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Trainings and orientations are announced by the office when they are scheduled. You may inform the office of your interest, and staff will advise you on the schedule, venue, and any requirements.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Farmers">
+        <div class="faq-preview-head"><span class="faq-card-left">How are farm records maintained?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Office personnel encode farm information such as location, area, crops, and production into the system's Agricultural Records and Production Monitoring, checked against farmer-provided details and office validation.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Farmers">
+        <div class="faq-preview-head"><span class="faq-card-left">Can I view my agricultural data online?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>MAO is used by office personnel, so records are not open for public viewing online. If you would like to see or confirm your record, please visit the office with a valid ID.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Farmers">
+        <div class="faq-preview-head"><span class="faq-card-left">Who should I contact for concerns?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Please coordinate directly with the Municipal Agriculture Office at the Municipal Hall. Office staff can receive your questions, concerns, and requests and refer them to the proper personnel.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Fisherfolk">
+        <div class="faq-preview-head"><span class="faq-card-left">How can I update my fisherfolk registration?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Visit the Municipal Agriculture Office and inform the staff of any changes, such as your contact details, fishing area, or boat and gear information. Please bring a valid ID and supporting documents.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Fisherfolk">
+        <div class="faq-preview-head"><span class="faq-card-left">What support programs are available?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Support programs depend on what the Municipal Agriculture Office and its partner agencies are implementing, and may change depending on funding and priorities. Please follow office announcements or inquire in person.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Fisherfolk">
+        <div class="faq-preview-head"><span class="faq-card-left">How is fisheries data maintained?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Office personnel encode fisheries information, such as registered fisherfolk, fishing activity, and production, into the system and update it regularly, with fishing areas mapped on GIS for planning.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Fisherfolk">
+        <div class="faq-preview-head"><span class="faq-card-left">Can I request record corrections?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Yes. If any detail in your record is incorrect or out of date, you may request a correction at the office. Please bring a valid ID and any document showing the correct information.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Fisherfolk">
+        <div class="faq-preview-head"><span class="faq-card-left">How can I receive announcements?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Announcements are shared through notices at the Municipal Hall and coordination with barangay officials and fisherfolk groups. Keeping your contact details updated with the office helps ensure you stay informed.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Fisherfolk">
+        <div class="faq-preview-head"><span class="faq-card-left">Where can I get further assistance?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>You may visit the Municipal Agriculture Office at the Municipal Hall, where staff can answer questions about registration, records, and available programs.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Programs &amp; Assistance">
+        <div class="faq-preview-head"><span class="faq-card-left">What agricultural assistance programs may be available?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Programs may include support for farm inputs, equipment, training, and livelihood for farmers and fisherfolk, depending on available funding and municipal priorities.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Programs &amp; Assistance">
+        <div class="faq-preview-head"><span class="faq-card-left">Who may qualify for assistance programs?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Eligibility depends on each program. In general, applicants should be residents of the municipality and registered with the Farmer Registry or Fisherfolk Registry.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Programs &amp; Assistance">
+        <div class="faq-preview-head"><span class="faq-card-left">What requirements may be needed?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>Requirements vary by program, but may include a valid ID, proof of residence, proof of registration, and a completed application form. Please confirm with the office before preparing your papers.</p></div></div>
+      </div>
+      <div class="faq-preview-card" data-category="Programs &amp; Assistance">
+        <div class="faq-preview-head"><span class="faq-card-left">How are program announcements communicated?</span><span class="faq-icon faq-preview-plus" aria-hidden="true"></span></div>
+        <div class="faq-answer"><div class="faq-answer-inner"><p>The office communicates announcements through notices at the Municipal Hall, coordination with barangay officials and farmer and fisherfolk groups, and direct inquiries at the office.</p></div></div>
+      </div>
+    </div>
+
+    <p class="faq-preview-hint">Scroll to show more FAQs</p>
   </div>
+</section>
+  
+<footer class="footer-cta-wrapper" id="Contact">
 
   <div class="curved-footer">
     <div class="curved-footer-logo">MAO</div>
