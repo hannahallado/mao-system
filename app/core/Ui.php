@@ -54,6 +54,19 @@ class Ui
     }
 
     /**
+     * Card header with title on the left and optional action buttons on the right.
+     * Sits above a filter-bar + table-wrap so they all read as one card.
+     *   Ui::tableCardHeader('Registry records', $actionsHtml)
+     */
+    public static function tableCardHeader(string $title, string $actionsHtml = ''): string
+    {
+        return '<div class="table-card-header">'
+            . '<span class="table-card-title">' . e($title) . '</span>'
+            . ($actionsHtml !== '' ? '<div class="table-card-actions">' . $actionsHtml . '</div>' : '')
+            . '</div>';
+    }
+
+    /**
      * Filter bar (GET form). $fields:
      *   ['type' => 'search', 'name' => 'q', 'placeholder' => '...']
      *   ['type' => 'select', 'name' => 'barangay_id', 'all' => 'All barangays', 'options' => [value => label]]
@@ -61,7 +74,6 @@ class Ui
      */
     public static function filterBar(string $action, array $fields, array $values = []): string
     {
-        // Sits on top of the table as the first part of one panel (see .filter-bar + .table-wrap)
         $html = '<form method="get" action="' . e(url($action)) . '" class="filter-bar" data-auto-submit role="search">';
         $active = false;
         foreach ($fields as $f) {
@@ -154,24 +166,25 @@ class Ui
             return '';
         }
         unset($query['page']);
-        $from = ($page['page'] - 1) * $page['per_page'] + 1;
-        $to   = min($page['total'], $page['page'] * $page['per_page']);
         $link = fn (int $n) => e(url($path) . '?' . http_build_query($query + ['page' => $n]));
 
-        // Bottom part of the list panel (see .table-wrap + .list-footer)
         $html  = '<div class="list-footer">';
-        $html .= '<div class="text-muted small">Showing <strong>' . $from . '&ndash;' . $to . '</strong> of ' . number_format($page['total']) . '</div>';
-        if ($page['pages'] > 1) {
-            $html .= '<nav><ul class="pagination mb-0">';
-            $html .= '<li class="page-item ' . ($page['page'] <= 1 ? 'disabled' : '') . '"><a class="page-link" href="' . $link(max(1, $page['page'] - 1)) . '">Previous</a></li>';
-            $start = max(1, $page['page'] - 2);
-            $end   = min($page['pages'], $page['page'] + 2);
-            for ($i = $start; $i <= $end; $i++) {
-                $html .= '<li class="page-item ' . ($i === $page['page'] ? 'active' : '') . '"><a class="page-link" href="' . $link($i) . '">' . $i . '</a></li>';
-            }
-            $html .= '<li class="page-item ' . ($page['page'] >= $page['pages'] ? 'disabled' : '') . '"><a class="page-link" href="' . $link(min($page['pages'], $page['page'] + 1)) . '">Next</a></li>';
-            $html .= '</ul></nav>';
-        }
+
+        // "Page X of Y" navigator
+        $html .= '<nav class="page-nav" aria-label="Pagination">';
+        $html .= '<a class="page-nav-btn' . ($page['page'] <= 1 ? ' disabled' : '') . '"'
+               . ($page['page'] > 1 ? ' href="' . $link($page['page'] - 1) . '"' : '')
+               . ' aria-label="Previous page">'
+               . '<i class="bi bi-chevron-left" aria-hidden="true"></i>'
+               . '</a>';
+        $html .= '<span class="page-nav-label">Page <strong>' . $page['page'] . '</strong> of ' . $page['pages'] . '</span>';
+        $html .= '<a class="page-nav-btn' . ($page['page'] >= $page['pages'] ? ' disabled' : '') . '"'
+               . ($page['page'] < $page['pages'] ? ' href="' . $link($page['page'] + 1) . '"' : '')
+               . ' aria-label="Next page">'
+               . '<i class="bi bi-chevron-right" aria-hidden="true"></i>'
+               . '</a>';
+        $html .= '</nav>';
+
         return $html . '</div>';
     }
 

@@ -16,7 +16,7 @@ return [
     // logged in until you log out, or close the browser / all system tabs).
     // Set SESSION_TIMEOUT in .env to turn the idle logout back on.
     'session_timeout' => (int) $get('SESSION_TIMEOUT', '0'),
-    'per_page'        => 15,
+    'per_page'        => 10,
 
     'db' => [
         'host' => $get('DB_HOST', '127.0.0.1'),

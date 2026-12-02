@@ -2,6 +2,7 @@
 $u        = Auth::user();
 $name     = $u['full_name'] ?? '';
 $roleName = Auth::isAgriculturist() ? 'Municipal Agriculturist' : 'Agricultural Technologist';
+$avatarUrl = AccountController::avatarUrl((int) ($u['id'] ?? 0), $u['avatar'] ?? null);
 $notifications = NotificationService::forCurrentUser();
 $unread        = NotificationService::unreadCount();
 $readsReady    = NotificationService::readsReady();
@@ -65,11 +66,36 @@ $readsReady    = NotificationService::readsReady();
 
         <span class="header-divider" aria-hidden="true"></span>
 
-        <!-- Profile: display + change password link -->
-        <div class="profile" title="<?= e($name) ?>">
-            <span class="profile-icon" aria-hidden="true" id="openChangePassword" role="button" tabindex="0"
-                  title="Change password" style="cursor: pointer;"><i class="bi bi-person-fill"></i></span>
-            <span class="profile-role"><?= e($roleName) ?></span>
+        <!-- Profile dropdown -->
+        <div class="dropdown">
+            <button type="button" class="profile-btn" data-bs-toggle="dropdown" data-bs-auto-close="true"
+                    aria-expanded="false" aria-label="Account menu for <?= e($name) ?>">
+                <span class="profile-avatar" aria-hidden="true">
+                    <img src="<?= e($avatarUrl) ?>" alt="" class="profile-avatar-img">
+                </span>
+                <span class="profile-info">
+                    <span class="profile-name"><?= e($name) ?></span>
+                    <span class="profile-role"><?= e($roleName) ?></span>
+                </span>
+                <i class="bi bi-chevron-down profile-chevron" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end profile-menu">
+                <li class="profile-menu-header">
+                    <span class="profile-menu-avatar">
+                        <img src="<?= e($avatarUrl) ?>" alt="" class="profile-avatar-img">
+                    </span>
+                    <span class="profile-menu-info">
+                        <span class="profile-menu-name"><?= e($name) ?></span>
+                        <span class="profile-menu-role"><?= e($roleName) ?></span>
+                    </span>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item" href="<?= url('/account') ?>">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i> My Account
+                    </a>
+                </li>
+            </ul>
         </div>
     </div>
 </header>
@@ -103,17 +129,4 @@ $readsReady    = NotificationService::readsReady();
     </div>
 </div>
 
-<script>
-(function () {
-    const btn = document.getElementById('openChangePassword');
-    if (!btn) return;
-    function openModal() {
-        const el = document.getElementById('changePasswordModal');
-        if (el) new bootstrap.Modal(el).show();
-    }
-    btn.addEventListener('click', openModal);
-    btn.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(); }
-    });
-})();
-</script>
+

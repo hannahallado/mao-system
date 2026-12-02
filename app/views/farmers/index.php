@@ -85,8 +85,9 @@ $empty = $hasFilters
 $editing      = !empty($editProfile);
 $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
 ?>
-<?= Ui::pageHead('Registry', null, $registerBtn) ?>
+<?= Ui::pageHead('Registry') ?>
 
+<?= Ui::tableCardHeader('Registry records', $registerBtn) ?>
 <?= Ui::filterBar('/farmers', [
     ['type' => 'search', 'name' => 'q', 'placeholder' => 'Search name, RSBSA/FishR no. or contact'],
     ['name' => 'barangay_id', 'all' => 'All barangays', 'options' => $barangays],

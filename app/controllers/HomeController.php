@@ -27,6 +27,19 @@ class HomeController extends Controller
         $hour = (int) date('G');
         $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
         $full = Auth::isAgriculturist();
+        $isTechnician = !$full;
+        // Get the technician's assigned sector categories for scoped counts
+        $techSectors = [];
+        if ($isTechnician && Auth::id()) {
+            $rows = Model::raw(
+                'SELECT s.category FROM user_sectors us JOIN sectors s ON s.id = us.sector_id WHERE us.user_id = ? AND us.removed_at IS NULL',
+                [Auth::id()]
+            );
+            $techSectors = array_unique(array_column($rows, 'category'));
+        }
+        $hasCrops      = $full || in_array('crops', $techSectors);
+        $hasFisheries  = $full || in_array('fisheries', $techSectors);
+        $hasLivestock  = $full || in_array('livestock_poultry', $techSectors);
         $year = date('Y');
         $ready = fn (string $t) => RecordModule::tableReady($t);
         $one = fn (string $sql, array $p = []) => Model::query($sql, $p)->fetchColumn();
@@ -38,22 +51,22 @@ class HomeController extends Controller
             'note'  => count_label((int) $one('SELECT COUNT(*) FROM farming_profiles WHERE deleted_at IS NULL'), 'farmer') . ' · '
                      . number_format((int) $one('SELECT COUNT(*) FROM fishery_profiles WHERE deleted_at IS NULL')) . ' fisherfolk',
         ]];
-        if ($ready('farms')) {
+        if ($hasCrops && $ready('farms')) {
             $cards[] = ['label' => 'Farms', 'icon' => 'tree', 'tone' => 'teal', 'url' => '/resources?tab=farms',
                 'value' => (int) $one('SELECT COUNT(*) FROM farms WHERE deleted_at IS NULL'),
                 'note'  => self::num((float) $one('SELECT COALESCE(SUM(area_ha), 0) FROM farms WHERE deleted_at IS NULL')) . ' ha total area'];
         }
-        if ($ready('fishery_assets')) {
+        if ($hasFisheries && $ready('fishery_assets')) {
             $cards[] = ['label' => 'Fishery assets', 'icon' => 'water', 'tone' => 'blue', 'url' => '/resources?tab=fishery',
                 'value' => (int) $one('SELECT COUNT(*) FROM fishery_assets WHERE deleted_at IS NULL'),
                 'note'  => count_label((int) $one("SELECT COUNT(*) FROM fishery_assets WHERE deleted_at IS NULL AND asset_type = 'boat'"), 'boat')];
         }
-        if ($ready('production_records')) {
+        if ($hasCrops && $ready('production_records')) {
             $cards[] = ['label' => 'Area harvested ' . $year, 'icon' => 'graph-up-arrow', 'tone' => 'amber', 'url' => '/monitoring?tab=production', 'suffix' => 'ha',
                 'value' => (float) $one('SELECT COALESCE(SUM(area_harvested_ha), 0) FROM production_records WHERE deleted_at IS NULL AND period_month LIKE ?', [$year . '-%']),
                 'note'  => count_label((int) $one('SELECT COUNT(*) FROM production_records WHERE deleted_at IS NULL AND period_month LIKE ?', [$year . '-%']), 'production report')];
         }
-        if ($ready('damage_reports')) {
+        if ($hasCrops && $ready('damage_reports')) {
             $cards[] = ['label' => 'Damage reports ' . $year, 'icon' => 'bug', 'tone' => 'red', 'url' => '/monitoring?tab=damage',
                 'value' => (int) $one('SELECT COUNT(*) FROM damage_reports WHERE deleted_at IS NULL AND YEAR(date_occurred) = ?', [$year]),
                 'note'  => self::num((float) $one('SELECT COALESCE(SUM(affected_area_ha), 0) FROM damage_reports WHERE deleted_at IS NULL AND YEAR(date_occurred) = ?', [$year])) . ' ha affected'];
@@ -65,6 +78,15 @@ class HomeController extends Controller
             $cards[] = ['label' => 'Assistance value ' . $year, 'icon' => 'cash-stack', 'tone' => 'orange', 'url' => '/assistance', 'prefix' => 'PHP',
                 'value' => (float) $one('SELECT COALESCE(SUM(total_value), 0) FROM assistance_records WHERE YEAR(date_distributed) = ?', [$year]),
                 'note'  => count_label((int) $one('SELECT COUNT(*) FROM assistance_records WHERE YEAR(date_distributed) = ?', [$year]), 'distribution'), 'money' => true];
+        }
+
+        // Label for technicians: show which sectors they're assigned to
+        $sectorLabel = '';
+        if ($isTechnician && $techSectors) {
+            $sectorNames = array_map(fn($s) => match($s) {
+                'crops' => 'Crops', 'fisheries' => 'Fisheries', 'livestock_poultry' => 'Livestock & Poultry', default => ucfirst($s)
+            }, $techSectors);
+            $sectorLabel = 'Assigned sectors: ' . implode(', ', $sectorNames);
         }
 
         // ---- charts (agriculturist)
@@ -82,6 +104,28 @@ class HomeController extends Controller
                     'labels' => array_map(fn ($r) => $opts[$r['commodity']] ?? $r['commodity'], $byCommodity),
                     'values' => array_map(fn ($r) => round((float) $r['a'], 2), $byCommodity),
                 ];
+            }
+        }
+
+        // ---- production volumes (bar chart in dashboard)
+        $production = [];
+        if ($ready('production_records')) {
+            $prodRows = Model::raw(
+                'SELECT commodity, COALESCE(SUM(volume), 0) AS total
+                 FROM production_records WHERE deleted_at IS NULL AND period_month LIKE ? AND unit = "mt"
+                 GROUP BY commodity ORDER BY total DESC LIMIT 6',
+                [$year . '-%']
+            );
+            if ($prodRows) {
+                $opts = RecordModule::module('resources')['tabs']['farms']['fields']['commodity']['options'];
+                $max  = max(array_column($prodRows, 'total')) ?: 1;
+                foreach ($prodRows as $r) {
+                    $production[] = [
+                        'label'  => $opts[$r['commodity']] ?? ucfirst($r['commodity']),
+                        'volume' => rtrim(rtrim(number_format((float) $r['total'], 2), '0'), '.'),
+                        'pct'    => round((float) $r['total'] / $max * 100),
+                    ];
+                }
             }
         }
 
@@ -106,6 +150,8 @@ class HomeController extends Controller
             'scripts'        => $charts ? ['js/dashboard.js'] : [],
             'showPasswordModal' => $showPasswordModal,
             'forcePasswordChange' => $forcePasswordChange,
+            'sectorLabel'    => $sectorLabel,
+            'production'     => $production,
         ]);
     }
 

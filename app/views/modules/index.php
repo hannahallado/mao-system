@@ -14,7 +14,7 @@ if (!$isOverview && $ready && $canWrite) {
             . '<i class="bi bi-plus-lg" aria-hidden="true"></i> Add ' . e($tab['singular']) . '</button>';
 }
 ?>
-<?= Ui::pageHead($module['title'], null, $addBtn) ?>
+<?= Ui::pageHead($module['title']) ?>
 
 <ul class="nav nav-tabs module-tabs">
     <?php if (!empty($module['overview'])): ?>
@@ -149,6 +149,7 @@ if (!$isOverview && $ready && $canWrite) {
             <?= e(['crops' => 'Crops', 'livestock_poultry' => 'Livestock and Poultry', 'fisheries' => 'Fisheries'][$tab['sector']] ?? '') ?> sector.</div>
     <?php endif; ?>
 
+    <?= Ui::tableCardHeader(e($tab['label']), $addBtn) ?>
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="' . e($tabKey) . '"></form>',
         Ui::filterBar($filterAction, $filterFields, $filters)) ?>
 
