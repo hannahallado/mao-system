@@ -222,19 +222,34 @@ class Ui
             self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name, $o['help'] ?? null));
     }
 
-    /** $options: [value => label]. $o: value, required, help, col, placeholder (first empty option text). */
+    /** $options: [value => label]. $o: value, required, help, col, placeholder (first empty option text), multiple. */
     public static function select(string $name, string $label, array $options, array $o = []): string
     {
-        $value = (string) old($name, $o['value'] ?? '');
-        $cls   = 'form-select' . (errors($name) ? ' is-invalid' : '');
-        $in    = '<select class="' . $cls . '" id="f_' . e($name) . '" name="' . e($name) . '">';
-        $in   .= '<option value="">' . e($o['placeholder'] ?? 'Select...') . '</option>';
+        // Handle both single and multiple select
+        $isMultiple = !empty($o['multiple']);
+        $fieldName = $isMultiple ? $name : $name;
+        $value = old($fieldName, $o['value'] ?? '');
+        
+        // Convert single value to array for consistent handling
+        if (!is_array($value)) {
+            $value = $value !== '' ? [(string) $value] : [];
+        }
+        
+        $cls   = 'form-select' . (errors($fieldName) ? ' is-invalid' : '');
+        $in    = '<select class="' . $cls . '" id="f_' . e($fieldName) . '" name="' . e($fieldName) . '"' . ($isMultiple ? ' multiple' : '') . '>';
+        
+        // For single select, show placeholder
+        if (!$isMultiple) {
+            $in .= '<option value="">' . e($o['placeholder'] ?? 'Select...') . '</option>';
+        }
+        
         foreach ($options as $v => $text) {
-            $in .= '<option value="' . e($v) . '"' . ((string) $v === $value ? ' selected' : '') . '>' . e($text) . '</option>';
+            $selected = in_array((string) $v, array_map('strval', $value)) ? ' selected' : '';
+            $in .= '<option value="' . e($v) . '"' . $selected . '>' . e($text) . '</option>';
         }
         $in .= '</select>';
         return self::fieldWrap($o['col'] ?? 'col-md-6',
-            self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name, $o['help'] ?? null));
+            self::label($fieldName, $label, !empty($o['required'])) . $in . self::feedback($fieldName, $o['help'] ?? null));
     }
 
     public static function textarea(string $name, string $label, array $o = []): string

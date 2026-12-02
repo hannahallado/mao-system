@@ -65,9 +65,9 @@ $readsReady    = NotificationService::readsReady();
 
         <span class="header-divider" aria-hidden="true"></span>
 
-        <!-- Profile: display only (log out is in the sidebar) -->
-        <div class="profile" title="<?= e($name) ?>">
-            <span class="profile-icon" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+        <!-- Profile: display + change password link -->
+        <div class="profile" title="<?= e($name) ?>" style="cursor: pointer;" data-bs-toggle="tooltip" data-bs-title="Click to change password">
+            <span class="profile-icon" aria-hidden="true" style="cursor: pointer;" onclick="document.getElementById('changePasswordModal')?.parentElement && new bootstrap.Modal(document.getElementById('changePasswordModal')).show(); return false;" title="Click to change password"><i class="bi bi-person-fill"></i></span>
             <span class="profile-role"><?= e($roleName) ?></span>
         </div>
     </div>

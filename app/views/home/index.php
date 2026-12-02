@@ -97,3 +97,42 @@ $fmtValue = function (array $c): string {
         </div>
     </div>
 </div>
+
+<?php require APP_PATH . '/views/partials/change-password-modal.php'; ?>
+
+<script>
+(function() {
+    console.log('Password modal script: starting');
+    const modalElement = document.getElementById('changePasswordModal');
+    console.log('Modal element found:', !!modalElement);
+    console.log('showPasswordModal flag: <?= $showPasswordModal ? 'true' : 'false' ?>');
+    
+    <?php if ($showPasswordModal): ?>
+        console.log('Attempting to show modal...');
+        try {
+            if (modalElement) {
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+                console.log('Modal shown successfully');
+            } else {
+                console.error('Modal element not found in DOM');
+            }
+        } catch (e) {
+            console.error('Error showing modal:', e);
+        }
+        
+        // Prevent closing with ESC or close button for first-login flow
+        const needsFirstChange = <?= Auth::user()['password_status'] === 'needs_change' ? 'true' : 'false' ?>;
+        console.log('needsFirstChange:', needsFirstChange);
+        if (needsFirstChange) {
+            const closeBtn = document.getElementById('changePasswordClose');
+            const cancelBtn = document.getElementById('changePasswordCancel');
+            if (closeBtn) closeBtn.style.display = 'none';
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            console.log('Close/Cancel buttons hidden');
+        }
+    <?php else: ?>
+        console.log('Modal not showing - flag not set');
+    <?php endif; ?>
+})();
+</script>

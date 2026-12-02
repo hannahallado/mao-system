@@ -34,6 +34,7 @@ class Auth
             'username'  => $user['username'],
             'role'      => $user['role'],
             'sector'    => $user['sector'],
+            'password_status' => $user['password_status'],
         ];
         Database::connect()->prepare('UPDATE users SET last_login_at = ? WHERE id = ?')
             ->execute([date('Y-m-d H:i:s'), $user['id']]);
@@ -111,7 +112,7 @@ class Auth
         return in_array(self::role(), (array) $roles, true);
     }
 
-    /** Agriculturist edits everything; technician only their own sector (or 'all'). */
+    /** Agriculturist edits everything; technician only their assigned sectors. */
     public static function canEditSector(string $sector): bool
     {
         if (!self::check()) {
@@ -120,7 +121,20 @@ class Auth
         if (self::isAgriculturist()) {
             return true;
         }
-        $mine = $_SESSION['user']['sector'] ?? '';
-        return $mine === 'all' || $mine === $sector;
+        
+        // For technicians, check if they have any sector in this category assigned
+        $userId = self::id();
+        if (!$userId) {
+            return false;
+        }
+        
+        // Get assigned sectors from user_sectors table, filtered by category
+        $stmt = Database::connect()->prepare(
+            'SELECT COUNT(*) FROM user_sectors us
+             JOIN sectors s ON us.sector_id = s.id
+             WHERE us.user_id = ? AND s.category = ? AND us.removed_at IS NULL'
+        );
+        $stmt->execute([$userId, $sector]);
+        return (int) $stmt->fetchColumn() > 0;
     }
 }

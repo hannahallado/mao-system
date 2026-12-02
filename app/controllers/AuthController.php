@@ -34,6 +34,14 @@ class AuthController extends Controller
 
         // One-time flag: the next dashboard page plays the entry animation
         $_SESSION['just_logged_in'] = true;
+
+        // Check if user needs to change password on first login
+        $user = Auth::user();
+        if ($user && $user['password_status'] === 'needs_change') {
+            flash('warning', 'You must change your password on your first login.');
+            $_SESSION['show_password_modal'] = true;
+        }
+
         $this->redirect('/home');
     }
 
