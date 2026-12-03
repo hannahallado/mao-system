@@ -21,7 +21,7 @@ $empty = $hasFilters
 <?= Ui::pageHead('Programs') ?>
 <?= partial('programs/_tabs', ['active' => 'distribution']) ?>
 
-<?= Ui::tableCardHeader('Assistance distributions', $recordBtn) ?>
+<?= Ui::tableCardHeader('Distribution records', $recordBtn) ?>
 <?= Ui::filterBar('/assistance', [
     ['type' => 'search', 'name' => 'q', 'placeholder' => 'Search beneficiary, assistance ID or receipt no.'],
     ['name' => 'program_id', 'all' => 'All programs', 'options' => $programs],

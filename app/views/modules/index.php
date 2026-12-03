@@ -149,7 +149,7 @@ if (!$isOverview && $ready && $canWrite) {
             <?= e(['crops' => 'Crops', 'livestock_poultry' => 'Livestock and Poultry', 'fisheries' => 'Fisheries'][$tab['sector']] ?? '') ?> sector.</div>
     <?php endif; ?>
 
-    <?= Ui::tableCardHeader(e($tab['label']), $addBtn) ?>
+    <?= Ui::tableCardHeader(e($tab['label']) . ' records', $addBtn) ?>
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="' . e($tabKey) . '"></form>',
         Ui::filterBar($filterAction, $filterFields, $filters)) ?>
 
