@@ -25,7 +25,7 @@ $empty = $hasFilters
 <?= Ui::pageHead('Programs') ?>
 <?= partial('programs/_tabs', ['active' => 'programs']) ?>
 
-<?= Ui::tableCardHeader('Programs', $createBtn) ?>
+<?= Ui::tableCardHeader('Program records', $createBtn) ?>
 <?= Ui::filterBar('/programs', [
     ['type' => 'search', 'name' => 'q', 'placeholder' => 'Search program name or ID'],
     ['name' => 'year', 'all' => 'All years', 'options' => $years],

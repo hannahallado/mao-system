@@ -47,9 +47,6 @@ unset($_SESSION['just_logged_in']);
                 </div>
                 <?= $content ?>
             </main>
-            <footer class="app-footer">
-                <span>&copy; <?= date('Y') ?> <?= e(Setting::get('office_name')) ?></span>
-            </footer>
         </div>
     </div>
 </div>

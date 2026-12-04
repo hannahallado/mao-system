@@ -162,7 +162,6 @@ if ($editing) {
             <div class="modal-header">
                 <div>
                     <h5 class="modal-title" id="registerModalTitle">Register Profile</h5>
-                    <p class="register-modal-sub">Create one profile per person. Fields marked * are required.</p>
                 </div>
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span><span class="bar"></span>

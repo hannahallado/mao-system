@@ -50,7 +50,7 @@ class Ui
         return '<div class="empty-state"><span class="empty-icon" aria-hidden="true"><i class="bi bi-' . e($icon) . '"></i></span>'
             . '<div class="empty-title">' . e($title) . '</div>'
             . ($message !== '' ? '<p class="mb-2">' . e($message) . '</p>' : '')
-            . $actionHtml . '</div>';
+            . '</div>';
     }
 
     /**
@@ -81,10 +81,10 @@ class Ui
             $val  = (string) ($values[$name] ?? '');
             $active = $active || $val !== '';
             if (($f['type'] ?? 'select') === 'search') {
-                $html .= '<div class="filter-field"><label class="filter-label" for="filter_search"></label>'
+                $html .= '<div class="filter-field"><label class="filter-label" for="filter_search">Search records</label>'
                     . '<div class="filter-search"><i class="bi bi-search" aria-hidden="true"></i>'
                     . '<input type="search" class="form-control" id="filter_search" name="' . e($name) . '" value="' . e($val)
-                    . '" placeholder="' . e($f['placeholder'] ?? 'Search') . '" aria-label="' . e($f['placeholder'] ?? 'Search') . '"></div></div>';
+                    . '" placeholder="' . e($f['placeholder'] ?? 'Search records…') . '" aria-label="' . e($f['placeholder'] ?? 'Search') . '"></div></div>';
                 continue;
             }
             $allLabel = (string) ($f['all'] ?? 'All');
@@ -166,22 +166,27 @@ class Ui
             return '';
         }
         unset($query['page']);
+        $from = ($page['page'] - 1) * $page['per_page'] + 1;
+        $to   = min($page['total'], $page['page'] * $page['per_page']);
         $link = fn (int $n) => e(url($path) . '?' . http_build_query($query + ['page' => $n]));
 
         $html  = '<div class="list-footer">';
 
-        // "Page X of Y" navigator
+        // Left: record count
+        $html .= '<span class="list-footer-count">Showing ' . $from . '&ndash;' . $to . ' of ' . number_format($page['total']) . ' record' . ($page['total'] !== 1 ? 's' : '') . '</span>';
+
+        // Right: ‹ Previous | Page X of Y | Next ›
         $html .= '<nav class="page-nav" aria-label="Pagination">';
         $html .= '<a class="page-nav-btn' . ($page['page'] <= 1 ? ' disabled' : '') . '"'
                . ($page['page'] > 1 ? ' href="' . $link($page['page'] - 1) . '"' : '')
                . ' aria-label="Previous page">'
-               . '<i class="bi bi-chevron-left" aria-hidden="true"></i>'
+               . '&lsaquo; Previous'
                . '</a>';
         $html .= '<span class="page-nav-label">Page <strong>' . $page['page'] . '</strong> of ' . $page['pages'] . '</span>';
         $html .= '<a class="page-nav-btn' . ($page['page'] >= $page['pages'] ? ' disabled' : '') . '"'
                . ($page['page'] < $page['pages'] ? ' href="' . $link($page['page'] + 1) . '"' : '')
                . ' aria-label="Next page">'
-               . '<i class="bi bi-chevron-right" aria-hidden="true"></i>'
+               . 'Next &rsaquo;'
                . '</a>';
         $html .= '</nav>';
 
