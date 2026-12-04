@@ -112,7 +112,7 @@ $linked = [
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-header">
-                        <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Personal Information</span>
+                        <span class="card-title-icon"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><span>Personal Information</span></span>
                     </div>
                     <div class="card-body">
                     <?php if (!$isModal): ?>
@@ -144,7 +144,7 @@ $linked = [
             <div class="col-lg-6">
                 <div class="card h-100">
                     <div class="card-header">
-                        <span><i class="bi bi-leaf" aria-hidden="true"></i> Livelihoods</span>
+                        <span class="card-title-icon"><i class="bi bi-briefcase-fill" aria-hidden="true"></i><span>Livelihoods</span></span>
                         <?php if ($profile['has_farming'] && $profile['has_fishery']): ?>
                             <span class="badge badge-soft-success">Farmer &amp; Fisherfolk</span>
                         <?php elseif ($profile['has_farming']): ?>
