@@ -5378,6 +5378,10 @@ html {
   background: #fff;
 }
 
+.view-profile-modal .card-header {
+  background: var(--c-mint);
+}
+
 .table-wrap {
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(25, 65, 43, 0.04);
