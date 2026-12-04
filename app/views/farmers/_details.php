@@ -1,6 +1,7 @@
 <?php
 /** Profile details + tabs. Used by the full profile page (show.php) and the View modal on the Registry list. */
-$id   = (int) $profile['id'];
+$id      = (int) $profile['id'];
+$isModal = !empty($profile['_modal']); // set to true when rendered for the View modal
 $tabs = [
     'overview'      => 'Overview',
     'farms'         => 'Farms',
@@ -84,7 +85,20 @@ $linked = [
     ],
 ];
 ?>
-<ul class="nav nav-tabs" role="tablist">
+<?php if ($isModal): ?>
+<script type="application/json" id="view-modal-profile-meta">
+<?= json_encode([
+    'name'       => Profile::fullName($profile),
+    'status'     => $profile['status'],
+    'statusLabel'=> Profile::STATUSES[$profile['status']] ?? ucfirst($profile['status']),
+    'registered' => format_date($profile['created_at']),
+    'hasFarming' => (bool) $profile['has_farming'],
+    'hasFishery' => (bool) $profile['has_fishery'],
+    'photoUrl'   => $profile['photo_url'] ?? null,
+], JSON_HEX_TAG | JSON_HEX_AMP) ?>
+</script>
+<?php endif; ?>
+<ul class="nav nav-tabs<?= $isModal ? ' view-modal-nav-tabs' : '' ?>" role="tablist"<?= $isModal ? ' data-role="tabs-nav"' : '' ?>>
     <?php foreach ($tabs as $key => $label): ?>
         <li class="nav-item" role="presentation">
             <button class="nav-link <?= $key === 'overview' ? 'active' : '' ?>" data-bs-toggle="tab" data-bs-target="#tab-<?= e($key) ?>" type="button" role="tab"><?= e($label) ?></button>
@@ -96,8 +110,12 @@ $linked = [
     <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
         <div class="row g-3">
             <div class="col-lg-6">
-                <div class="card h-100"><div class="card-body">
-                    <h6 class="card-title">Personal Information</h6>
+                <div class="card h-100">
+                    <div class="card-header">
+                        <span><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Personal Information</span>
+                    </div>
+                    <div class="card-body">
+                    <?php if (!$isModal): ?>
                     <div class="farmer-photo-placeholder mb-3" role="img"
                          aria-label="<?= !empty($profile['photo_url']) ? 'Profile photo of ' . e(Profile::fullName($profile)) : 'No profile photo' ?>">
                         <?php if (!empty($profile['photo_url'])): ?>
@@ -106,38 +124,57 @@ $linked = [
                             <i class="bi bi-person" aria-hidden="true"></i>
                         <?php endif; ?>
                     </div>
-                    <?= Ui::detailList([
+                    <?php endif; ?>
+                    <?= Ui::detailList(array_filter([
                         'Full name'      => Profile::fullName($profile),
                         'Sex'            => $profile['sex'],
                         'Birthdate'      => $profile['birthdate'] ? format_date($profile['birthdate']) : null,
                         'Contact number' => $profile['contact_no'],
                         'Home barangay'  => $profile['barangay_name'],
                         'Home address'   => $profile['address_detail'],
-                        'Status'         => Profile::STATUSES[$profile['status']] ?? $profile['status'],
-                        'Registered'     => format_date($profile['created_at']),
-                    ]) ?>
+                        ...($isModal ? [
+                            'Status'     => Ui::statusBadge($profile['status'], Profile::STATUSES[$profile['status']] ?? null),
+                        ] : [
+                            'Status'     => Profile::STATUSES[$profile['status']] ?? $profile['status'],
+                            'Registered' => format_date($profile['created_at']),
+                        ]),
+                    ], fn ($v) => true)) ?>
                 </div></div>
             </div>
             <div class="col-lg-6">
-                <div class="card h-100"><div class="card-body">
-                    <h6 class="card-title">Livelihoods</h6>
+                <div class="card h-100">
+                    <div class="card-header">
+                        <span><i class="bi bi-leaf" aria-hidden="true"></i> Livelihoods</span>
+                        <?php if ($profile['has_farming'] && $profile['has_fishery']): ?>
+                            <span class="badge badge-soft-success">Farmer &amp; Fisherfolk</span>
+                        <?php elseif ($profile['has_farming']): ?>
+                            <span class="badge badge-soft-success">Farmer</span>
+                        <?php elseif ($profile['has_fishery']): ?>
+                            <span class="badge badge-soft-success">Fisherfolk</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="card-body">
                     <?php if ($profile['has_farming']): ?>
-                        <div class="mb-3">
-                            <h6 class="mb-2"><span class="badge badge-soft-success">Farmer</span></h6>
+                        <div class="<?= $profile['has_fishery'] ? 'mb-3' : '' ?>">
+                            <?php if ($profile['has_farming'] && $profile['has_fishery']): ?>
+                                <p class="fw-semibold text-muted small mb-2 text-uppercase" style="letter-spacing:.04em">Farmer</p>
+                            <?php endif; ?>
                             <?= Ui::detailList([
-                                'RSBSA Number' => $profile['farming_rsbsa'],
+                                'RSBSA number'  => $profile['farming_rsbsa'],
                                 'Farm barangay' => $profile['farm_barangay_name'],
-                                'Farm address' => $profile['farm_address_detail'],
+                                'Farm address'  => $profile['farm_address_detail'],
                             ]) ?>
                         </div>
                     <?php endif; ?>
                     <?php if ($profile['has_fishery']): ?>
                         <div>
-                            <h6 class="mb-2"><span class="badge badge-soft-success">Fisherfolk</span></h6>
+                            <?php if ($profile['has_farming'] && $profile['has_fishery']): ?>
+                                <p class="fw-semibold text-muted small mb-2 text-uppercase" style="letter-spacing:.04em">Fisherfolk</p>
+                            <?php endif; ?>
                             <?= Ui::detailList([
-                                'RSBSA Number' => $profile['fishery_rsbsa'],
-                                'FishR Number' => $profile['fishr_no'],
-                                'Fishery barangay' => $profile['fishery_barangay_name'],
+                                'RSBSA number'           => $profile['fishery_rsbsa'],
+                                'FishR number'           => $profile['fishr_no'],
+                                'Fishery barangay'       => $profile['fishery_barangay_name'],
                                 'Fishery / pond address' => $profile['fishery_address_detail'],
                             ]) ?>
                         </div>

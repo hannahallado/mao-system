@@ -96,6 +96,10 @@ $router->post('/assistance',                      'AssistanceController@store');
 $router->get('/assistance/history',               'AssistanceController@history');
 $router->get('/profiles/{id}/assistance-history', 'AssistanceController@profileHistory');
 $router->get('/farmers/{id}/assistance-history',  'AssistanceController@profileHistory');   // Backward compat
+$router->get('/assistance/{id}',                   'AssistanceController@show');             // View modal body
+$router->get('/assistance/{id}/edit',              'AssistanceController@edit');
+$router->post('/assistance/{id}',                  'AssistanceController@update');
+$router->post('/assistance/{id}/delete',           'AssistanceController@delete', ['roles' => ['agriculturist']]);
 
 // --- 6.0 Generate Reports ---
 $router->get('/reports',                'ReportController@index');

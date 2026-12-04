@@ -37,16 +37,62 @@
 
   // ---- View
   function openView(btn) {
-    viewEl.querySelector('[data-role="title"]').textContent = btn.dataset.name;
-    viewEl.dataset.name = btn.dataset.name;
-    viewEl.dataset.editUrl = btn.dataset.editUrl;
+    // Reset header to loading state
+    const avatar   = viewEl.querySelector('[data-role="avatar"]');
+    const title    = viewEl.querySelector('[data-role="title"]');
+    const regDate  = viewEl.querySelector('[data-role="registered"]');
+    const tabsSlot = viewEl.querySelector('[data-role="tabs"]');
+
+    title.textContent   = btn.dataset.name;
+    regDate.textContent = '';
+    tabsSlot.innerHTML  = '<div class="modal-loading-tabs"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span></div>';
+    avatar.innerHTML    = '<i class="bi bi-person"></i>';
+    avatar.style.backgroundImage = '';
+
+    viewEl.dataset.name      = btn.dataset.name;
+    viewEl.dataset.editUrl   = btn.dataset.editUrl;
     viewEl.dataset.updateUrl = btn.dataset.updateUrl;
     modal(viewEl).show();
-    load(btn.dataset.url, viewEl.querySelector('[data-role="body"]'));
+
+    const bodyEl = viewEl.querySelector('[data-role="body"]');
+    load(btn.dataset.url, bodyEl).then((ok) => {
+      if (!ok) {
+        tabsSlot.innerHTML = '';
+        return;
+      }
+      // Pull profile metadata from the JSON script tag emitted by _details.php
+      const metaEl = bodyEl.querySelector('#view-modal-profile-meta');
+      if (metaEl) {
+        try {
+          const meta = JSON.parse(metaEl.textContent);
+          title.textContent = meta.name;
+          regDate.textContent = meta.registered ? 'Registered on ' + meta.registered : '';
+          // Avatar
+          if (meta.photoUrl) {
+            avatar.innerHTML = '<img src="' + escHtml(meta.photoUrl) + '" alt="" loading="lazy">';
+          }
+        } catch (e) { /* ignore parse errors */ }
+        metaEl.remove();
+      }
+
+      // Hoist the tab nav into the tabs slot
+      const tabsNav = bodyEl.querySelector('[data-role="tabs-nav"]');
+      if (tabsNav) {
+        tabsSlot.innerHTML = '';
+        tabsSlot.appendChild(tabsNav);
+      } else {
+        tabsSlot.innerHTML = '';
+      }
+    });
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
   // "Edit profile" inside the View modal: swap to the Edit modal
-  viewEl.querySelector('[data-role="edit"]').addEventListener("click", () => {
+  viewEl.addEventListener("click", (e) => {
+    if (!e.target.closest('[data-role="edit"]')) return;
     viewEl.addEventListener(
       "hidden.bs.modal",
       () => openEdit(viewEl.dataset.name, viewEl.dataset.editUrl, viewEl.dataset.updateUrl),

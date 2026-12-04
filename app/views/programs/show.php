@@ -11,7 +11,9 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
     . '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/programs')) . '">Back to list</a>'
     . (Auth::isAgriculturist() ? '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/programs/' . $id . '/edit')) . '">Edit program</a>' : '')
     . '<a class="btn btn-primary btn-sm" href="' . e(url('/assistance/create?program_id=' . $id)) . '">Record distribution</a>'
-    . (Auth::isAgriculturist() ? ' <form method="post" action="' . e(url('/programs/' . $id . '/delete')) . '" style="display:inline;" onsubmit="return confirm(\'Remove ' . e($program['name']) . '? This cannot be undone.\')"><input type="hidden" name="_csrf" value="' . e(Csrf::token()) . '"><button type="submit" class="btn btn-outline-danger btn-sm">Remove</button></form>' : '');
+    . (Auth::isAgriculturist() && count($distributions) === 0
+        ? ' <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-name="' . e($program['name']) . '"'
+        . ' data-url="' . e(url('/programs/' . $id . '/delete')) . '">Remove</button>' : '');
 ?>
 <?= Ui::pageHead($program['name'], $program['program_no'] . ' · ' . $program['source_agency'] . ' · ' . $program['year'], $actions) ?>
 
@@ -120,3 +122,35 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
             '<a class="btn btn-primary btn-sm" href="' . e(url('/assistance/create?program_id=' . $id)) . '">Record distribution</a>')]) ?>
     </div>
 </div>
+
+<?php if (Auth::isAgriculturist()): ?>
+<!-- Delete confirmation (same style as the registry delete modal) -->
+<div class="modal fade logout-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalTitle">Delete Program</h5>
+                <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <span class="bar"></span><span class="bar"></span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <span class="logout-modal-icon is-danger" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+                <p class="logout-modal-text">
+                    Delete <strong data-role="name"></strong>? Its beneficiaries and allocated items are
+                    removed, and the program will no longer appear in lists.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-pill btn-pill-outline" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="" class="m-0" data-role="form">
+                    <?= Csrf::field() ?>
+                    <button type="submit" class="btn-pill btn-pill-danger">
+                        <i class="bi bi-trash3" aria-hidden="true"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>

@@ -20,65 +20,62 @@ class ProgramController extends Controller
             'year'          => (string) $this->input('year', ''),
             'source_agency' => (string) $this->input('source_agency', ''),
         ];
+
+        // Reopen the Edit modal after a failed save (?edit={id}), like the Registry.
+        $editId      = (string) $this->input('edit', '');
+        $editProgram = ctype_digit($editId) ? Program::withStats((int) $editId) : null;
+        if ($editProgram && Auth::isAgriculturist()) {
+            // Stored values + failed-submit values (old input lives one page load;
+            // Controller::render moves it into old_now while the page renders).
+            $editProgram = $this->formValues($editProgram);
+        } else {
+            $editProgram = null;
+        }
+
+        // Create modal: open on ?create=1, or after a failed store (errors present).
+        $old = $_SESSION['old'] ?? [];
+        $createProgram = [
+            'status'     => 'planned',
+            'year'       => date('Y'),
+            'start_date' => date('Y-m-d'),
+        ];
+        if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {
+            $createProgram['allocations'] = $this->rowsToAllocations($old['assistance_allocations']);
+        }
+        $openCreate = !$editProgram && (isset($_GET['create']) || isset($_SESSION['errors']));
+
         $this->view('programs/index', [
             'title'       => 'Programs and Projects',
             'breadcrumbs' => [['Home', '/home'], ['Programs', null]],
             'filters'     => $filters,
             'result'      => Program::search($filters, (int) $this->input('page', 1)),
             'years'       => Program::years(),
+            'editProgram' => $editProgram,
+            'createProgram' => $createProgram,
+            'openCreate'  => $openCreate,
+            'assistanceTypes' => $this->assistanceTypes(),
+            'scripts'     => ['js/list-modals.js', 'js/program-allocations.js'],
         ]);
     }
 
+    /** No separate page: open the create modal on the list. */
     public function create(): void
     {
-        $this->renderForm('create', [
-            'status' => 'planned',
-            'year' => date('Y'),
-            'start_date' => date('Y-m-d'),
-        ]);
+        $this->redirect('/programs?create=1');
     }
 
     public function store(): void
     {
-        $clean = $this->check($this->formData(), '/programs/create');
+        $clean = $this->check($this->formData(), '/programs?create=1');
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
             $row = $clean + ['program_no' => IdGenerator::programId()];
             $id = Program::insert($row);
-            
+
             // Save unit allocations from assistance_allocations
-            $allocationData = $this->input('assistance_allocations', []);
-            if (is_array($allocationData)) {
-                // Group by unit to aggregate quantities and values
-                $unitMap = [];
-                foreach ($allocationData as $alloc) {
-                    $unit = $alloc['unit'] ?? null;
-                    if (!$unit) continue;
-                    
-                    if (!isset($unitMap[$unit])) {
-                        $unitMap[$unit] = [
-                            'amount' => 0,
-                            'unit_value' => null
-                        ];
-                    }
-                    
-                    $unitMap[$unit]['amount'] += (float) ($alloc['quantity'] ?? 0);
-                    // Use the unit_value from the first item (they should all be the same per unit)
-                    if ($alloc['unit_value'] !== null && $alloc['unit_value'] !== '') {
-                        $unitMap[$unit]['unit_value'] = (float) $alloc['unit_value'];
-                    }
-                }
-                
-                // Insert into program_unit_allocations
-                foreach ($unitMap as $unit => $data) {
-                    Model::query(
-                        'INSERT INTO program_unit_allocations (program_id, unit, allocated_amount, unit_value) VALUES (?, ?, ?, ?)',
-                        [$id, $unit, $data['amount'], $data['unit_value']]
-                    );
-                }
-            }
-            
+            $this->saveAllocations((int) $id);
+
             AuditService::log('create', 'programs', $id, null, $row);
             $pdo->commit();
         } catch (Throwable $e) {
@@ -99,13 +96,26 @@ class ProgramController extends Controller
         $program = $this->findOr404($id);
         $programNo = $program['program_no'];
 
+        // Refuse deletion when assistance has already been distributed under this
+        // program: program_beneficiaries rows are FK targets of assistance_records.
+        $distributed = (int) Model::query(
+            'SELECT COUNT(*) FROM assistance_records ar
+             JOIN program_beneficiaries pb ON pb.id = ar.program_beneficiary_id
+             WHERE pb.program_id = ?',
+            [(int) $program['id']]
+        )->fetchColumn();
+        if ($distributed > 0) {
+            flash('danger', 'Program ' . $programNo . ' has ' . $distributed . ' recorded assistance distribution(s) and cannot be deleted.');
+            $this->redirect('/programs');
+        }
+
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
             // Delete related records (not soft-deleted since they're just linking records)
             Model::query('DELETE FROM program_beneficiaries WHERE program_id = ?', [(int) $program['id']]);
             Model::query('DELETE FROM program_unit_allocations WHERE program_id = ?', [(int) $program['id']]);
-            
+
             // Archive program (soft delete)
             Program::archive((int) $program['id']);
 
@@ -123,6 +133,15 @@ class ProgramController extends Controller
     public function show(string $id): void
     {
         $program = $this->findOr404($id);
+
+        if ($this->isAjax()) {   // View modal on the Programs list
+            $this->view('programs/_view_body', [
+                'program'       => $program,
+                'distributions' => AssistanceRecord::forProgram((int) $program['id']),
+            ], null);
+            return;
+        }
+
         $tab = in_array($this->input('tab'), ['overview', 'beneficiaries', 'distributions'], true) ? $this->input('tab') : 'overview';
         $this->view('programs/show', [
             'title'         => $program['name'],
@@ -131,57 +150,41 @@ class ProgramController extends Controller
             'tab'           => $tab,
             'beneficiaries' => ProgramBeneficiary::forProgram((int) $program['id']),
             'distributions' => AssistanceRecord::forProgram((int) $program['id']),
-            'scripts'       => ['js/beneficiary-picker.js'],
+            'scripts'       => ['js/beneficiary-picker.js', 'js/list-modals.js'],
         ]);
     }
 
     public function edit(string $id): void
     {
-        $this->renderForm('edit', $this->findOr404($id));
+        $program = $this->findOr404($id);
+
+        if ($this->isAjax()) {   // Edit modal on the Programs list
+            $this->view('programs/_edit_body', [
+                'program'          => $this->formValues($program),
+                'assistanceTypes'  => $this->assistanceTypes(),
+            ], null);
+            return;
+        }
+
+        $this->renderForm('edit', $this->formValues($program));
     }
 
     public function update(string $id): void
     {
         $program = $this->findOr404($id);
-        $clean = $this->check($this->formData(), '/programs/' . $program['id'] . '/edit');
+        // The Edit modal on the list posts back=list; the full edit page posts back=show.
+        $fromList  = $this->input('back') === 'list';
+        $backTo    = $fromList ? '/programs?edit=' . (int) $program['id'] : '/programs/' . $program['id'] . '/edit';
+        $clean = $this->check($this->formData(), $backTo);
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
             Program::update((int) $program['id'], $clean);
-            
+
             // Update unit allocations from assistance_allocations
             Model::query('DELETE FROM program_unit_allocations WHERE program_id = ?', [(int) $program['id']]);
-            $allocationData = $this->input('assistance_allocations', []);
-            if (is_array($allocationData)) {
-                // Group by unit to aggregate quantities and values
-                $unitMap = [];
-                foreach ($allocationData as $alloc) {
-                    $unit = $alloc['unit'] ?? null;
-                    if (!$unit) continue;
-                    
-                    if (!isset($unitMap[$unit])) {
-                        $unitMap[$unit] = [
-                            'amount' => 0,
-                            'unit_value' => null
-                        ];
-                    }
-                    
-                    $unitMap[$unit]['amount'] += (float) ($alloc['quantity'] ?? 0);
-                    // Use the unit_value from the first item (they should all be the same per unit)
-                    if ($alloc['unit_value'] !== null && $alloc['unit_value'] !== '') {
-                        $unitMap[$unit]['unit_value'] = (float) $alloc['unit_value'];
-                    }
-                }
-                
-                // Insert into program_unit_allocations
-                foreach ($unitMap as $unit => $data) {
-                    Model::query(
-                        'INSERT INTO program_unit_allocations (program_id, unit, allocated_amount, unit_value) VALUES (?, ?, ?, ?)',
-                        [(int) $program['id'], $unit, $data['amount'], $data['unit_value']]
-                    );
-                }
-            }
-            
+            $this->saveAllocations((int) $program['id']);
+
             [$old, $new] = AuditService::diff($program, $clean, array_keys($clean));
             if ($new) {
                 AuditService::log('update', 'programs', (int) $program['id'], $old, $new);
@@ -192,10 +195,80 @@ class ProgramController extends Controller
             throw $e;
         }
         flash('success', 'Program updated.');
-        $this->redirect('/programs/' . $program['id']);
+        $this->redirect($fromList ? '/programs' : '/programs/' . $program['id']);
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** Persist assistance_allocations (input) for a program. */
+    private function saveAllocations(int $programId): void
+    {
+        $allocationData = $this->input('assistance_allocations', []);
+        if (!is_array($allocationData)) {
+            return;
+        }
+        foreach ($this->rowsToAllocations($allocationData) as $unit => $data) {
+            Model::query(
+                'INSERT INTO program_unit_allocations (program_id, unit, allocated_amount, unit_value) VALUES (?, ?, ?, ?)',
+                [$programId, $unit, $data['amount'], $data['unit_value']]
+            );
+        }
+    }
+
+    /** Aggregate assistance_allocations rows into [unit => ['amount', 'unit_value']]. */
+    private function rowsToAllocations(array $allocationData): array
+    {
+        $unitMap = [];
+        foreach ($allocationData as $alloc) {
+            $unit = $alloc['unit'] ?? null;
+            if (!$unit) {
+                continue;
+            }
+            $unitMap[$unit] ??= ['amount' => 0, 'unit_value' => null];
+            $unitMap[$unit]['amount'] += (float) ($alloc['quantity'] ?? 0);
+            if (($alloc['unit_value'] ?? null) !== null && $alloc['unit_value'] !== '') {
+                $unitMap[$unit]['unit_value'] = (float) $alloc['unit_value'];
+            }
+        }
+        return $unitMap;
+    }
+
+    private function assistanceTypes(): array
+    {
+        $assistanceTypes = [];
+        foreach (Model::query('SELECT id, name, unit FROM assistance_types ORDER BY name')->fetchAll() as $type) {
+            $assistanceTypes[$type['id']] = ['name' => $type['name'], 'unit' => $type['unit']];
+        }
+        return $assistanceTypes;
+    }
+
+    /** Stored allocations keyed by unit: [unit => ['amount', 'unit_value']]. */
+    private function editData(int $programId): array
+    {
+        $allocations = [];
+        $allocs = Model::query('SELECT unit, allocated_amount, unit_value FROM program_unit_allocations WHERE program_id = ?', [$programId])->fetchAll();
+        foreach ($allocs as $alloc) {
+            $allocations[$alloc['unit']] = [
+                'amount'     => $alloc['allocated_amount'],
+                'unit_value' => $alloc['unit_value'],
+            ];
+        }
+        return ['allocations' => $allocations];
+    }
+
+    /**
+     * Values for the edit form: stored values, with old input layered on top
+     * when a failed save reopens the modal.
+     */
+    private function formValues(array $program): array
+    {
+        $values = $program + $this->editData((int) $program['id']);
+        $old = $_SESSION['old'] ?? [];   // raw failed submission (flash_old)
+        if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {
+            $values['allocations'] = $this->rowsToAllocations($old['assistance_allocations']);
+        }
+        return $values;
+    }
 
     private function renderForm(string $mode, array $program): void
     {
@@ -205,36 +278,13 @@ class ProgramController extends Controller
             $crumbs[] = [$program['name'], '/programs/' . $program['id']];
         }
         $crumbs[] = [$title, null];
-        
-        // Get all assistance types with their units
-        $allTypes = Model::query('SELECT id, name, unit FROM assistance_types ORDER BY name')->fetchAll();
-        
-        // Build assistanceTypes array: [id => ['name' => ..., 'unit' => ...]]
-        $assistanceTypes = [];
-        foreach ($allTypes as $type) {
-            $assistanceTypes[$type['id']] = [
-                'name' => $type['name'],
-                'unit' => $type['unit'],
-            ];
-        }
-        
-        // Load allocations if editing
-        $allocations = [];
-        if ($mode === 'edit') {
-            $allocs = Model::query('SELECT unit, allocated_amount, unit_value FROM program_unit_allocations WHERE program_id = ?', [(int) $program['id']])->fetchAll();
-            foreach ($allocs as $alloc) {
-                $allocations[$alloc['unit']] = [
-                    'amount' => $alloc['allocated_amount'],
-                    'unit_value' => $alloc['unit_value'],
-                ];
-            }
-        }
-        
+
         $this->view('programs/' . $mode, [
-            'title' => $title,
-            'breadcrumbs' => $crumbs,
-            'program' => $program + ['allocations' => $allocations],
-            'assistanceTypes' => $assistanceTypes,
+            'title'            => $title,
+            'breadcrumbs'      => $crumbs,
+            'program'          => $program,
+            'assistanceTypes' => $this->assistanceTypes(),
+            'scripts'          => ['js/program-allocations.js'],
         ]);
     }
 
@@ -289,7 +339,7 @@ class ProgramController extends Controller
         }
         if ($errors) {
             flash_errors($errors);
-            flash_old($data);
+            flash_old($data + ['assistance_allocations' => $_POST['assistance_allocations'] ?? []]);
             redirect($backTo);
         }
         return $clean;
