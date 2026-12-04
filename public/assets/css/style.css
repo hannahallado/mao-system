@@ -5264,6 +5264,10 @@ html {
   margin-bottom: 0;
 }
 
+[data-livelihood-address="farmer"]:not([hidden]) + [data-livelihood-address="fisherfolk"]:not([hidden]) {
+  margin-top: 14px;
+}
+
 .reg-section-head {
   padding: 11px 18px;
   background: #e8f5ed;
@@ -5276,7 +5280,9 @@ html {
 }
 
 .reg-section-body {
-  padding: 18px 18px 14px;
+  margin-top: 0;
+  /* Preserve the content inset while preventing the row gutter overlapping the header. */
+  padding: 2px 18px 14px;
   background: #fff;
   box-sizing: border-box;
 }

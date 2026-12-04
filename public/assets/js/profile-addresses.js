@@ -3,9 +3,13 @@
     const livelihood = form.querySelector('[name="livelihood_type"]');
     if (!livelihood || form.dataset.profileAddressesReady) return;
     form.dataset.profileAddressesReady = "1";
+    const fishrField = form.querySelector("#fishrFieldWrap");
 
     function update() {
       const type = livelihood.value;
+      if (fishrField) {
+        fishrField.style.display = type === "fisherfolk" || type === "both" ? "" : "none";
+      }
       form.querySelectorAll("[data-livelihood-address]").forEach((section) => {
         const category = section.dataset.livelihoodAddress;
         const visible = category === "farmer"
