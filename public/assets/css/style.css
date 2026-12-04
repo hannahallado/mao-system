@@ -5036,6 +5036,17 @@ html {
   white-space: pre-line;
 }
 
+#viewModal #tab-overview .detail-list > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+#viewModal #tab-overview .detail-list dt,
+#viewModal #tab-overview .detail-list dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .farmer-photo-placeholder {
   width: 88px;
   height: 88px;
@@ -5624,6 +5635,7 @@ body.page-anim .app-main {
 
 .sectors-checkboxes .form-check-input {
   margin-top: 0;
+  margin-left: 0;
   margin-right: 8px;
   cursor: pointer;
   flex-shrink: 0;
