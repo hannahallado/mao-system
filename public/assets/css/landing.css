@@ -15,7 +15,7 @@
 :root {
   --primary: #022f2a;
   --secondary: #034e46;
-  --accent: #e05a2b;
+  --accent: #9ee0b5;
   --color-shadow: #00000066;
   --beige: #f2f0eb;
   --mint: #9ef7a4;
@@ -208,7 +208,7 @@ body.no-splash.is-instant .marquee {
 }
 
 .logo:hover {
-  color: var(--accent);
+  color: #1a7a4a;
 }
 
 .logo-link {
@@ -744,7 +744,7 @@ body.is-logging-in #loginModal .modal-box {
 .login-close-btn:hover .bar,
 .login-close-btn:active .bar,
 .login-close-btn:focus-visible .bar {
-  background: var(--accent);
+  background: #1a7a4a;
 }
 
 .login-close-btn:hover .bar:first-child {
@@ -756,7 +756,7 @@ body.is-logging-in #loginModal .modal-box {
 }
 
 .login-close-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #1a7a4a;
   outline-offset: 2px;
 }
 
@@ -887,13 +887,13 @@ body.is-logging-in #loginModal .modal-box {
 
 .menu-icon:hover .bar.top {
   transform: translateY(6px);
-  background: var(--accent);
+  background: #1a7a4a;
   transition: ease-in-out 0.5s;
 }
 
 .menu-icon:hover .bar.bottom {
   transform: translateY(-6px);
-  background: var(--accent);
+  background: #1a7a4a;
   transition: ease-in-out 0.5s;
 }
 
@@ -999,7 +999,7 @@ body.is-logging-in #loginModal .modal-box {
 }
 
 .menu-links a:hover {
-  color: var(--accent);
+  color: #1a7a4a;
 }
 
 .menu-links a .inline-preview {
@@ -2397,8 +2397,8 @@ button.access-btn {
 
 .curved-footer-copy {
   font-size: 0.78rem;
-  color: var(--accent);
-  opacity: 0.8;
+  color: #1a7a4a;
+  opacity: 1;
 }
 
 /* ==========================================================================

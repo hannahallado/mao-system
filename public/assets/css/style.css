@@ -12,7 +12,7 @@
   --c-sidebar: #022f2a;
   --c-secondary: #228657;
   --c-accent: #243629;
-  --c-orange: #e05a2b; /* landing --accent: small highlights only */
+  --c-orange: #9ee0b5; /* landing --accent: small highlights only */
   --c-beige: #f2f0eb;
   --c-mint: #e9f5ee;         /* soft green tiles / pills */
 
@@ -721,7 +721,7 @@ code {
   width: 36%;
   height: 100%;
   background: var(--c-orange);
-  box-shadow: 0 0 8px rgba(224, 90, 43, 0.55);
+  box-shadow: 0 0 8px rgba(158, 224, 181, 0.55);
   animation: systemLoadingMove 0.8s ease-in-out infinite;
 }
 
@@ -2252,6 +2252,112 @@ textarea.form-control {
   background: var(--c-head-bg);
 }
 
+/* ---------- View Profile modal header ---------- */
+.view-profile-modal .modal-content {
+  overflow: hidden;
+}
+
+.view-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.view-modal-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.view-modal-avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-md);
+  background: #fff;
+  border: 1px solid var(--c-border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--c-primary);
+}
+
+.view-modal-avatar i {
+  font-size: 28px;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--c-mint);
+  color: var(--c-primary);
+}
+
+.view-modal-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.view-modal-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--c-ink);
+  margin: 0 0 4px;
+  line-height: 1.2;
+}
+
+.view-modal-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.view-modal-role {
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.view-modal-registered {
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.view-modal-tabs {
+  background: #fff;
+  border-bottom: 1px solid var(--c-border);
+  padding: 0 20px;
+  min-height: 41px;
+}
+
+.view-modal-tabs .nav-tabs {
+  border-bottom: none;
+  margin: 0;
+  flex-wrap: nowrap;
+  overflow-x: visible;
+}
+
+.view-profile-modal .modal-body {
+  padding: 18px 20px;
+  overflow-y: visible;
+}
+
+.view-profile-modal .modal-body .tab-content {
+  padding-top: 0;
+}
+
+.modal-loading-tabs {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  color: var(--c-muted);
+  gap: 8px;
+}
+
 .modal-loading {
   display: flex;
   align-items: center;
@@ -3224,7 +3330,7 @@ a.report-row:hover .report-row-title {
 .x-close-btn:hover .bar,
 .x-close-btn:active .bar,
 .x-close-btn:focus-visible .bar {
-  background: #e05a2b; /* landing page accent orange */
+  background: #1a7a4a;
 }
 
 .x-close-btn:hover .bar:first-child {
@@ -3236,7 +3342,7 @@ a.report-row:hover .report-row-title {
 }
 
 .x-close-btn:focus-visible {
-  outline: 2px solid #e05a2b;
+  outline: 2px solid #1a7a4a;
   outline-offset: 2px;
 }
 
@@ -3357,6 +3463,7 @@ a.stat-card:hover {
 
 .register-modal .modal-header,
 .register-modal .modal-footer,
+.view-modal-header,
 .logout-modal .modal-header,
 .logout-modal .modal-footer {
   background: #f7faf8;
@@ -4011,14 +4118,14 @@ a.stat-card:hover {
   --tone-teal: #0f766e;
   --tone-blue-bg: #e3edfb;
   --tone-blue: #1d5fbf;
-  --tone-amber-bg: #fbf0d9;
-  --tone-amber: #a15c00;
+  --tone-amber-bg: #e9f5ee;
+  --tone-amber: #1a7a4a;
   --tone-red-bg: #fbe6e4;
   --tone-red: #b42318;
   --tone-purple-bg: #eee9f8;
   --tone-purple: #5b3fa8;
-  --tone-orange-bg: #fde9df;
-  --tone-orange: #c2410c;
+  --tone-orange-bg: #e9f5ee;
+  --tone-orange: #1a7a4a;
 }
 
 /* ---- Top bar: official stripe + brand ---- */
@@ -5156,7 +5263,7 @@ html {
   z-index: 1;
 }
 
-/* Section cards — overflow:hidden on container clips to border-radius cleanly */
+/* Section cards — overflow:hidden clips children to border-radius */
 .reg-section {
   border: 1px solid var(--c-border);
   border-radius: var(--r-md);
@@ -5168,9 +5275,11 @@ html {
   margin-bottom: 0;
 }
 
+[data-livelihood-address="farmer"]:not([hidden]) + [data-livelihood-address="fisherfolk"]:not([hidden]) {
+  margin-top: 14px;
+}
+
 .reg-section-head {
-  display: block;
-  width: 100%;
   padding: 11px 18px;
   background: #e8f5ed;
   border-bottom: 1px solid #c8e6d2;
@@ -5178,23 +5287,29 @@ html {
   font-weight: 700;
   color: var(--c-primary);
   line-height: 1.4;
-  /* No border-radius here — the parent clips it */
+  box-sizing: border-box;
 }
 
 .reg-section-body {
-  padding: 18px 18px 14px;
+  margin-top: 0;
+  /* Preserve the content inset while preventing the row gutter overlapping the header. */
+  padding: 2px 18px 14px;
   background: #fff;
+  box-sizing: border-box;
 }
 
-/* Personal Information section: same height as photo box */
+/* Personal Information section: fill height of photo column */
 .reg-top-row > .reg-section {
   margin-bottom: 0;
-  display: flex;
-  flex-direction: column;
+  height: 100%;
+}
+
+.reg-top-row > .reg-section > .reg-section-head {
+  /* inherits naturally, no extra rules needed */
 }
 
 .reg-top-row > .reg-section > .reg-section-body {
-  flex: 1;
+  /* inherits naturally */
 }
 
 /* ── Modal body scrollbar (matches reports sidebar) ── */
@@ -5272,6 +5387,10 @@ html {
 
 .card-header {
   background: #fff;
+}
+
+.view-profile-modal .card-header {
+  background: var(--c-mint);
 }
 
 .table-wrap {

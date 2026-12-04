@@ -180,25 +180,29 @@ if ($editing) {
 </div>
 
 <!-- View Profile (body loaded from /farmers/{id}) -->
-<div class="modal fade register-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+<div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title" id="viewModalTitle" data-role="title">Profile</h5>
-                    <p class="register-modal-sub">Profile details and linked records.</p>
+            <!-- Profile header (populated by registry.js after load) -->
+            <div class="view-modal-header">
+                <div class="view-modal-profile">
+                    <div class="view-modal-avatar" data-role="avatar" aria-hidden="true">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <div class="view-modal-meta">
+                        <h5 class="view-modal-name" id="viewModalTitle" data-role="title">Profile</h5>
+                        <div class="view-modal-registered" data-role="registered"></div>
+                    </div>
                 </div>
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span><span class="bar"></span>
                 </button>
             </div>
-            <div class="modal-body" data-role="body"></div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" data-role="edit">
-                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit profile
-                </button>
+            <!-- Tab nav (hoisted from loaded body by registry.js) -->
+            <div class="view-modal-tabs" data-role="tabs">
+                <div class="modal-loading-tabs"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span></div>
             </div>
+            <div class="modal-body" data-role="body"></div>
         </div>
     </div>
 </div>

@@ -139,20 +139,5 @@ $hasPhoto           = $mode === 'edit' && !empty($profile['photo_url']);
             reader.readAsDataURL(file);
         });
     }
-
-    // Show/hide FishR field based on livelihood type
-    var livSelect = document.querySelector('[name="livelihood_type"]');
-    var fishrWrap = document.getElementById('fishrFieldWrap');
-    function toggleFishR() {
-        if (!livSelect || !fishrWrap) return;
-        var val = livSelect.value;
-        var show = val === 'fisherfolk' || val === 'both';
-        fishrWrap.style.display = show ? '' : 'none';
-    }
-    if (livSelect) {
-        livSelect.addEventListener('change', toggleFishR);
-        livSelect.addEventListener('input', toggleFishR);
-        toggleFishR(); // run immediately on load
-    }
 })();
 </script>

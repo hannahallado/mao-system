@@ -60,6 +60,13 @@ class AssistanceRecord extends Model
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per_page' => $perPage];
     }
 
+    /** One record with all joins (View modal on the distribution list). */
+    public static function findFull(int $id): ?array
+    {
+        $rows = self::raw('SELECT ' . self::SELECT . ' ' . self::FROM . ' WHERE ar.id = ?', [$id]);
+        return $rows[0] ?? null;
+    }
+
     /** Everything one person received, newest first (the beneficiary history timeline). */
     public static function timelineForProfile(int $profileId): array
     {

@@ -246,7 +246,7 @@ class FarmerController extends Controller
         if ($photoError !== null) {
             flash('danger', $photoError);
         }
-        $this->redirect('/farmers/' . $profileId);
+        $this->redirect('/farmers');
     }
 
     public function checkDuplicate(): void
@@ -271,14 +271,11 @@ class FarmerController extends Controller
     {
         $profile = $this->findOr404($id);
         if ($this->isAjax()) {   // View modal on the Registry list
-            $this->view('farmers/_details', ['profile' => $profile], null);
+            $this->view('farmers/_details', ['profile' => $profile + ['_modal' => true]], null);
             return;
         }
-        $this->view('farmers/show', [
-            'title'       => Profile::fullName($profile),
-            'breadcrumbs' => [['Home', '/home'], ['Registry', '/farmers'], [Profile::fullName($profile), null]],
-            'profile'     => $profile,
-        ]);
+        // Direct URL access: redirect to registry list (viewing happens in the modal)
+        $this->redirect('/farmers');
     }
 
     public function photo(string $id): void
