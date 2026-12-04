@@ -2263,7 +2263,6 @@ textarea.form-control {
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 14px;
-  background: var(--c-mint);
   border-bottom: 1px solid var(--c-border);
 }
 
@@ -3464,6 +3463,7 @@ a.stat-card:hover {
 
 .register-modal .modal-header,
 .register-modal .modal-footer,
+.view-modal-header,
 .logout-modal .modal-header,
 .logout-modal .modal-footer {
   background: #f7faf8;

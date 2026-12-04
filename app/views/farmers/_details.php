@@ -133,7 +133,7 @@ $linked = [
                         'Home barangay'  => $profile['barangay_name'],
                         'Home address'   => $profile['address_detail'],
                         ...($isModal ? [
-                            'Status'     => Ui::statusBadge($profile['status'], Profile::STATUSES[$profile['status']] ?? null),
+                            'Status'     => fn () => Ui::statusBadge($profile['status'], Profile::STATUSES[$profile['status']] ?? null),
                         ] : [
                             'Status'     => Profile::STATUSES[$profile['status']] ?? $profile['status'],
                             'Registered' => format_date($profile['created_at']),
