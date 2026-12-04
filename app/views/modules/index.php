@@ -24,7 +24,7 @@ if (!$isOverview && $ready && $canWrite) {
     <?php foreach ($module['tabs'] as $key => $t): ?>
         <li class="nav-item"><a class="nav-link <?= $key === $tabKey ? 'active' : '' ?>" href="<?= e($tabUrl($key)) ?>"
             <?= $key === $tabKey ? 'aria-current="page"' : '' ?>><i class="bi bi-<?= e($t['icon']) ?>" aria-hidden="true"></i> <?= e($t['label']) ?>
-            <?php if (($tabCounts[$key] ?? null) !== null): ?><span class="tab-count"><?= number_format($tabCounts[$key]) ?></span><?php endif; ?></a></li>
+        </a></li>
     <?php endforeach; ?>
 </ul>
 
@@ -49,7 +49,7 @@ if (!$isOverview && $ready && $canWrite) {
     </div>
 
     <div class="card">
-        <div class="card-header">Recent monitoring entries</div>
+        <div class="card-header"><?= Ui::sectionHeading('Recent monitoring entries') ?></div>
         <?php if (!$overview['recent']): ?>
             <?= Ui::emptyState('No monitoring entries yet', 'Production, damage and training records will be listed here as they are added.') ?>
         <?php else: ?>
@@ -127,7 +127,12 @@ if (!$isOverview && $ready && $canWrite) {
     foreach ($result['data'] as $r) {
         $records[(int) $r['id']] = [
             'values' => RecordModule::formValues($tab, $r),
-            'view'   => RecordModule::viewPairs($tab, $r),
+            'view'   => array_map(static function (array $pair): array {
+                if (($pair[0] ?? null) === '__section') {
+                    $pair[] = Ui::sectionIcon((string) ($pair[1] ?? ''));
+                }
+                return $pair;
+            }, RecordModule::viewPairs($tab, $r)),
             'name'   => html_entity_decode(strip_tags($firstRender($r)), ENT_QUOTES, 'UTF-8'),
         ];
     }
@@ -161,23 +166,27 @@ if (!$isOverview && $ready && $canWrite) {
     $editing   = $editRow !== null;
     $formUrl   = url($path . '/' . $tabKey . ($editing ? '/' . (int) $editRow['id'] : ''));
     $fieldHtml = '';
+    $sectionFields = '';
+    $sectionTitle = '';
     foreach ($fields as $name => $f) {
         if (isset($tab['sections'][$name])) {
-            $fieldHtml .= '<div class="col-12 form-subhead">' . e($tab['sections'][$name]) . '</div>';
+            if ($sectionFields !== '') {
+                $fieldHtml .= Ui::section($sectionTitle !== '' ? $sectionTitle : $tab['label'], $sectionFields);
+                $sectionFields = '';
+            }
+            $sectionTitle = $tab['sections'][$name];
         }
         $col = $f['col'] ?? 'col-md-6';
         $req = !empty($f['required']);
-        $value = $editing ? RecordModule::formValues($tab, $editRow)[$name] : ($f['default'] ?? '');
-        if (!$editing && $name === 'monitored_by' && $value === '') {
-            $value = Auth::user()['full_name'] ?? '';
-        }
+        $isSelect = in_array($f['type'], ['select', 'barangay', 'profile', 'farm', 'organization', 'user', 'members'], true);
+        $value = $editing ? RecordModule::formValues($tab, $editRow)[$name] : ($isSelect ? '' : ($f['default'] ?? ''));
         // "+ Add" from a profile page: ?form=add&profile_id=N picks that person
         if (!$editing && $name === 'profile_id' && ctype_digit((string) ($_GET['profile_id'] ?? ''))) {
             $value = (string) $_GET['profile_id'];
         }
         switch ($f['type']) {
             case 'textarea':
-                $fieldHtml .= Ui::textarea($name, $f['label'], ['value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null, 'rows' => 2]);
+                $sectionFields .= Ui::textarea($name, $f['label'], ['value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null, 'rows' => 2]);
                 break;
             case 'select':
             case 'barangay':
@@ -185,9 +194,8 @@ if (!$isOverview && $ready && $canWrite) {
             case 'farm':
             case 'organization':
             case 'user':
-                $fieldHtml .= Ui::select($name, $f['label'], RecordModule::options($f), [
-                    'value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null,
-                    'placeholder' => $req ? 'Select…' : '— None —']);
+                $sectionFields .= Ui::select($name, $f['label'], RecordModule::options($f), [
+                    'value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null]);
                 break;
             case 'members':
                 $selected = array_map('strval', (array) old($name, $value ?: []));
@@ -196,10 +204,9 @@ if (!$isOverview && $ready && $canWrite) {
                 foreach (RecordModule::options($f) as $oid => $olabel) {
                     $opts .= '<option value="' . e($oid) . '"' . (in_array((string) $oid, $selected, true) ? ' selected' : '') . '>' . e($olabel) . '</option>';
                 }
-                $fieldHtml .= '<div class="' . e($col) . '"><label class="form-label" for="f_' . e($name) . '">' . e($f['label']) . '</label>'
+                $sectionFields .= '<div class="' . e($col) . '"><label class="form-label" for="f_' . e($name) . '">' . e($f['label']) . '</label>'
                     . '<select multiple size="6" class="form-select' . ($err ? ' is-invalid' : '') . '" id="f_' . e($name) . '" name="' . e($name) . '[]">' . $opts . '</select>'
-                    . '<div class="invalid-feedback">' . e($err) . '</div>'
-                    . (!empty($f['help']) ? '<div class="form-text">' . e($f['help']) . '</div>' : '') . '</div>';
+                    . ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '') . '</div>';
                 break;
             default:
                 $type = ['number' => 'number', 'integer' => 'number', 'date' => 'date', 'month' => 'month'][$f['type']] ?? 'text';
@@ -212,11 +219,14 @@ if (!$isOverview && $ready && $canWrite) {
                 }
                 if (!empty($f['max'])) { $o['maxlength'] = $f['max']; }
                 if (!empty($f['not_future'])) { $o['max'] = date('Y-m-d'); }
-                $fieldHtml .= Ui::input($name, $f['label'], $o);
+                $sectionFields .= Ui::input($name, $f['label'], $o);
         }
     }
+    if ($sectionFields !== '') {
+        $fieldHtml .= Ui::section($sectionTitle !== '' ? $sectionTitle : $tab['label'], $sectionFields);
+    }
     ?>
-    <div class="modal fade register-modal" id="recordFormModal" tabindex="-1" aria-labelledby="recordFormTitle" aria-hidden="true"
+    <div class="modal fade register-modal registry-edit-modal" id="recordFormModal" tabindex="-1" aria-labelledby="recordFormTitle" aria-hidden="true"
          data-bs-backdrop="static" <?= $openForm ? 'data-open-on-load="1"' : '' ?>
          data-store-url="<?= e(url($path . '/' . $tabKey)) ?>" data-update-base="<?= e(url($path . '/' . $tabKey . '/')) ?>"
          data-singular="<?= e($tab['singular']) ?>" data-editing-id="<?= $editing ? (int) $editRow['id'] : '' ?>">
@@ -225,13 +235,12 @@ if (!$isOverview && $ready && $canWrite) {
                 <div class="modal-header">
                     <div>
                         <h5 class="modal-title" id="recordFormTitle"><?= $editing ? 'Edit ' : 'Add ' ?><?= e($tab['singular']) ?></h5>
-                        <p class="register-modal-sub">Fields marked * are required.</p>
                     </div>
                     <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close"><span class="bar"></span><span class="bar"></span></button>
                 </div>
                 <div class="modal-body">
                     <?= Csrf::field() ?>
-                    <div class="row g-3"><?= $fieldHtml ?></div>
+                    <?= $fieldHtml ?>
                     <?php if (!empty($tab['yield_preview'])): ?>
                         <div class="yield-preview" data-yield-preview hidden>
                             <i class="bi bi-calculator" aria-hidden="true"></i> Yield: <strong data-yield-value></strong>
@@ -239,7 +248,7 @@ if (!$isOverview && $ready && $canWrite) {
                     <?php endif; ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary" data-role="clear">Clear</button>
                     <button type="submit" class="btn btn-primary" data-role="submit"><?= $editing ? 'Save changes' : 'Save' ?></button>
                 </div>
             </form>
@@ -247,23 +256,19 @@ if (!$isOverview && $ready && $canWrite) {
     </div>
 
     <!-- View -->
-    <div class="modal fade register-modal" id="recordViewModal" tabindex="-1" aria-labelledby="recordViewTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal fade register-modal view-profile-modal" id="recordViewModal" tabindex="-1" aria-labelledby="recordViewTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header">
-                    <div>
-                        <h5 class="modal-title" id="recordViewTitle" data-role="title"></h5>
-                        <p class="register-modal-sub"><?= e($tab['singular']) ?> details</p>
+                <div class="view-modal-header">
+                    <div class="view-modal-meta">
+                        <h5 class="view-modal-name" id="recordViewTitle" data-role="title"></h5>
+                        <?php if ($path !== '/resources'): ?>
+                            <div class="view-modal-registered"><?= e($tab['singular']) ?> details</div>
+                        <?php endif; ?>
                     </div>
                     <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close"><span class="bar"></span><span class="bar"></span></button>
                 </div>
-                <div class="modal-body"><dl class="detail-list" data-role="body"></dl></div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                    <?php if ($canWrite): ?>
-                        <button type="button" class="btn btn-primary" data-role="edit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit</button>
-                    <?php endif; ?>
-                </div>
+                <div class="modal-body"><div class="view-detail-sections<?= $moduleKey === 'resources' && $tabKey === 'farms' ? ' view-detail-sections-farm' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'fishery' ? ' view-detail-sections-fishery' : '' ?>" data-role="body"></div></div>
             </div>
         </div>
     </div>

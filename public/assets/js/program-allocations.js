@@ -64,6 +64,8 @@
         });
       }
     });
+    const initialItems = addedItems.map((item) => ({ ...item }));
+    const form = container.closest("form");
 
     function renderTable() {
       if (addedItems.length === 0) {
@@ -92,6 +94,13 @@
       });
       container.innerHTML = html + "</tbody></table></div>";
     }
+
+    form?.addEventListener("reset", () => {
+      window.setTimeout(() => {
+        addedItems.splice(0, addedItems.length, ...initialItems.map((item) => ({ ...item })));
+        renderTable();
+      }, 0);
+    });
 
     container.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-remove-item]");

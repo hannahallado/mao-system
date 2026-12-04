@@ -103,18 +103,13 @@
     }
 
     function refreshFilterOptions() {
-        const fieldLabels = {
-            barangay: 'All barangays',
-            commodity: 'All commodities',
-            category: 'All categories',
-        };
         const activeFeatures = enabledLayerFeatures();
         for (const [field, select] of Object.entries(filters)) {
             const previousValue = select.value;
             const values = [...new Set(activeFeatures.map((feature) => feature[field]))]
                 .filter(Boolean)
                 .sort((a, b) => a.localeCompare(b));
-            select.replaceChildren(new Option(fieldLabels[field], ''));
+            select.replaceChildren(new Option('', ''));
             values.forEach((value) => select.add(new Option(value, value)));
             if (values.includes(previousValue)) {
                 select.value = previousValue;

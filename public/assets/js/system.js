@@ -46,7 +46,9 @@ document.addEventListener("submit", (e) => {
     const title = modalEl.querySelector(".modal-title");
     const hint = modalEl.querySelector('[data-role="hint"]');
     const submit = form.querySelector('[data-role="submit"]');
+    const clear = form.querySelector('[data-role="clear"]');
     const modal = new bootstrap.Modal(modalEl);
+    let activeUserId = modalEl.dataset.editingId || null;
     const field = (name) => form.querySelector('[name="' + name + '"]');
     const role = field("role");
     const sectorsWrapper = document.getElementById("sectorsWrapper");
@@ -57,20 +59,18 @@ document.addEventListener("submit", (e) => {
 
     // Show/hide and manage sectors field based on role
     function syncSectors() {
-      const isAgri = role.value === "agriculturist";
-      
-      if (isAgri) {
-        // Hide sectors for agriculturist
-        sectorsWrapper.style.display = "none";
-        sectorsCheckboxes.forEach(cb => cb.required = false);
-        // Clear selection
-        sectorsCheckboxes.forEach(cb => cb.checked = false);
-        sectorsError.style.display = "none";
-      } else {
-        // Show sectors for technician
+      if (role.value === "technician") {
         sectorsWrapper.style.display = "block";
         sectorsCheckboxes.forEach(cb => cb.required = true);
+        return;
       }
+
+      sectorsWrapper.style.display = "none";
+      sectorsCheckboxes.forEach((cb) => {
+        cb.required = false;
+        cb.checked = false;
+      });
+      sectorsError.style.display = "none";
     }
     
     role.addEventListener("change", syncSectors);
@@ -101,6 +101,7 @@ document.addEventListener("submit", (e) => {
       clearErrors();
       // Convert id to string to match JSON keys
       const userId = id ? String(id) : null;
+      activeUserId = userId;
       console.log("Looking up user with userId:", userId, "in users:", users);
       const u = userId ? users[userId] : null;
       console.log("User data found:", u);
@@ -108,7 +109,7 @@ document.addEventListener("submit", (e) => {
       field("full_name").value = u ? u.full_name : "";
       field("username").value = u ? u.username : "";
       field("email").value = u && u.email ? u.email : "";
-      role.value = u ? u.role : "technician";
+      role.value = u ? u.role : "";
       
       // Clear all sector selections first
       sectorsCheckboxes.forEach(cb => cb.checked = false);
@@ -135,6 +136,8 @@ document.addEventListener("submit", (e) => {
       syncSectors();
       modal.show();
     }
+
+    clear?.addEventListener("click", () => open(activeUserId));
 
     // Handle Add User and Edit buttons
     document.addEventListener("click", (e) => {

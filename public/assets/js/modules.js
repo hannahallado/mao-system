@@ -15,6 +15,7 @@
   const title = formEl.querySelector(".modal-title");
   const submit = form.querySelector('[data-role="submit"]');
   const singular = formEl.dataset.singular;
+  let clearValues = null;
 
   // Defaults rendered by the server for "Add" (and the failed-save values)
   const initial = new Map();
@@ -45,6 +46,7 @@
 
   function openAdd() {
     clearErrors();
+    clearValues = null;
     setValues(null);
     form.action = formEl.dataset.storeUrl;
     title.textContent = "Add " + singular;
@@ -56,6 +58,7 @@
     const rec = records[id];
     if (!rec) return;
     clearErrors();
+    clearValues = rec.values;
     setValues(rec.values);
     form.action = formEl.dataset.updateBase + id;
     title.textContent = "Edit " + singular;
@@ -69,13 +72,36 @@
     viewEl.querySelector('[data-role="title"]').textContent = rec.name;
     const body = viewEl.querySelector('[data-role="body"]');
     body.replaceChildren();
-    rec.view.forEach(([label, value]) => {
+    let detailList = null;
+    rec.view.forEach(([label, value, iconName]) => {
       if (label === "__section") {
-        const head = document.createElement("div");
-        head.className = "detail-subhead";
-        head.textContent = value;
-        body.append(head);
+        const section = document.createElement("section");
+        section.className = "view-detail-section";
+        section.dataset.sectionTitle = value;
+        const heading = document.createElement("h6");
+        heading.className = "view-detail-section-title";
+        const title = document.createElement("span");
+        title.className = "card-title-icon";
+        const icon = document.createElement("i");
+        icon.className = "bi bi-" + (iconName || "card-text");
+        icon.setAttribute("aria-hidden", "true");
+        const text = document.createElement("span");
+        text.textContent = value;
+        title.append(icon, text);
+        heading.append(title);
+        detailList = document.createElement("dl");
+        detailList.className = "detail-list";
+        section.append(heading, detailList);
+        body.append(section);
         return;
+      }
+      if (!detailList) {
+        const section = document.createElement("section");
+        section.className = "view-detail-section";
+        detailList = document.createElement("dl");
+        detailList.className = "detail-list";
+        section.append(detailList);
+        body.append(section);
       }
       const row = document.createElement("div");
       const dt = document.createElement("dt");
@@ -83,9 +109,19 @@
       dt.textContent = label;
       dd.textContent = value === "" || value === null ? "—" : value;
       row.append(dt, dd);
-      body.append(row);
+      detailList.append(row);
     });
-    viewEl.dataset.id = id;
+    if (body.classList.contains("view-detail-sections-fishery")) {
+      const left = document.createElement("div");
+      const right = document.createElement("div");
+      left.className = "view-detail-column";
+      right.className = "view-detail-column";
+      const leftSectionTitles = new Set(["Asset details", "Specifications"]);
+      [...body.children].forEach((section) => {
+        (leftSectionTitles.has(section.dataset.sectionTitle) ? left : right).append(section);
+      });
+      body.replaceChildren(left, right);
+    }
     modal(viewEl).show();
   }
 
@@ -96,13 +132,6 @@
     deleteEl.querySelector('[data-role="form"]').action = deleteEl.dataset.deleteBase + id + "/delete";
     modal(deleteEl).show();
   }
-
-  // "Edit" inside the View modal
-  viewEl?.querySelector('[data-role="edit"]')?.addEventListener("click", () => {
-    const id = viewEl.dataset.id;
-    viewEl.addEventListener("hidden.bs.modal", () => openEdit(id), { once: true });
-    modal(viewEl).hide();
-  });
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-module-action]");
@@ -131,6 +160,10 @@
   }
   form.addEventListener("input", updateYield);
   form.addEventListener("change", updateYield);
+  form.querySelector('[data-role="clear"]')?.addEventListener("click", () => {
+    clearErrors();
+    setValues(clearValues);
+  });
 
   // Disable Save while submitting (prevents double entries)
   form.addEventListener("submit", () => {

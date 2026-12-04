@@ -340,7 +340,10 @@ class FarmerController extends Controller
     public function update(string $id): void
     {
         $profile = $this->findOr404($id);
-        $data    = $this->formData() + ['status' => (string) $this->input('status', '')];
+        $data    = $this->formData() + [
+            'status' => (string) $this->input('status', ''),
+            'remove_photo' => (string) $this->input('remove_photo', '0'),
+        ];
         $rules   = $this->rules((int) $profile['id'], (string) ($data['livelihood_type'] ?? ''))
             + ['status' => 'required|in:' . implode(',', array_keys(Profile::STATUSES))];
         $back    = '/farmers?edit=' . $profile['id'];   // reopens the Edit modal on the list
@@ -357,6 +360,7 @@ class FarmerController extends Controller
             }
         }
         $photoUpload = $this->validatedPhotoUpload($data, $back);
+        $removePhoto = !$photoUpload && $this->input('remove_photo', '0') === '1';
 
         // Update profile data
         $profileData = [];
@@ -425,7 +429,9 @@ class FarmerController extends Controller
                 ['matched_ids' => array_column($result['matches'], 'id')], 'Duplicate override: ' . $reason);
         }
 
-        $photoError = $photoUpload ? $this->saveProfilePhoto((int) $profile['id'], $photoUpload) : null;
+        $photoError = $photoUpload
+            ? $this->saveProfilePhoto((int) $profile['id'], $photoUpload)
+            : ($removePhoto ? $this->removeProfilePhoto((int) $profile['id']) : null);
         flash('success', Profile::fullName($profileData + $profile) . ' was updated.');
         if ($photoError !== null) {
             flash('danger', $photoError);
@@ -448,7 +454,7 @@ class FarmerController extends Controller
             'profile'          => $profile ?? [],
             'barangays'        => Lookup::barangays(),
             'duplicatePayload' => $duplicatePayload,
-            'scripts'          => ['js/duplicate-guard.js', 'js/profile-addresses.js'],
+            'scripts'          => ['js/duplicate-guard.js', 'js/registry.js', 'js/profile-addresses.js'],
         ]);
     }
 
@@ -569,6 +575,21 @@ class FarmerController extends Controller
 
         AuditService::log('update', 'profiles', $profileId, ['photo' => $oldPhoto ? basename($oldPhoto) : null],
             ['photo' => basename($destination)], 'Profile photo updated');
+        return null;
+    }
+
+    private function removeProfilePhoto(int $profileId): ?string
+    {
+        $photoPath = $this->photoFile($profileId);
+        if ($photoPath === null) {
+            return null;
+        }
+        if (!unlink($photoPath)) {
+            return 'The profile photo could not be removed. Please try again.';
+        }
+
+        AuditService::log('update', 'profiles', $profileId, ['photo' => basename($photoPath)],
+            ['photo' => null], 'Profile photo removed');
         return null;
     }
 

@@ -43,6 +43,26 @@ window.fetch = async (...args) => {
   }
 };
 
+// Allow outside clicks to close modals that were configured with a static backdrop.
+(function () {
+  document.addEventListener("click", (event) => {
+    const modalEl = event.target;
+    if (
+      !(modalEl instanceof HTMLElement) ||
+      !modalEl.matches(".modal.show") ||
+      modalEl.getAttribute("data-bs-backdrop") !== "static"
+    ) {
+      return;
+    }
+
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    if (!modal) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    modal.hide();
+  }, true);
+})();
+
 // Custom confirmation dialog
 // Can be used two ways:
 // 1. confirm('message', callback) - shows modal and calls callback on confirm
@@ -53,7 +73,7 @@ function confirm(message, onConfirm, onCancel = null) {
   const form = isFormSubmit ? event?.target : null;
   
   const modal = document.createElement("div");
-  modal.className = "modal fade";
+  modal.className = "modal fade confirmation-modal";
   modal.setAttribute("role", "dialog");
   modal.setAttribute("tabindex", "-1");
   modal.innerHTML = `
@@ -63,10 +83,13 @@ function confirm(message, onConfirm, onCancel = null) {
                     <h5 class="modal-title">Confirm Action</h5>
                     <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close"><span class="bar"></span><span class="bar"></span></button>
                 </div>
-                <div class="modal-body">${escapeHtml(message)}</div>
+                <div class="modal-body confirmation-prompt-body">
+                    <span class="confirmation-prompt-icon" aria-hidden="true"><i class="bi bi-question-circle"></i></span>
+                    <p class="confirmation-prompt-text">${escapeHtml(message)}</p>
+                </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger" id="confirm-btn">Confirm</button>
+                    <button type="button" class="btn-pill btn-pill-outline" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn-pill btn-pill-danger" id="confirm-btn">Confirm</button>
                 </div>
             </div>
         </div>

@@ -72,7 +72,7 @@ $totalMapped = count($mappedFeatures);
             <label class="map-toolbar-item">
                 <span>Resource layer</span>
                 <select class="form-select form-select-sm" id="mapLayerSelect">
-                    <option value="">All layers</option>
+                    <option value=""></option>
                     <?php foreach ($kindLabels as $kind => $label): ?>
                         <?php if (($counts[$kind] ?? 0) > 0): ?>
                             <option value="<?= e($kind) ?>"><?= e($label) ?></option>

@@ -65,7 +65,6 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
             <div class="card-body">
                 <h6 class="card-title">Add from registered profiles</h6>
                 <input type="search" class="form-control" data-picker="input" placeholder="Type at least 2 letters of a name, RSBSA or FishR number" autocomplete="off">
-                <div class="form-text">Only active profiles from the Farmer/Fisherfolk Registry can be added. To register someone new, use the registry.</div>
                 <div class="match-list mt-2" data-picker="results"></div>
             </div>
         </div>

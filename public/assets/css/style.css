@@ -1494,6 +1494,33 @@ a.card:hover,
   text-align: right;
 }
 
+.assistance-id-cell {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.assistance-duplicate-override {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #f5d9b0;
+  border-radius: var(--r-pill);
+  background: var(--c-warning-soft);
+  color: #b85c00;
+  font-size: 12px;
+  line-height: 1;
+  cursor: help;
+}
+
+.assistance-duplicate-override:focus-visible {
+  outline: 2px solid rgba(3, 78, 70, 0.5);
+  outline-offset: 2px;
+}
+
 /* ---------- 7. BUTTONS ---------- */
 .btn {
   --bs-btn-padding-x: 14px;
@@ -1591,6 +1618,13 @@ a.card:hover,
   font-weight: 600;
   color: var(--c-text-2);
   margin-bottom: 4px;
+}
+
+.form-label,
+.form-check-label,
+.filter-label,
+.detail-list dt {
+  text-transform: capitalize;
 }
 
 .form-control,
@@ -2252,14 +2286,30 @@ textarea.form-control {
   background: var(--c-head-bg);
 }
 
+#registerModal .modal-dialog,
+#editModal .modal-dialog {
+  max-width: 915px;
+}
+
+#viewModal .modal-dialog {
+  --bs-modal-width: 820px;
+  max-width: 820px;
+}
+
+#registerModal .modal-content,
+#editModal .modal-content {
+  max-height: calc(100vh - 144px);
+}
+
 /* ---------- View Profile modal header ---------- */
 .view-profile-modal .modal-content {
+  position: relative;
   overflow: hidden;
 }
 
 .view-modal-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 14px;
@@ -2273,6 +2323,7 @@ textarea.form-control {
 }
 
 .view-modal-avatar {
+  padding: 0;
   flex-shrink: 0;
   width: 56px;
   height: 56px;
@@ -2283,6 +2334,19 @@ textarea.form-control {
   place-items: center;
   overflow: hidden;
   color: var(--c-primary);
+}
+
+.view-modal-avatar:not(:disabled) {
+  cursor: zoom-in;
+}
+
+.view-modal-avatar:focus-visible {
+  outline: 3px solid rgba(3, 78, 70, 0.35);
+  outline-offset: 2px;
+}
+
+.view-modal-avatar:disabled {
+  opacity: 1;
 }
 
 .view-modal-avatar i {
@@ -2299,6 +2363,7 @@ textarea.form-control {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 65%;
 }
 
 .view-modal-name {
@@ -2348,6 +2413,84 @@ textarea.form-control {
 
 .view-profile-modal .modal-body .tab-content {
   padding-top: 0;
+}
+
+.view-profile-modal .tab-pane.show.active {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-photo-lightbox {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: min(360px, calc(100% - 48px), calc(100vh - 180px));
+  aspect-ratio: 1 / 1;
+  max-height: calc(100% - 48px);
+  padding: 12px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--c-border-2);
+  border-radius: var(--r-lg);
+  background: #fff;
+  box-shadow: var(--shadow-md);
+  animation: viewPhotoSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-photo-lightbox.is-closing {
+  animation: viewPhotoSlideDown 0.22s ease-in both;
+}
+
+@keyframes viewPhotoSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 18px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes viewPhotoSlideDown {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 18px));
+  }
+}
+
+.view-photo-lightbox[hidden] {
+  display: none;
+}
+
+.view-photo-lightbox .reg-photo-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.view-photo-lightbox img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--r-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-photo-lightbox,
+  .view-photo-lightbox.is-closing {
+    animation: none;
+  }
 }
 
 .modal-loading-tabs {
@@ -2441,23 +2584,6 @@ textarea.form-control {
 
 .module-tabs .nav-link i {
   font-size: 14px;
-}
-
-.tab-count {
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: var(--r-pill);
-  background: #efede7;
-  color: var(--c-text-2);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-  text-align: center;
-}
-
-.nav-link.active .tab-count {
-  background: var(--c-mint);
-  color: var(--c-primary);
 }
 
 /* Summary cards (Monitoring overview, Dashboard) */
@@ -2873,11 +2999,13 @@ a.stat-card:hover {
 /* Filter + action bar */
 .reports-filter-bar {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 0;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 20px 16px;
   min-width: 0;
+  border-bottom: 1px solid var(--c-border);
 }
 
 /* Search box */
@@ -2886,7 +3014,6 @@ a.stat-card:hover {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  margin-right: 10px;
 }
 
 .reports-filter-search > .bi {
@@ -2928,7 +3055,6 @@ a.stat-card:hover {
   color: var(--c-text-2);
   flex-shrink: 0;
   width: 100px;
-  margin-right: 8px;
 }
 
 .reports-filter-item .form-select,
@@ -2943,19 +3069,16 @@ a.stat-card:hover {
   width: 150px;
 }
 
-.reports-filter-export {
+.report-card-actions {
   display: flex;
-  gap: 6px;
-  align-items: flex-end;
-  flex-shrink: 0;
-  margin-left: auto;
+  align-items: center;
+  gap: 8px;
 }
 
 .reports-filter-clear {
   align-self: flex-end;
   flex-shrink: 0;
   white-space: nowrap;
-  margin-right: 10px;
   height: 32px;
   display: inline-flex;
   align-items: center;
@@ -3064,11 +3187,33 @@ a.report-row:hover .report-row-title {
   padding-bottom: 2px;
 }
 
-.report-doc {
-  padding: 24px;
+.report-card {
+  overflow: hidden;
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.report-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.report-card-title {
+  margin: 0;
+  color: var(--c-forest);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.report-doc {
+  padding: 0 20px 20px;
+  background: transparent;
 }
 
 .report-doc-head {
@@ -3076,6 +3221,7 @@ a.report-row:hover .report-row-title {
   padding-bottom: 14px;
   border-bottom: 2px solid var(--c-forest);
   text-align: center;
+  padding-top: 18px;
 }
 
 .report-doc-office {
@@ -3095,6 +3241,10 @@ a.report-row:hover .report-row-title {
   margin: 10px 0 12px;
   font-size: 18px;
   color: var(--c-ink);
+}
+
+.report-doc-title-print {
+  display: none;
 }
 
 .report-doc-meta {
@@ -3172,8 +3322,69 @@ a.report-row:hover .report-row-title {
 }
 
 /* ---------- Logout modal ---------- */
+.confirmation-modal .modal-body {
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.confirmation-prompt-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.confirmation-prompt-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: #e3efe8;
+  color: var(--c-primary);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.confirmation-prompt-text {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: justify;
+}
+
+.duplicate-modal-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.duplicate-modal-message p {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: justify;
+}
+
+.duplicate-modal-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--c-warning-soft);
+  color: var(--c-warning);
+  font-size: 19px;
+  line-height: 1;
+}
+
 .logout-modal .modal-dialog {
-  max-width: 420px;
+  max-width: 400px;
 }
 
 .logout-modal .modal-content {
@@ -3183,7 +3394,7 @@ a.report-row:hover .report-row-title {
 
 .logout-modal .modal-header {
   justify-content: space-between;
-  padding: 10px 12px 10px 20px;
+  padding: 8px 12px 8px 16px;
   background: var(--c-beige);
   border-bottom: 1px solid var(--c-border-2);
 }
@@ -3195,33 +3406,34 @@ a.report-row:hover .report-row-title {
 
 .logout-modal .modal-body {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
 }
 
 .logout-modal-icon {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   display: inline-grid;
   place-items: center;
   border-radius: var(--r-md);
   background: #e3efe8;
   color: var(--c-primary);
-  font-size: 22px;
+  font-size: 21px;
   line-height: 1;
 }
 
 .logout-modal-text {
   margin: 0;
-  font-size: var(--fs-md);
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--c-text-2);
+  text-align: justify;
 }
 
 .logout-modal .modal-footer {
-  padding: 12px 20px;
+  padding: 10px 16px;
   border-top: 1px solid var(--c-border-2);
   gap: 10px;
 }
@@ -3236,11 +3448,11 @@ a.report-row:hover .report-row-title {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 96px;
-  padding: 7px 16px;
+  min-width: 84px;
+  padding: 6px 12px;
   border-radius: var(--r-sm);
   font: inherit;
-  font-size: var(--fs-md);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -3348,14 +3560,14 @@ a.report-row:hover .report-row-title {
 
 @media (max-width: 575px) {
   .logout-modal .modal-body {
-    padding: 18px;
-    gap: 12px;
+    padding: 14px;
+    gap: 10px;
   }
 
   .logout-modal-icon {
-    width: 44px;
-    height: 44px;
-    font-size: 20px;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
   }
 }
 
@@ -4387,9 +4599,8 @@ a.stat-card:hover {
 /* ---------- BUTTON MOTION ----------
    Smooth, slightly springy hover and press for the regular buttons:
    Bootstrap .btn variants (primary, outline, danger, success, light...) and
-   .btn-pill (modal Cancel / Log Out / Delete). Hover lifts 3px with a
-   springy curve, a restrained scale and a soft shadow. Colours, borders,
-   type and radius stay as defined above.
+   .btn-pill. Buttons stay in place on hover; colours, borders, type and
+   radius stay as defined above.
    The table's icon buttons (.btn-icon-action) don't lift or zoom: they only
    change colour and slide their label out (see below).
    Hover effects apply to real mouse pointers only, so touch screens don't
@@ -4427,7 +4638,7 @@ a.stat-card:hover {
   :is(.btn:not(.btn-link):not(.btn-close), .btn-pill):hover:not(:disabled):not(
       .disabled
     ):not([aria-busy="true"]) {
-    transform: translateY(-3px);
+    transform: none;
     box-shadow: none;
   }
 
@@ -5062,6 +5273,13 @@ html {
     box-shadow: none;
     padding: 0;
   }
+  .report-card {
+    border: 0;
+    box-shadow: none;
+  }
+  .report-doc-title-print {
+    display: block;
+  }
   /* Print: collapse the two-panel layout */
   .reports-layout {
     display: block;
@@ -5144,8 +5362,8 @@ html {
 }
 
 #viewModal #tab-overview .detail-list > div {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--sp-3);
 }
 
 #viewModal #tab-overview .detail-list dt,
@@ -5189,7 +5407,7 @@ html {
 /* Row 1: photo box beside Personal Information */
 .reg-top-row {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: 255px minmax(0, 1fr);
   gap: 16px;
   align-items: stretch;
   margin-bottom: 14px;
@@ -5202,7 +5420,9 @@ html {
 }
 
 .reg-photo-box {
-  flex: 1;               /* fills the full column height */
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5223,6 +5443,11 @@ html {
   background: #e2f4ea;
 }
 
+.reg-photo-box.has-photo {
+  padding: 0;
+  overflow: hidden;
+}
+
 .reg-photo-icon {
   font-size: 36px;
   color: var(--c-secondary);
@@ -5234,8 +5459,53 @@ html {
   width: 100%;
   max-height: 110px;
   object-fit: cover;
+  object-position: 50% 65%;
   border-radius: var(--r-md);
   pointer-events: none;
+}
+
+.reg-photo-box.has-photo .reg-photo-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border-radius: inherit;
+}
+
+.reg-photo-box.has-photo .reg-photo-label,
+.reg-photo-box.has-photo .reg-photo-hint {
+  display: none;
+}
+
+.reg-photo-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #23332f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.reg-photo-remove[hidden] {
+  display: none;
+}
+
+.reg-photo-remove .bar {
+  width: 12px;
+}
+
+.reg-photo-remove:hover {
+  background: #fff;
+  color: #b42318;
 }
 
 .reg-photo-label {
@@ -5265,7 +5535,7 @@ html {
 
 /* Section cards — overflow:hidden clips children to border-radius */
 .reg-section {
-  border: 1px solid var(--c-border);
+  border: 1px solid #b3c5b9;
   border-radius: var(--r-md);
   overflow: hidden;
   margin-bottom: 14px;
@@ -5292,8 +5562,10 @@ html {
 
 .reg-section-body {
   margin-top: 0;
-  /* Preserve the content inset while preventing the row gutter overlapping the header. */
-  padding: 2px 18px 14px;
+  margin-right: 0;
+  margin-left: 0;
+  /* Keep Bootstrap's column gutters inside the section border. */
+  padding: 2px 6px 14px;
   background: #fff;
   box-sizing: border-box;
 }
@@ -5656,6 +5928,13 @@ body.page-enter.page-anim .app-content {
   animation-delay: 0.3s;
 }
 
+/* Resource/monitoring tabs and pagination navigate to a fresh page; let their
+   shared content slide-up finish at a more relaxed pace on each navigation. */
+body.page-anim:has(.module-tabs) .app-content {
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* While sliding, the content sits 30px lower; clip it so the browser doesn't
    add (and then remove) a scrollbar for that extra space */
 body.page-anim .app-main {
@@ -5678,7 +5957,9 @@ body.page-anim .app-main {
   body.page-enter::before {
     display: none;
   }
-  body.page-anim .app-content {
+  body.page-anim .app-content,
+  body.page-anim:has(.module-tabs) .app-content,
+  .view-profile-modal .tab-pane.show.active {
     animation: none;
   }
 }
@@ -5718,6 +5999,146 @@ body.page-anim .app-main {
 
 .register-modal .modal-body::-webkit-scrollbar-thumb:hover {
   background: rgba(2, 47, 42, 0.35);
+}
+
+.view-profile-modal .modal-dialog {
+  --bs-modal-width: 820px;
+  max-width: 820px;
+}
+
+.view-profile-modal .card-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid #c8e6d2;
+}
+
+.view-profile-modal .card-body {
+  padding: 14px 16px;
+}
+
+.view-profile-modal .detail-list > div {
+  grid-template-columns: minmax(110px, 0.42fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.view-profile-modal .detail-list dt,
+.view-profile-modal .detail-list dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575px) {
+  .view-profile-modal .detail-list > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.view-detail-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .view-detail-sections:not(.view-detail-sections-farm):not(.view-detail-sections-fishery):has(> .view-detail-section:nth-child(2)) {
+    display: block;
+    columns: 2;
+    column-gap: 12px;
+    column-fill: balance;
+  }
+
+  .view-detail-sections:not(.view-detail-sections-farm):not(.view-detail-sections-fishery):has(> .view-detail-section:nth-child(2)) > .view-detail-section {
+    display: inline-block;
+    width: 100%;
+    margin-bottom: 12px;
+    break-inside: avoid-column;
+    vertical-align: top;
+  }
+
+  .view-detail-sections-farm {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: stretch;
+  }
+
+  .view-detail-sections-farm > .view-detail-section:first-child {
+    grid-row: span 2;
+  }
+
+  .view-detail-sections-fishery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-detail-sections-fishery > .view-detail-column {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+  }
+}
+
+.view-detail-section {
+  overflow: hidden;
+  border: 1px solid #b3c5b9;
+  border-radius: var(--r-md);
+  background: #fff;
+}
+
+.view-detail-section-title {
+  padding: 10px 16px;
+  margin: 0;
+  border-bottom: 1px solid #c8e6d2;
+  background: #e8f5ed;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.view-detail-section .detail-list {
+  padding: 14px 16px;
+}
+
+.registry-edit-modal .modal-dialog {
+  --bs-modal-width: 915px;
+  max-width: 915px;
+}
+
+.register-modal.registry-edit-modal .modal-content {
+  max-height: calc(100vh - 144px);
+}
+
+.register-modal .form-section {
+  padding: 0;
+  border: 1px solid #b3c5b9;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.register-modal .form-section:last-child {
+  margin-bottom: 0;
+}
+
+.register-modal .form-section > .form-section-title {
+  padding: 11px 18px;
+  margin: 0;
+  background: #e8f5ed;
+  border-bottom: 1px solid #c8e6d2;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-primary);
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.register-modal .form-section > .row {
+  margin: 0;
+  padding: 2px 6px 14px;
+  background: #fff;
+  box-sizing: border-box;
 }
 
 .register-modal .row {

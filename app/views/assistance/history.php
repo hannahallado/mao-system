@@ -2,7 +2,7 @@
 $seg = fn (string $key, string $label) => '<li class="nav-item"><a class="nav-link ' . ($by === $key ? 'active' : '') . '" href="' . e(url('/assistance/history?by=' . $key)) . '">' . e($label) . '</a></li>';
 ?>
 <?= Ui::pageHead('Programs') ?>
-<?= partial('programs/_tabs', ['active' => 'history']) ?>
+<?= partial('programs/_tabs', ['active' => 'distribution']) ?>
 <div class="d-flex justify-content-end align-items-center flex-wrap gap-2 mb-3">
 <ul class="nav nav-segmented"><?= $seg('farmer', 'By farmer') . $seg('program', 'By program') ?></ul>
 </div>
@@ -32,7 +32,7 @@ $seg = fn (string $key, string $label) => '<li class="nav-item"><a class="nav-li
     <form method="get" action="<?= url('/assistance/history') ?>" class="filter-bar" data-auto-submit>
         <input type="hidden" name="by" value="program">
         <select class="form-select" name="program_id" aria-label="Program" style="min-width:300px">
-            <option value="">Select a program</option>
+            <option value=""></option>
             <?php foreach ($programs as $pid => $label): ?>
                 <option value="<?= e($pid) ?>" <?= (int) $pid === $programId ? 'selected' : '' ?>><?= e($label) ?></option>
             <?php endforeach; ?>

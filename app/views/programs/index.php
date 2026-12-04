@@ -74,26 +74,16 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 
 <!-- View Program (body loaded from /programs/{id}) -->
 <div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="view-modal-header">
-                <div class="view-modal-profile">
-                    <div class="view-modal-avatar" aria-hidden="true"><i class="bi bi-kanban"></i></div>
-                    <div class="view-modal-meta">
-                        <h5 class="view-modal-name" id="viewModalTitle" data-role="title">Program</h5>
-                        <div class="view-modal-registered" data-role="subtitle"></div>
-                    </div>
+                <div class="view-modal-meta">
+                    <h5 class="view-modal-name" id="viewModalTitle" data-role="title">Program</h5>
+                    <div class="view-modal-registered" data-role="subtitle"></div>
                 </div>
-                <div class="d-flex gap-2">
-                    <?php if ($canManage): ?>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-role="edit">
-                            <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit program
-                        </button>
-                    <?php endif; ?>
-                    <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="bar"></span><span class="bar"></span>
-                    </button>
-                </div>
+                <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <span class="bar"></span><span class="bar"></span>
+                </button>
             </div>
             <div class="modal-body" data-role="body"></div>
         </div>
@@ -119,7 +109,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
                 <?= $createBody ?>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
                 <button type="submit" class="btn btn-primary">Create program</button>
             </div>
         </form>
@@ -127,14 +117,13 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 </div>
 
 <!-- Edit Program (body loaded from /programs/{id}/edit, or rendered here after a failed save) -->
-<div class="modal fade register-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
+<div class="modal fade register-modal registry-edit-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <form class="modal-content" method="post" action="<?= $editing ? e(url('/programs/' . $editProgram['id'])) : '' ?>" novalidate>
             <div class="modal-header">
                 <div>
                     <h5 class="modal-title" id="editModalTitle">Edit Program</h5>
-                    <p class="register-modal-sub" data-role="title"><?= $editing ? e($editProgram['name']) : '' ?></p>
                 </div>
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span><span class="bar"></span>
@@ -143,7 +132,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
             <div class="modal-body" data-role="body"><?= $editBody ?></div>
             <div class="modal-footer">
                 <input type="hidden" name="back" value="list">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
                 <button type="submit" class="btn btn-primary">Save changes</button>
             </div>
         </form>

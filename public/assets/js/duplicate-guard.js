@@ -47,7 +47,7 @@
                 if (DuplicateGuard.active !== this) { return; }
                 DuplicateGuard.active = null;
                 this.setBusy(false);
-                if (this.host && !this.confirmed) { this.host.show(); }   // "Back to form"
+                if (this.host && !this.confirmed) { this.host.show(); }
             });
         }
 
