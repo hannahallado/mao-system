@@ -3,10 +3,6 @@
  * Reports – two-panel split layout.
  * Left: directory sidebar.  Right: live report panel.
  */
-$totalReports = count($allSlugs);
-$activeIndex  = array_search($activeSlug, $allSlugs, true);
-$reportNum    = $activeIndex !== false ? $activeIndex + 1 : 1;
-
 // Unpack reportData for the right panel
 extract($reportData); // → $report, $slug, $filters, $missing, $rows, $columns
 
@@ -42,18 +38,16 @@ $period = $from || $to
     ? (($from ? format_date($from) : 'Start') . ' to ' . ($to ? format_date($to) : 'present'))
     : 'All records to date';
 $exportName = $slug . '-' . date('Y-m-d');
+$recordCount = count($rows);
 ?>
 
-<?= Ui::pageHead('Reports') ?>
+<div class="reports-page-head no-print">
+    <?= Ui::pageHead('Reports') ?>
+</div>
 
 <div class="reports-layout">
-
     <!-- ── Left sidebar: report directory ─────────────────────────────── -->
     <aside class="reports-sidebar no-print">
-        <div class="reports-sidebar-head">
-            Report Directory &mdash; <?= $totalReports ?> Reports
-        </div>
-
         <?php foreach ($catalogue as $gkey => $group): ?>
             <div class="reports-sidebar-group">
                 <div class="reports-sidebar-grouplabel"><?= e($group['title']) ?></div>
@@ -111,25 +105,36 @@ $exportName = $slug . '-' . date('Y-m-d');
                 <input type="hidden" name="report" value="<?= e($slug) ?>">
 
                 <!-- Search: client-side filter on the rendered table rows -->
-                <div class="reports-filter-search">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <input type="search" id="reportSearch" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
-                </div>
+                <label class="reports-filter-search">
+                    <span class="reports-filter-label">Search records</span>
+                    <span class="reports-filter-search-control">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" id="reportSearch" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
+                    </span>
+                </label>
 
                 <?php foreach ($filters as $name => $value): ?>
                     <?php if (in_array($name, ['date_from', 'date_to'], true)): ?>
-                        <label class="reports-filter-item">
+                        <label class="reports-filter-item reports-filter-date">
                             <span><?= e(ReportService::filterLabel($name)) ?></span>
                             <input type="date" class="form-control form-control-sm" name="<?= e($name) ?>" value="<?= e($value) ?>">
                         </label>
                     <?php elseif ($name === 'q'): ?>
                         <?php /* skip — replaced by the search bar above */ ?>
                     <?php else: ?>
-                        <label class="reports-filter-item">
+                        <?php
+                        $filterOptions = ReportService::filterOptions($name);
+                        $allOption = 'All ' . ucwords(ReportService::filterLabel($name));
+                        $optionLengths = array_map(fn ($label) => mb_strlen((string) $label), array_values($filterOptions));
+                        $optionLengths[] = mb_strlen($allOption);
+                        $filterWidth = max($optionLengths) + 1;
+                        ?>
+                        <label class="reports-filter-item reports-filter-select"
+                               style="--report-filter-width: calc(<?= e((string) $filterWidth) ?>ch + 2.5rem)">
                             <span><?= e(ReportService::filterLabel($name)) ?></span>
                             <select class="form-select form-select-sm" name="<?= e($name) ?>">
-                                <option value=""></option>
-                                <?php foreach (ReportService::filterOptions($name) as $ov => $ol): ?>
+                                <option value=""><?= e($allOption) ?></option>
+                                <?php foreach ($filterOptions as $ov => $ol): ?>
                                     <option value="<?= e($ov) ?>" <?= (string)$ov === $value ? 'selected' : '' ?>><?= e($ol) ?></option>
                                 <?php endforeach; ?>
                             </select>
@@ -156,7 +161,7 @@ $exportName = $slug . '-' . date('Y-m-d');
                     <?php endif; ?>
                     <div>
                         <dt>Records</dt>
-                        <dd><?= e(($filters['date_from'] ?? '') && ($filters['date_to'] ?? '') ? format_date($filters['date_from']) . ' – ' . format_date($filters['date_to']) . ' · ' : '') ?><?= number_format(count($rows)) ?> records</dd>
+                        <dd><?= e(($filters['date_from'] ?? '') && ($filters['date_to'] ?? '') ? format_date($filters['date_from']) . ' – ' . format_date($filters['date_to']) . ' · ' : '') ?><?= number_format($recordCount) ?> <?= $recordCount === 1 ? 'record' : 'records' ?></dd>
                     </div>
                 </dl>
                 <h2 class="report-doc-title report-doc-title-print"><?= e($report['title']) ?></h2>
