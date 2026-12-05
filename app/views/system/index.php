@@ -1,9 +1,9 @@
 <?php
 /** System page (Municipal Agriculturist only). Vars from SystemController::index(). */
 $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query(['tab' => $key] + $q));
+$addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user-action="add"><i class="bi bi-person-plus" aria-hidden="true"></i> Add User</button>';
 ?>
-<?= Ui::pageHead('System', null,
-    $tab === 'users' ? '<button type="button" class="btn btn-primary btn-sm" data-user-action="add"><i class="bi bi-person-plus" aria-hidden="true"></i> Add User</button>' : '') ?>
+<?= Ui::pageHead('System') ?>
 
 <ul class="nav nav-tabs module-tabs">
     <?php foreach (SystemController::TABS as $key => [$label, $icon]): ?>
@@ -35,6 +35,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         $sectorLookup[$s['id']] = $s['name'];
     }
     ?>
+    <?= Ui::tableCardHeader('User accounts', $addUserButton) ?>
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="users"></form>', Ui::filterBar('/system', [
         ['type' => 'search', 'name' => 'q', 'placeholder' => 'Search name or username'],
         ['name' => 'role', 'all' => 'All roles', 'options' => SystemController::ROLES],
@@ -63,8 +64,6 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         }],
     ], $listUsers, ['empty' => array_filter($userFilters) ? Ui::emptyState('No matching users', 'Try a different search or set a filter back to "All".', '', 'search')
                                                            : Ui::emptyState('No users', 'Add the first account.')]) ?>
-    <p class="text-muted small mt-2">Accounts are deactivated instead of deleted, so names stay in the audit log. Deactivated users can't log in.</p>
-
     <div class="modal fade register-modal registry-edit-modal" id="userModal" tabindex="-1" aria-labelledby="userModalTitle" aria-hidden="true" data-bs-backdrop="static"
          <?= $openForm ? 'data-open-on-load="1"' : '' ?> data-store-url="<?= e(url('/system/users')) ?>" data-update-base="<?= e(url('/system/users/')) ?>"
          data-editing-id="<?= $editing ? (int) $editing['id'] : '' ?>">
@@ -184,25 +183,41 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
     </div>
 
 <?php elseif ($tab === 'audit'): ?>
-    <form method="get" action="<?= url('/system') ?>" class="report-filters">
+    <?= Ui::tableCardHeader('Audit entries') ?>
+    <form method="get" action="<?= url('/system') ?>" class="filter-bar system-audit-filters">
         <input type="hidden" name="tab" value="audit">
-        <label class="report-filter"><span>Record type</span>
-            <select class="form-select" name="table"><option value=""></option>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterTable">Record type</label>
+            <select class="form-select" id="auditFilterTable" name="table">
+                <option value="">All record types</option>
                 <?php foreach ($tables as $t): ?><option value="<?= e($t) ?>" <?= $filters['table'] === $t ? 'selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $t))) ?></option><?php endforeach; ?>
-            </select></label>
-        <label class="report-filter"><span>Action</span>
-            <select class="form-select" name="action"><option value=""></option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterAction">Action</label>
+            <select class="form-select" id="auditFilterAction" name="action">
+                <option value="">All actions</option>
                 <?php foreach ($actions as $k => $l): ?><option value="<?= e($k) ?>" <?= $filters['action'] === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
-            </select></label>
-        <label class="report-filter"><span>User</span>
-            <select class="form-select" name="user_id"><option value=""></option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterUser">User</label>
+            <select class="form-select" id="auditFilterUser" name="user_id">
+                <option value="">All users</option>
                 <?php foreach ($auditUsers as $k => $l): ?><option value="<?= e($k) ?>" <?= $filters['user_id'] === (string) $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
-            </select></label>
-        <label class="report-filter"><span>From</span><input type="date" class="form-control" name="date_from" value="<?= e($filters['date_from']) ?>"></label>
-        <label class="report-filter"><span>To</span><input type="date" class="form-control" name="date_to" value="<?= e($filters['date_to']) ?>"></label>
-        <div class="report-filter-actions">
+            </select>
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterFrom">From</label>
+            <input type="date" class="form-control" id="auditFilterFrom" name="date_from" value="<?= e($filters['date_from']) ?>">
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterTo">To</label>
+            <input type="date" class="form-control" id="auditFilterTo" name="date_to" value="<?= e($filters['date_to']) ?>">
+        </div>
+        <div class="system-audit-filter-actions">
             <button class="btn btn-primary btn-sm" type="submit">Filter</button>
-            <?php if (array_filter($filters)): ?><a class="btn btn-link btn-sm text-muted" href="<?= e($tabUrl('audit')) ?>">Reset</a><?php endif; ?>
+            <?php if (array_filter($filters)): ?><a class="btn btn-sm btn-outline-danger filter-clear" href="<?= e($tabUrl('audit')) ?>"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a><?php endif; ?>
         </div>
     </form>
     <?php
@@ -323,7 +338,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
     <?php if (!$settingsReady): ?>
         <div class="alert alert-warning">Settings are not set up yet. Run <code>database/schema_modules.sql</code> on your database (phpMyAdmin &gt; SQL). The values below are the defaults.</div>
     <?php endif; ?>
-    <form method="post" action="<?= url('/system/settings') ?>" class="card" novalidate>
+    <form method="post" action="<?= url('/system/settings') ?>" class="card system-settings-form" novalidate>
         <div class="card-body">
             <?= Csrf::field() ?>
             <?php

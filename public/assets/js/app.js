@@ -1,5 +1,50 @@
 // shared JS helpers
 
+// Animate top-bar dropdowns out before Bootstrap completes the hide action.
+(function () {
+  const dropdowns = document.querySelectorAll(".app-header-right .dropdown");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  dropdowns.forEach((dropdown) => {
+    let closing = false;
+    let completingHide = false;
+
+    dropdown.addEventListener("hide.bs.dropdown", (event) => {
+      if (completingHide) {
+        completingHide = false;
+        return;
+      }
+
+      const menu = dropdown.querySelector(".dropdown-menu");
+      const toggle = dropdown.querySelector('[data-bs-toggle="dropdown"]');
+      if (!menu || !toggle) return;
+
+      event.preventDefault();
+      if (closing) return;
+
+      closing = true;
+      menu.classList.add("is-sliding-up");
+
+      let timeout;
+      const finish = () => {
+        if (!closing) return;
+        closing = false;
+        window.clearTimeout(timeout);
+        menu.removeEventListener("animationend", onAnimationEnd);
+        menu.classList.remove("is-sliding-up");
+        completingHide = true;
+        bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+      };
+      const onAnimationEnd = (animationEvent) => {
+        if (animationEvent.target === menu) finish();
+      };
+
+      menu.addEventListener("animationend", onAnimationEnd);
+      timeout = window.setTimeout(finish, 180);
+    });
+  });
+})();
+
 // Send the CSRF token with every fetch() POST:
 //   fetch(url, { method: 'POST', headers: csrfHeaders(), body: formData })
 function csrfHeaders(extra = {}) {

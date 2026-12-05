@@ -47,7 +47,7 @@ class MapController extends Controller
                 $features[] = [
                     'id'         => 'farm-' . $r['id'],
                     'kind'       => 'farms',
-                    'label'      => $r['farm_name'] . ' (' . $r['owner'] . ')',
+                    'label'      => $r['farm_name'],
                     'barangay'   => $r['barangay'],
                     'commodity'  => $fields['commodity']['options'][$r['commodity']] ?? $r['commodity'],
                     'category'   => $fields['water_source']['options'][$r['water_source']] ?? 'Farm',
@@ -77,7 +77,7 @@ class MapController extends Controller
                 $features[] = [
                     'id'         => 'fishery-' . $r['id'],
                     'kind'       => 'fishery',
-                    'label'      => $r['name'] . ' (' . $r['owner'] . ')',
+                    'label'      => $r['name'],
                     'barangay'   => $r['barangay'],
                     'commodity'  => $r['species'] ?: 'Not specified',
                     'category'   => $fields['asset_type']['options'][$r['asset_type']] ?? 'Fishery',
