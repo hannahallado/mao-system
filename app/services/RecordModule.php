@@ -494,13 +494,30 @@ class RecordModule
             }
             if ($f['type'] === 'members') {
                 $ids    = array_filter(explode(',', (string) ($row[$name . '__ids'] ?? '')));
-                $people = array_intersect_key(self::options($f), array_flip($ids));
-                $pairs[] = [$f['label'], $people ? implode('; ', $people) : ''];
+                $people = array_intersect_key(self::memberViewOptions(), array_flip($ids));
+                $pairs[] = [$f['label'], $people ? implode("\n", $people) : ''];
                 continue;
             }
             $pairs[] = [$f['label'], self::display($f, $name, $row)];
         }
         $pairs[] = ['Recorded', format_date((string) $row['created_at'])];
         return $pairs;
+    }
+
+    /** Profile names formatted for member lists in view modals. */
+    private static function memberViewOptions(): array
+    {
+        static $options = null;
+        if ($options === null) {
+            $options = [];
+            $profiles = Model::raw(
+                'SELECT id, first_name, middle_name, last_name, suffix
+                 FROM profiles WHERE deleted_at IS NULL ORDER BY last_name, first_name LIMIT 2000'
+            );
+            foreach ($profiles as $profile) {
+                $options[(string) $profile['id']] = Profile::fullName($profile);
+            }
+        }
+        return $options;
     }
 }

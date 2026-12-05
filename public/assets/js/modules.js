@@ -24,6 +24,136 @@
     initial.set(el, el.multiple ? [...el.selectedOptions].map((o) => o.value) : el.value);
   });
 
+  function renderMembersEditor(select) {
+    const field = select.closest("[data-members-editor]");
+    const list = field.querySelector("[data-members-list]");
+    const addList = field.querySelector("[data-members-add-list]");
+    const search = field.querySelector("[data-members-search]");
+    const addButton = field.querySelector("[data-members-add]");
+    const singular = field.dataset.membersSingular;
+    const plural = field.dataset.membersPlural;
+    const selected = [...select.options].filter((option) => option.selected);
+    const available = [...select.options].filter((option) => !option.selected);
+
+    list.replaceChildren();
+    if (selected.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 2;
+      cell.className = "text-muted";
+      cell.textContent = `No ${plural} added yet.`;
+      row.append(cell);
+      list.append(row);
+    } else {
+      selected.forEach((option) => {
+        const row = document.createElement("tr");
+        const name = document.createElement("td");
+        name.textContent = option.textContent;
+        const actions = document.createElement("td");
+        actions.className = "table-actions";
+        const actionGroup = document.createElement("div");
+        actionGroup.className = "row-actions";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn-icon-action is-danger";
+        remove.setAttribute("aria-label", `Remove ${singular}`);
+        remove.dataset.memberRemove = option.value;
+        const icon = document.createElement("i");
+        icon.className = "bi bi-trash3";
+        icon.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "btn-label";
+        label.textContent = "Remove";
+        remove.append(icon, label);
+        actionGroup.append(remove);
+        actions.append(actionGroup);
+        row.append(name, actions);
+        list.append(row);
+      });
+    }
+
+    const query = search.value.trim().toLowerCase();
+    const matches = available.filter((option) => option.textContent.toLowerCase().includes(query));
+    addList.replaceChildren();
+    if (matches.length === 0) {
+      const empty = document.createElement("option");
+      empty.disabled = true;
+      empty.textContent = available.length ? `No matching ${plural}` : `All available ${plural} added`;
+      addList.append(empty);
+    } else {
+      matches.forEach((option) => {
+        const choice = document.createElement("option");
+        choice.value = option.value;
+        choice.textContent = option.textContent;
+        addList.append(choice);
+      });
+    }
+    addList.selectedIndex = -1;
+    addList.disabled = available.length === 0;
+    search.disabled = available.length === 0;
+    addButton.disabled = true;
+  }
+
+  form.querySelectorAll("[data-members-selected]").forEach(renderMembersEditor);
+  form.addEventListener("input", (event) => {
+    if (event.target.matches("[data-members-search]")) {
+      const field = event.target.closest("[data-members-editor]");
+      field.querySelector("[data-members-clear]").hidden = !event.target.value;
+      const memberSelect = field.querySelector("[data-members-selected]");
+      renderMembersEditor(memberSelect);
+    }
+  });
+  form.addEventListener("change", (event) => {
+    if (event.target.matches("[data-members-selected]")) {
+      renderMembersEditor(event.target);
+    } else if (event.target.matches("[data-members-add-list]")) {
+      const field = event.target.closest("[data-members-editor]");
+      const selectedOption = event.target.selectedOptions[0];
+      if (selectedOption && !selectedOption.disabled) {
+        const search = field.querySelector("[data-members-search]");
+        search.value = selectedOption.textContent;
+        field.querySelector("[data-members-clear]").hidden = false;
+      }
+      field.querySelector("[data-members-add]").disabled = !event.target.value;
+    }
+  });
+  form.addEventListener("click", (event) => {
+    const removeButton = event.target.closest("[data-member-remove]");
+    const addButton = event.target.closest("[data-members-add]");
+    const clearButton = event.target.closest("[data-members-clear]");
+    const field = (removeButton || addButton || clearButton)?.closest("[data-members-editor]");
+    if (!field) return;
+
+    if (clearButton) {
+      const search = field.querySelector("[data-members-search]");
+      search.value = "";
+      clearButton.hidden = true;
+      renderMembersEditor(field.querySelector("[data-members-selected]"));
+      search.focus();
+      return;
+    }
+
+    const memberSelect = field.querySelector("[data-members-selected]");
+    if (removeButton) {
+      const option = [...memberSelect.options].find((item) => item.value === removeButton.dataset.memberRemove);
+      if (option) {
+        option.selected = false;
+        memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    const addList = field.querySelector("[data-members-add-list]");
+    const option = [...memberSelect.options].find((item) => item.value === addList.value);
+    if (option) {
+      option.selected = true;
+      const search = field.querySelector("[data-members-search]");
+      search.value = "";
+      field.querySelector("[data-members-clear]").hidden = true;
+      memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+
   function clearErrors() {
     form.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
     form.querySelectorAll(".invalid-feedback.d-block").forEach((el) => el.remove());
@@ -40,6 +170,9 @@
       } else {
         el.value = v === null || v === undefined ? "" : String(v);
       }
+    });
+    form.querySelectorAll("[data-members-selected]").forEach((el) => {
+      el.dispatchEvent(new Event("change", { bubbles: true }));
     });
     updateYield();
   }
@@ -111,12 +244,29 @@
       row.append(dt, dd);
       detailList.append(row);
     });
-    if (body.classList.contains("view-detail-sections-fishery")) {
+    if (
+      body.classList.contains("view-detail-sections-fishery")
+      || body.classList.contains("view-detail-sections-livestock")
+      || body.classList.contains("view-detail-sections-equipment")
+      || body.classList.contains("view-detail-sections-organizations")
+      || body.classList.contains("view-detail-sections-monitoring-training")
+    ) {
       const left = document.createElement("div");
       const right = document.createElement("div");
       left.className = "view-detail-column";
       right.className = "view-detail-column";
-      const leftSectionTitles = new Set(["Asset details", "Specifications"]);
+      let leftSectionTitles;
+      if (body.classList.contains("view-detail-sections-monitoring-training")) {
+        leftSectionTitles = new Set(["Activity details", "Notes"]);
+      } else if (body.classList.contains("view-detail-sections-livestock")) {
+        leftSectionTitles = new Set(["Raiser", "Animals"]);
+      } else if (body.classList.contains("view-detail-sections-equipment")) {
+        leftSectionTitles = new Set(["Equipment", "Acquisition"]);
+      } else if (body.classList.contains("view-detail-sections-organizations")) {
+        leftSectionTitles = new Set(["Organization", "Registration and contact"]);
+      } else {
+        leftSectionTitles = new Set(["Asset details", "Specifications"]);
+      }
       [...body.children].forEach((section) => {
         (leftSectionTitles.has(section.dataset.sectionTitle) ? left : right).append(section);
       });

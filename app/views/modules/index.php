@@ -200,13 +200,52 @@ if (!$isOverview && $ready && $canWrite) {
             case 'members':
                 $selected = array_map('strval', (array) old($name, $value ?: []));
                 $err = errors($name);
-                $opts = '';
-                foreach (RecordModule::options($f) as $oid => $olabel) {
-                    $opts .= '<option value="' . e($oid) . '"' . (in_array((string) $oid, $selected, true) ? ' selected' : '') . '>' . e($olabel) . '</option>';
+                $membersPlural = strtolower($f['label']);
+                $membersSingular = $membersPlural === 'participants' ? 'participant' : 'member';
+                if (
+                    ($moduleKey === 'resources' && $tabKey === 'organizations')
+                    || ($moduleKey === 'monitoring' && $tabKey === 'training' && $name === 'participants')
+                ) {
+                    $opts = '';
+                    $addOpts = '';
+                    $memberRows = '';
+                    foreach (RecordModule::options($f) as $oid => $olabel) {
+                        $isSelected = in_array((string) $oid, $selected, true);
+                        $opts .= '<option value="' . e($oid) . '"' . ($isSelected ? ' selected' : '') . '>' . e($olabel) . '</option>';
+                        if ($isSelected) {
+                            $memberRows .= '<tr><td>' . e($olabel) . '</td><td class="table-actions"><div class="row-actions">'
+                                . '<button type="button" class="btn-icon-action is-danger" aria-label="Remove member" data-member-remove="' . e($oid) . '">'
+                                . '<i class="bi bi-trash3" aria-hidden="true"></i><span class="btn-label">Remove</span></button></div></td></tr>';
+                        } else {
+                            $addOpts .= '<option value="' . e($oid) . '">' . e($olabel) . '</option>';
+                        }
+                    }
+                    if ($memberRows === '') {
+                        $memberRows = '<tr><td colspan="2" class="text-muted">No members added yet.</td></tr>';
+                    }
+                    $sectionFields .= '<div class="' . e($col) . '" data-members-editor data-members-singular="' . e($membersSingular) . '" data-members-plural="' . e($membersPlural) . '">'
+                        . '<select multiple class="form-select d-none" id="f_' . e($name) . '" name="' . e($name) . '[]" data-members-selected>' . $opts . '</select>'
+                        . '<div class="organization-members-layout">'
+                        . '<div class="organization-members-picker">'
+                        . '<div class="d-flex gap-2 align-items-stretch mb-2">'
+                        . '<div class="organization-members-search">'
+                        . '<input type="search" class="form-control organization-members-search-input" aria-label="Search ' . e($membersPlural) . ' to add" placeholder="Search ' . e($membersPlural) . '" autocomplete="off" data-members-search>'
+                        . '<button type="button" class="organization-members-clear-button" aria-label="Clear search" data-members-clear hidden><span class="bar"></span><span class="bar"></span></button></div>'
+                        . '<button type="button" class="btn btn-success text-nowrap organization-members-add-button" data-members-add disabled>Add</button></div>'
+                        . '<div class="organization-members-listbox-wrap"><select size="5" class="form-select organization-members-listbox" id="f_' . e($name) . '_add" aria-label="Available ' . e($membersPlural) . ' to add" data-members-add-list>' . $addOpts . '</select></div></div>'
+                        . '<div class="table-wrap organization-members-table-wrap"><div class="table-scroll"><table class="table table-hover organization-members-table">'
+                        . '<thead><tr><th scope="col"></th><th scope="col" class="table-actions">Actions</th></tr></thead>'
+                        . '<tbody data-members-list>' . $memberRows . '</tbody></table></div></div></div>'
+                        . ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '') . '</div>';
+                } else {
+                    $opts = '';
+                    foreach (RecordModule::options($f) as $oid => $olabel) {
+                        $opts .= '<option value="' . e($oid) . '"' . (in_array((string) $oid, $selected, true) ? ' selected' : '') . '>' . e($olabel) . '</option>';
+                    }
+                    $sectionFields .= '<div class="' . e($col) . '"><label class="form-label" for="f_' . e($name) . '">' . e($f['label']) . '</label>'
+                        . '<select multiple size="6" class="form-select' . ($err ? ' is-invalid' : '') . '" id="f_' . e($name) . '" name="' . e($name) . '[]">' . $opts . '</select>'
+                        . ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '') . '</div>';
                 }
-                $sectionFields .= '<div class="' . e($col) . '"><label class="form-label" for="f_' . e($name) . '">' . e($f['label']) . '</label>'
-                    . '<select multiple size="6" class="form-select' . ($err ? ' is-invalid' : '') . '" id="f_' . e($name) . '" name="' . e($name) . '[]">' . $opts . '</select>'
-                    . ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '') . '</div>';
                 break;
             default:
                 $type = ['number' => 'number', 'integer' => 'number', 'date' => 'date', 'month' => 'month'][$f['type']] ?? 'text';
@@ -268,7 +307,7 @@ if (!$isOverview && $ready && $canWrite) {
                     </div>
                     <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close"><span class="bar"></span><span class="bar"></span></button>
                 </div>
-                <div class="modal-body"><div class="view-detail-sections<?= $moduleKey === 'resources' && $tabKey === 'farms' ? ' view-detail-sections-farm' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'fishery' ? ' view-detail-sections-fishery' : '' ?>" data-role="body"></div></div>
+                <div class="modal-body"><div class="view-detail-sections<?= $moduleKey === 'monitoring' ? ' view-detail-sections-monitoring' : '' ?><?= $moduleKey === 'monitoring' && $tabKey === 'training' ? ' view-detail-sections-monitoring-training' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'farms' ? ' view-detail-sections-farm' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'fishery' ? ' view-detail-sections-fishery' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'livestock' ? ' view-detail-sections-livestock' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'equipment' ? ' view-detail-sections-equipment' : '' ?><?= $moduleKey === 'resources' && $tabKey === 'organizations' ? ' view-detail-sections-organizations' : '' ?>" data-role="body"></div></div>
             </div>
         </div>
     </div>
