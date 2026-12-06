@@ -91,7 +91,7 @@ class Ui
             $fieldLabel = trim(preg_replace('/^All\s+/i', '', $allLabel) ?: $name);
             $html .= '<div class="filter-field"><label class="filter-label" for="filter_' . e($name) . '">' . e($fieldLabel) . '</label>'
                 . '<select class="form-select" id="filter_' . e($name) . '" name="' . e($name) . '" aria-label="' . e($allLabel) . '">';
-            $html .= '<option value="">' . e($f['all'] ?? 'All') . '</option>';
+            $html .= '<option value="">' . e(ucwords($allLabel)) . '</option>';
             foreach ($f['options'] as $optValue => $label) {
                 $sel = ((string) $optValue === $val) ? ' selected' : '';
                 $html .= '<option value="' . e($optValue) . '"' . $sel . '>' . e($label) . '</option>';
@@ -206,12 +206,12 @@ class Ui
             . ($required ? ' <span class="text-danger">*</span>' : '') . '</label>';
     }
 
-    private static function feedback(string $name, ?string $help): string
+    private static function feedback(string $name): string
     {
         $err = errors($name);
-        $feedback = ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '')
-             . ($help && !$err ? '<div class="form-text">' . e($help) . '</div>' : '');
-        return $feedback === '' ? '' : '<span id="f_' . e($name) . '_feedback">' . $feedback . '</span>';
+        return $err
+            ? '<span id="f_' . e($name) . '_feedback"><div class="invalid-feedback d-block">' . e($err) . '</div></span>'
+            : '';
     }
 
     /**
@@ -223,7 +223,7 @@ class Ui
         $value = old($name, $o['value'] ?? '');
         $cls   = 'form-control' . (errors($name) ? ' is-invalid' : '');
         $aria = '';
-        if (!empty($o['help']) || errors($name)) {
+        if (errors($name)) {
             $aria = ' aria-describedby="f_' . e($name) . '_feedback"';
         }
         $in = '<input class="' . $cls . '" id="f_' . e($name) . '" name="' . e($name) . '" type="' . e($o['type'] ?? 'text') . '"'
@@ -237,10 +237,10 @@ class Ui
             . (!empty($o['step']) ? ' step="' . e($o['step']) . '"' : '')
             . (!empty($o['readonly']) ? ' readonly' : '') . '>';
         return self::fieldWrap($o['col'] ?? 'col-md-6',
-            self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name, $o['help'] ?? null));
+            self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name));
     }
 
-    /** $options: [value => label]. $o: value, required, help, col, placeholder (first empty option text), multiple. */
+    /** $options: [value => label]. Single selects start blank; empty option entries are omitted. */
     public static function select(string $name, string $label, array $options, array $o = []): string
     {
         // Handle both single and multiple select
@@ -256,18 +256,20 @@ class Ui
         $cls   = 'form-select' . (errors($fieldName) ? ' is-invalid' : '');
         $in    = '<select class="' . $cls . '" id="f_' . e($fieldName) . '" name="' . e($fieldName) . '"' . ($isMultiple ? ' multiple' : '') . '>';
         
-        // For single select, show placeholder
         if (!$isMultiple) {
-            $in .= '<option value="">' . e($o['placeholder'] ?? 'Select...') . '</option>';
+            $in .= '<option value=""></option>';
         }
         
         foreach ($options as $v => $text) {
+            if ((string) $v === '') {
+                continue;
+            }
             $selected = in_array((string) $v, array_map('strval', $value)) ? ' selected' : '';
             $in .= '<option value="' . e($v) . '"' . $selected . '>' . e($text) . '</option>';
         }
         $in .= '</select>';
         return self::fieldWrap($o['col'] ?? 'col-md-6',
-            self::label($fieldName, $label, !empty($o['required'])) . $in . self::feedback($fieldName, $o['help'] ?? null));
+            self::label($fieldName, $label, !empty($o['required'])) . $in . self::feedback($fieldName));
     }
 
     public static function textarea(string $name, string $label, array $o = []): string
@@ -276,13 +278,55 @@ class Ui
         $in  = '<textarea class="' . $cls . '" id="f_' . e($name) . '" name="' . e($name) . '" rows="' . (int) ($o['rows'] ?? 3) . '">'
             . e(old($name, $o['value'] ?? '')) . '</textarea>';
         return self::fieldWrap($o['col'] ?? 'col-12',
-            self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name, $o['help'] ?? null));
+            self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name));
+    }
+
+    public static function sectionIcon(string $title): string
+    {
+        $title = strtolower($title);
+        $icons = [
+            'personal' => 'person-lines-fill',
+            'who received what' => 'box-seam',
+            'address' => 'geo-alt-fill',
+            'profile type' => 'person-badge',
+            'registry number' => '123',
+            'schedule' => 'calendar3',
+            'target' => 'bullseye',
+            'assistance' => 'boxes',
+            'release' => 'box-arrow-up-right',
+            'office' => 'building',
+            'signator' => 'pen',
+            'report' => 'file-earmark-text',
+            'crop' => 'sun',
+            'account' => 'person-gear',
+            'role' => 'shield-check',
+            'security' => 'shield-lock',
+            'progress' => 'graph-up-arrow',
+            'program' => 'clipboard2-check',
+            'beneficiar' => 'people',
+            'distribution' => 'box-seam',
+            'recent' => 'clock-history',
+            'livelihood' => 'briefcase-fill',
+            'organization' => 'building',
+        ];
+        foreach ($icons as $keyword => $icon) {
+            if (str_contains($title, $keyword)) {
+                return $icon;
+            }
+        }
+        return 'card-text';
+    }
+
+    public static function sectionHeading(string $title): string
+    {
+        return '<span class="card-title-icon"><i class="bi bi-' . e(self::sectionIcon($title))
+            . '" aria-hidden="true"></i><span>' . e($title) . '</span></span>';
     }
 
     /** Titled form section. $innerHtml = concatenated Ui::input()/select() output (they are grid columns). */
     public static function section(string $title, string $innerHtml, ?string $hint = null): string
     {
-        return '<section class="form-section"><div class="form-section-title">' . e($title) . '</div>'
+        return '<section class="form-section"><div class="form-section-title">' . self::sectionHeading($title) . '</div>'
             . ($hint ? '<p class="text-muted small mb-3" style="margin-top:-6px;">' . e($hint) . '</p>' : '')
             . '<div class="row g-3">' . $innerHtml . '</div></section>';
     }

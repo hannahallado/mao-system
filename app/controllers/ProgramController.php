@@ -35,8 +35,6 @@ class ProgramController extends Controller
         // Create modal: open on ?create=1, or after a failed store (errors present).
         $old = $_SESSION['old'] ?? [];
         $createProgram = [
-            'status'     => 'planned',
-            'year'       => date('Y'),
             'start_date' => date('Y-m-d'),
         ];
         if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {

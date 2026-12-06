@@ -46,16 +46,8 @@ class ModuleController extends Controller
         $tabKeys = array_keys($module['tabs']);
         $default = !empty($module['overview']) ? 'overview' : $tabKeys[0];
         $tabKey  = (string) $this->input('tab', $default);
-        if ($tabKey !== 'overview' && !isset($module['tabs'][$tabKey])) {
+        if (!($tabKey === 'overview' && !empty($module['overview'])) && !isset($module['tabs'][$tabKey])) {
             $tabKey = $default;
-        }
-
-        // Record count per tab, shown next to each tab label
-        $tabCounts = [];
-        foreach ($module['tabs'] as $key => $t) {
-            $tabCounts[$key] = RecordModule::tabReady($t)
-                ? (int) Model::query('SELECT COUNT(*) FROM `' . $t['table'] . '` WHERE deleted_at IS NULL')->fetchColumn()
-                : null;
         }
 
         $data = [
@@ -63,7 +55,6 @@ class ModuleController extends Controller
             'module'      => $module,
             'moduleKey'   => $moduleKey,
             'tabKey'      => $tabKey,
-            'tabCounts'   => $tabCounts,
             'breadcrumbs' => [['Home', '/home'], [$module['title'], null]],
             'scripts'     => ['js/modules.js'],
         ];

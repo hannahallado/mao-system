@@ -3,10 +3,6 @@
  * Reports – two-panel split layout.
  * Left: directory sidebar.  Right: live report panel.
  */
-$totalReports = count($allSlugs);
-$activeIndex  = array_search($activeSlug, $allSlugs, true);
-$reportNum    = $activeIndex !== false ? $activeIndex + 1 : 1;
-
 // Unpack reportData for the right panel
 extract($reportData); // → $report, $slug, $filters, $missing, $rows, $columns
 
@@ -42,16 +38,16 @@ $period = $from || $to
     ? (($from ? format_date($from) : 'Start') . ' to ' . ($to ? format_date($to) : 'present'))
     : 'All records to date';
 $exportName = $slug . '-' . date('Y-m-d');
+$recordCount = count($rows);
 ?>
 
-<div class="reports-layout">
+<div class="reports-page-head no-print">
+    <?= Ui::pageHead('Reports') ?>
+</div>
 
+<div class="reports-layout">
     <!-- ── Left sidebar: report directory ─────────────────────────────── -->
     <aside class="reports-sidebar no-print">
-        <div class="reports-sidebar-head">
-            Report Directory &mdash; <?= $totalReports ?> Reports
-        </div>
-
         <?php foreach ($catalogue as $gkey => $group): ?>
             <div class="reports-sidebar-group">
                 <div class="reports-sidebar-grouplabel"><?= e($group['title']) ?></div>
@@ -77,12 +73,10 @@ $exportName = $slug . '-' . date('Y-m-d');
             </div>
         <?php else: ?>
 
-        <!-- Report header -->
-        <div class="reports-panel-head no-print">
-            <h2 class="reports-panel-title"><?= e($report['title']) ?></h2>
-        </div>
-
         <?php if ($missing): ?>
+            <div class="reports-panel-head no-print">
+                <h2 class="reports-panel-title"><?= e($report['title']) ?></h2>
+            </div>
             <div class="card mb-3">
                 <?= Ui::emptyState('This report is not set up yet',
                     'Its records are stored in tables that do not exist yet: ' . implode(', ', $missing) . '.') ?>
@@ -92,59 +86,74 @@ $exportName = $slug . '-' . date('Y-m-d');
             </div>
         <?php else: ?>
 
-        <!-- Filters + actions bar -->
-        <form method="get" action="<?= url('/reports') ?>" class="reports-filter-bar no-print" id="reportFilterForm">
-            <input type="hidden" name="report" value="<?= e($slug) ?>">
+        <section class="report-card">
+            <header class="report-card-head no-print">
+                <h2 class="report-card-title"><?= e($report['title']) ?></h2>
+                <div class="report-card-actions">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-report-action="excel"
+                            data-filename="<?= e($exportName) ?>" data-sheet="<?= e(mb_substr($report['title'], 0, 31)) ?>">
+                        <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" data-report-action="print" title="Print or save as PDF">
+                        <i class="bi bi-printer" aria-hidden="true"></i> PDF / Print
+                    </button>
+                </div>
+            </header>
 
-            <!-- Search: client-side filter on the rendered table rows -->
-            <div class="reports-filter-search">
-                <i class="bi bi-search" aria-hidden="true"></i>
-                <input type="search" id="reportSearch" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
-            </div>
+            <!-- Filters + actions -->
+            <form method="get" action="<?= url('/reports') ?>" class="reports-filter-bar no-print" id="reportFilterForm">
+                <input type="hidden" name="report" value="<?= e($slug) ?>">
 
-            <?php foreach ($filters as $name => $value): ?>
-                <?php if (in_array($name, ['date_from', 'date_to'], true)): ?>
-                    <label class="reports-filter-item">
-                        <span><?= e(ReportService::filterLabel($name)) ?></span>
-                        <input type="date" class="form-control form-control-sm" name="<?= e($name) ?>" value="<?= e($value) ?>">
-                    </label>
-                <?php elseif ($name === 'q'): ?>
-                    <?php /* skip — replaced by the search bar above */ ?>
-                <?php else: ?>
-                    <label class="reports-filter-item">
-                        <span><?= e(ReportService::filterLabel($name)) ?></span>
-                        <select class="form-select form-select-sm" name="<?= e($name) ?>">
-                            <option value="">All</option>
-                            <?php foreach (ReportService::filterOptions($name) as $ov => $ol): ?>
-                                <option value="<?= e($ov) ?>" <?= (string)$ov === $value ? 'selected' : '' ?>><?= e($ol) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                <?php endif; ?>
-            <?php endforeach; ?>
+                <!-- Search: client-side filter on the rendered table rows -->
+                <label class="reports-filter-search">
+                    <span class="reports-filter-label">Search records</span>
+                    <span class="reports-filter-search-control">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" id="reportSearch" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
+                    </span>
+                </label>
 
-            <a class="btn btn-sm btn-outline-danger filter-clear reports-filter-clear"
-               href="<?= url('/reports?report=' . rawurlencode($slug)) ?>">
-                <i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters
-            </a>
+                <?php foreach ($filters as $name => $value): ?>
+                    <?php if (in_array($name, ['date_from', 'date_to'], true)): ?>
+                        <label class="reports-filter-item reports-filter-date">
+                            <span><?= e(ReportService::filterLabel($name)) ?></span>
+                            <input type="date" class="form-control form-control-sm" name="<?= e($name) ?>" value="<?= e($value) ?>">
+                        </label>
+                    <?php elseif ($name === 'q'): ?>
+                        <?php /* skip — replaced by the search bar above */ ?>
+                    <?php else: ?>
+                        <?php
+                        $filterOptions = ReportService::filterOptions($name);
+                        $allOption = 'All ' . ucwords(ReportService::filterLabel($name));
+                        $optionLengths = array_map(fn ($label) => mb_strlen((string) $label), array_values($filterOptions));
+                        $optionLengths[] = mb_strlen($allOption);
+                        $filterWidth = max($optionLengths) + 1;
+                        ?>
+                        <label class="reports-filter-item reports-filter-select"
+                               style="--report-filter-width: calc(<?= e((string) $filterWidth) ?>ch + 2.5rem)">
+                            <span><?= e(ReportService::filterLabel($name)) ?></span>
+                            <select class="form-select form-select-sm" name="<?= e($name) ?>">
+                                <option value=""><?= e($allOption) ?></option>
+                                <?php foreach ($filterOptions as $ov => $ol): ?>
+                                    <option value="<?= e($ov) ?>" <?= (string)$ov === $value ? 'selected' : '' ?>><?= e($ol) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                    <?php endif; ?>
+                <?php endforeach; ?>
 
-            <div class="reports-filter-export">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-report-action="excel"
-                        data-filename="<?= e($exportName) ?>" data-sheet="<?= e(mb_substr($report['title'], 0, 31)) ?>">
-                    <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel
-                </button>
-                <button type="button" class="btn btn-primary btn-sm" data-report-action="print">
-                    <i class="bi bi-printer" aria-hidden="true"></i> Print
-                </button>
-            </div>
-        </form>
+                <a class="btn btn-sm btn-outline-danger filter-clear reports-filter-clear"
+                   href="<?= url('/reports?report=' . rawurlencode($slug)) ?>">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters
+                </a>
 
-        <!-- Printable document -->
-        <section class="report-doc">
+            </form>
+
+            <!-- Printable document -->
+            <div class="report-doc">
             <header class="report-doc-head">
                 <div class="report-doc-office">Republic of the Philippines &middot; Municipal Agriculture Office</div>
                 <div class="report-doc-place"><?= e(trim(($settings['municipality'] ?? '') . ', ' . ($settings['province'] ?? ''), ', ')) ?></div>
-                <h2 class="report-doc-title"><?= e($report['title']) ?></h2>
                 <dl class="report-doc-meta">
                     <div><dt>Reporting period</dt><dd><?= e($period) ?></dd></div>
                     <?php if ($applied): ?>
@@ -152,9 +161,10 @@ $exportName = $slug . '-' . date('Y-m-d');
                     <?php endif; ?>
                     <div>
                         <dt>Records</dt>
-                        <dd><?= e(($filters['date_from'] ?? '') && ($filters['date_to'] ?? '') ? format_date($filters['date_from']) . ' – ' . format_date($filters['date_to']) . ' · ' : '') ?><?= number_format(count($rows)) ?> records</dd>
+                        <dd><?= e(($filters['date_from'] ?? '') && ($filters['date_to'] ?? '') ? format_date($filters['date_from']) . ' – ' . format_date($filters['date_to']) . ' · ' : '') ?><?= number_format($recordCount) ?> <?= $recordCount === 1 ? 'record' : 'records' ?></dd>
                     </div>
                 </dl>
+                <h2 class="report-doc-title report-doc-title-print"><?= e($report['title']) ?></h2>
             </header>
 
             <?php if (!$rows): ?>
@@ -210,6 +220,7 @@ $exportName = $slug . '-' . date('Y-m-d');
                     <span class="report-sign-title"><?= e($settings['approved_title'] ?? '') ?></span>
                 </div>
             </footer>
+            </div>
         </section>
 
         <?php endif; // missing ?>

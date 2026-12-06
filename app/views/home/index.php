@@ -122,12 +122,10 @@ $fmtValue = function (array $c): string {
     const forceChange = <?= !empty($forcePasswordChange) ? 'true' : 'false' ?>;
     const shouldOpen  = <?= !empty($showPasswordModal) ? 'true' : 'false' ?>;
 
-    // Apply forced mode: hide close/cancel so the user cannot dismiss without changing
+    // Apply forced mode: hide close so the user cannot dismiss without changing
     if (forceChange) {
         const closeBtn  = document.getElementById('changePasswordClose');
-        const cancelBtn = document.getElementById('changePasswordCancel');
-        if (closeBtn)  closeBtn.style.display  = 'none';
-        if (cancelBtn) cancelBtn.style.display = 'none';
+        if (closeBtn) closeBtn.style.display = 'none';
     }
 
     if (shouldOpen) {

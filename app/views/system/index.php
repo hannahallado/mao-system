@@ -1,9 +1,9 @@
 <?php
 /** System page (Municipal Agriculturist only). Vars from SystemController::index(). */
 $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query(['tab' => $key] + $q));
+$addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user-action="add"><i class="bi bi-person-plus" aria-hidden="true"></i> Add User</button>';
 ?>
-<?= Ui::pageHead('System', null,
-    $tab === 'users' ? '<button type="button" class="btn btn-primary btn-sm" data-user-action="add"><i class="bi bi-person-plus" aria-hidden="true"></i> Add User</button>' : '') ?>
+<?= Ui::pageHead('System') ?>
 
 <ul class="nav nav-tabs module-tabs">
     <?php foreach (SystemController::TABS as $key => [$label, $icon]): ?>
@@ -35,6 +35,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         $sectorLookup[$s['id']] = $s['name'];
     }
     ?>
+    <?= Ui::tableCardHeader('User accounts', $addUserButton) ?>
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="users"></form>', Ui::filterBar('/system', [
         ['type' => 'search', 'name' => 'q', 'placeholder' => 'Search name or username'],
         ['name' => 'role', 'all' => 'All roles', 'options' => SystemController::ROLES],
@@ -63,12 +64,10 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         }],
     ], $listUsers, ['empty' => array_filter($userFilters) ? Ui::emptyState('No matching users', 'Try a different search or set a filter back to "All".', '', 'search')
                                                            : Ui::emptyState('No users', 'Add the first account.')]) ?>
-    <p class="text-muted small mt-2">Accounts are deactivated instead of deleted, so names stay in the audit log. Deactivated users can't log in.</p>
-
-    <div class="modal fade register-modal" id="userModal" tabindex="-1" aria-labelledby="userModalTitle" aria-hidden="true" data-bs-backdrop="static"
+    <div class="modal fade register-modal registry-edit-modal" id="userModal" tabindex="-1" aria-labelledby="userModalTitle" aria-hidden="true" data-bs-backdrop="static"
          <?= $openForm ? 'data-open-on-load="1"' : '' ?> data-store-url="<?= e(url('/system/users')) ?>" data-update-base="<?= e(url('/system/users/')) ?>"
          data-editing-id="<?= $editing ? (int) $editing['id'] : '' ?>">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <form class="modal-content" method="post" action="<?= e($editing ? url('/system/users/' . (int) $editing['id']) : url('/system/users')) ?>" novalidate autocomplete="off">
                 <div class="modal-header">
                     <div>
@@ -79,39 +78,52 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
                 </div>
                 <div class="modal-body">
                     <?= Csrf::field() ?>
-                    <div class="row g-3">
-                        <?= Ui::input('full_name', 'Full name', ['required' => true, 'col' => 'col-12', 'maxlength' => 120, 'value' => $editing['full_name'] ?? '']) ?>
-                        <?= Ui::input('username', 'Username', ['required' => true, 'col' => 'col-12', 'maxlength' => 50, 'value' => $editing['username'] ?? '',
-                            'help' => 'Letters, numbers, dots, dashes, underscores.']) ?>
-                        <?= Ui::input('email', 'Email', ['type' => 'email', 'col' => 'col-12', 'maxlength' => 255, 'value' => $editing['email'] ?? '']) ?>
-                        <?php 
+                    <section class="reg-section">
+                        <div class="reg-section-head"><?= Ui::sectionHeading('Account information') ?></div>
+                        <div class="row g-3 reg-section-body">
+                            <?= Ui::input('full_name', 'Full name', ['required' => true, 'col' => 'col-12', 'maxlength' => 120, 'value' => $editing['full_name'] ?? '']) ?>
+                            <?= Ui::input('username', 'Username', ['required' => true, 'col' => 'col-12', 'maxlength' => 50, 'value' => $editing['username'] ?? '',
+                                'help' => 'Letters, numbers, dots, dashes, underscores.']) ?>
+                            <?= Ui::input('email', 'Email', ['type' => 'email', 'col' => 'col-12', 'maxlength' => 255, 'value' => $editing['email'] ?? '']) ?>
+                        </div>
+                    </section>
+                    <?php
                         $roleOptions = ['technician' => 'Technician', 'agriculturist' => 'Municipal Agriculturist'];
                         $sectorOptions = array_column(Model::raw('SELECT id, name FROM sectors WHERE is_active = 1 ORDER BY name'), null, 'id');
                         $sectorOptions = array_map(fn($s) => $s['name'], $sectorOptions);
                         $currentUserSectors = $editing && $editing['id'] ? array_column(UserSector::active($editing['id']), 'sector_id') : [];
-                        ?>
-                        <?= Ui::select('role', 'Role', $roleOptions, ['required' => true, 'col' => 'col-12', 'value' => $editing['role'] ?? 'technician']) ?>
-                        <div id="sectorsWrapper" class="col-12" style="display: none;">
-                            <label class="form-label">Sectors <span class="text-danger">*</span></label>
-                            <div class="sectors-checkboxes">
-                                <?php foreach ($sectorOptions as $sectorId => $sectorName): ?>
-                                    <div class="form-check">
-                                        <input class="form-check-input sectors-checkbox" type="checkbox" name="sectors[]" value="<?= (int) $sectorId ?>" 
-                                               id="sector_<?= (int) $sectorId ?>" <?= in_array((int) $sectorId, $currentUserSectors) ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="sector_<?= (int) $sectorId ?>">
-                                            <?= e($sectorName) ?>
-                                        </label>
-                                    </div>
-                                <?php endforeach; ?>
+                    ?>
+                    <section class="reg-section">
+                        <div class="reg-section-head"><?= Ui::sectionHeading('Role and access') ?></div>
+                        <div class="row g-3 reg-section-body">
+                            <?= Ui::select('role', 'Role', $roleOptions, ['required' => true, 'col' => 'col-12', 'value' => $editing['role'] ?? '']) ?>
+                            <div id="sectorsWrapper" class="col-12" style="display: none;">
+                                <label class="form-label">Sectors <span class="text-danger">*</span></label>
+                                <div class="sectors-checkboxes">
+                                    <?php foreach ($sectorOptions as $sectorId => $sectorName): ?>
+                                        <div class="form-check">
+                                            <input class="form-check-input sectors-checkbox" type="checkbox" name="sectors[]" value="<?= (int) $sectorId ?>"
+                                                   id="sector_<?= (int) $sectorId ?>" <?= in_array((int) $sectorId, $currentUserSectors) ? 'checked' : '' ?>>
+                                            <label class="form-check-label" for="sector_<?= (int) $sectorId ?>">
+                                                <?= e($sectorName) ?>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <div class="invalid-feedback" id="sectors-error" style="display: none; margin-top: 0.25rem;">At least one sector must be selected</div>
                             </div>
-                            <div class="invalid-feedback" id="sectors-error" style="display: none; margin-top: 0.25rem;">At least one sector must be selected</div>
                         </div>
-                        <?= Ui::input('password', 'Password', ['type' => 'password', 'col' => 'col-12', 'required' => !$editing, 'maxlength' => 72, 'help' => 'At least 8 characters.']) ?>
-                        <?= Ui::input('password_confirm', 'Confirm password', ['type' => 'password', 'col' => 'col-12', 'required' => !$editing, 'maxlength' => 72]) ?>
-                    </div>
+                    </section>
+                    <section class="reg-section">
+                        <div class="reg-section-head"><?= Ui::sectionHeading('Security') ?></div>
+                        <div class="row g-3 reg-section-body">
+                            <?= Ui::input('password', 'Password', ['type' => 'password', 'col' => 'col-12', 'required' => !$editing, 'maxlength' => 72, 'help' => 'At least 8 characters.']) ?>
+                            <?= Ui::input('password_confirm', 'Confirm password', ['type' => 'password', 'col' => 'col-12', 'required' => !$editing, 'maxlength' => 72]) ?>
+                        </div>
+                    </section>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary" data-role="clear">Clear</button>
                     <button type="submit" class="btn btn-primary" data-role="submit"><?= $editing ? 'Save changes' : 'Create account' ?></button>
                 </div>
             </form>
@@ -136,7 +148,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
     ];
     ?>
     <div class="card">
-        <div class="card-header">Role capabilities</div>
+        <div class="card-header"><?= Ui::sectionHeading('Role capabilities') ?></div>
         <div class="table-scroll">
             <table class="table mb-0 access-table">
                 <thead><tr><th>Action</th><th class="text-center">Technician</th><th class="text-center">Municipal Agriculturist</th></tr></thead>
@@ -171,25 +183,41 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
     </div>
 
 <?php elseif ($tab === 'audit'): ?>
-    <form method="get" action="<?= url('/system') ?>" class="report-filters">
+    <?= Ui::tableCardHeader('Audit entries') ?>
+    <form method="get" action="<?= url('/system') ?>" class="filter-bar system-audit-filters">
         <input type="hidden" name="tab" value="audit">
-        <label class="report-filter"><span>Record type</span>
-            <select class="form-select" name="table"><option value="">All</option>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterTable">Record type</label>
+            <select class="form-select" id="auditFilterTable" name="table">
+                <option value="">All record types</option>
                 <?php foreach ($tables as $t): ?><option value="<?= e($t) ?>" <?= $filters['table'] === $t ? 'selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $t))) ?></option><?php endforeach; ?>
-            </select></label>
-        <label class="report-filter"><span>Action</span>
-            <select class="form-select" name="action"><option value="">All</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterAction">Action</label>
+            <select class="form-select" id="auditFilterAction" name="action">
+                <option value="">All actions</option>
                 <?php foreach ($actions as $k => $l): ?><option value="<?= e($k) ?>" <?= $filters['action'] === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
-            </select></label>
-        <label class="report-filter"><span>User</span>
-            <select class="form-select" name="user_id"><option value="">All</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterUser">User</label>
+            <select class="form-select" id="auditFilterUser" name="user_id">
+                <option value="">All users</option>
                 <?php foreach ($auditUsers as $k => $l): ?><option value="<?= e($k) ?>" <?= $filters['user_id'] === (string) $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
-            </select></label>
-        <label class="report-filter"><span>From</span><input type="date" class="form-control" name="date_from" value="<?= e($filters['date_from']) ?>"></label>
-        <label class="report-filter"><span>To</span><input type="date" class="form-control" name="date_to" value="<?= e($filters['date_to']) ?>"></label>
-        <div class="report-filter-actions">
+            </select>
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterFrom">From</label>
+            <input type="date" class="form-control" id="auditFilterFrom" name="date_from" value="<?= e($filters['date_from']) ?>">
+        </div>
+        <div class="filter-field">
+            <label class="filter-label" for="auditFilterTo">To</label>
+            <input type="date" class="form-control" id="auditFilterTo" name="date_to" value="<?= e($filters['date_to']) ?>">
+        </div>
+        <div class="system-audit-filter-actions">
             <button class="btn btn-primary btn-sm" type="submit">Filter</button>
-            <?php if (array_filter($filters)): ?><a class="btn btn-link btn-sm text-muted" href="<?= e($tabUrl('audit')) ?>">Reset</a><?php endif; ?>
+            <?php if (array_filter($filters)): ?><a class="btn btn-sm btn-outline-danger filter-clear" href="<?= e($tabUrl('audit')) ?>"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a><?php endif; ?>
         </div>
     </form>
     <?php
@@ -252,7 +280,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         </div>
         <div class="col-12 order-last">
             <div class="card">
-                <div class="card-header">Backups saved on the server</div>
+                <div class="card-header"><?= Ui::sectionHeading('Backups saved on the server') ?></div>
                 <?php if (!$storedBackups): ?>
                     <?= Ui::emptyState('No server copies yet', 'Use "Save copy on server" to keep one in storage/backups.', '', 'hdd') ?>
                 <?php else: ?>
@@ -291,7 +319,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
         </div>
         <div class="col-lg-7">
             <div class="card h-100">
-                <div class="card-header">What the backup includes</div>
+                <div class="card-header"><?= Ui::sectionHeading('What the backup includes') ?></div>
                 <div class="table-scroll">
                     <table class="table mb-0">
                         <thead><tr><th>Table</th><th class="num">Records (approx.)</th><th class="num">Size</th></tr></thead>
@@ -310,7 +338,7 @@ $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query([
     <?php if (!$settingsReady): ?>
         <div class="alert alert-warning">Settings are not set up yet. Run <code>database/schema_modules.sql</code> on your database (phpMyAdmin &gt; SQL). The values below are the defaults.</div>
     <?php endif; ?>
-    <form method="post" action="<?= url('/system/settings') ?>" class="card" novalidate>
+    <form method="post" action="<?= url('/system/settings') ?>" class="card system-settings-form" novalidate>
         <div class="card-body">
             <?= Csrf::field() ?>
             <?php

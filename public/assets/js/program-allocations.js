@@ -26,8 +26,8 @@
     bsModal.show();
   }
 
-  function parseJson(id) {
-    const el = document.getElementById(id);
+  function parseJson(root, id) {
+    const el = root.querySelector(`#${id}`);
     if (!el) return null;
     try {
       return JSON.parse(el.textContent);
@@ -36,21 +36,22 @@
     }
   }
 
-  function init() {
-    const container = document.getElementById("assistance_items_container");
-    const typeSelect = document.getElementById("assistance_type_select");
-    const qtyInput = document.getElementById("assistance_qty");
-    const valueInput = document.getElementById("assistance_unit_value");
-    const addBtn = document.getElementById("add_assistance_btn");
+  function init(root = document) {
+    const container = root.querySelector("#assistance_items_container");
     if (!container || container.dataset.allocInit) return;
     container.dataset.allocInit = "1";
+    const form = container.closest("form");
+    const typeSelect = form?.querySelector("#assistance_type_select");
+    const qtyInput = form?.querySelector("#assistance_qty");
+    const valueInput = form?.querySelector("#assistance_unit_value");
+    const addBtn = form?.querySelector("#add_assistance_btn");
     if (!typeSelect || !qtyInput || !valueInput || !addBtn) return;
 
     const addedItems = [];
 
     // Seed from stored allocations (edit) or nothing (create)
-    const existing = parseJson("program_allocations_data") || {};
-    const types = parseJson("program_assistance_types") || {};
+    const existing = parseJson(form, "program_allocations_data") || {};
+    const types = parseJson(form, "program_assistance_types") || {};
     Object.keys(existing).forEach((unit) => {
       const alloc = existing[unit] || {};
       const type = Object.values(types).find((t) => t && t.unit === unit);
@@ -64,15 +65,15 @@
         });
       }
     });
-
+    const initialItems = addedItems.map((item) => ({ ...item }));
     function renderTable() {
       if (addedItems.length === 0) {
         container.innerHTML = '<p class="text-muted small">No items added yet</p>';
         return;
       }
       let html =
-        '<div class="table-responsive"><table class="table table-sm table-bordered">' +
-        '<thead><tr><th>Assistance Item</th><th class="text-end">Quantity</th><th class="text-end">Value per Unit</th><th class="text-end">Total Value</th><th></th></tr></thead><tbody>';
+        '<div class="table-wrap"><div class="table-scroll"><table class="table table-hover program-assistance-items-table">' +
+        '<thead><tr><th>Assistance Item</th><th class="text-end">Quantity</th><th class="text-end">Value per Unit</th><th class="text-end">Total Value</th><th class="table-actions"></th></tr></thead><tbody>';
       addedItems.forEach((item, idx) => {
         const totalValue = (item.quantity || 0) * (item.unitValue || 0);
         html += `
@@ -81,8 +82,10 @@
             <td class="text-end">${item.quantity}</td>
             <td class="text-end">${item.unitValue !== null && item.unitValue !== undefined ? item.unitValue.toFixed(2) : "—"}</td>
             <td class="text-end"><strong>${totalValue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td>
-            <td class="text-end">
-              <button type="button" class="btn btn-sm btn-outline-danger" data-remove-item="${idx}">Remove</button>
+            <td class="table-actions">
+              <div class="row-actions"><button type="button" class="btn-icon-action is-danger" aria-label="Remove assistance item" data-remove-item="${idx}">
+                <i class="bi bi-trash3" aria-hidden="true"></i><span class="btn-label">Remove</span>
+              </button></div>
               <input type="hidden" name="assistance_allocations[${idx}][type_name]" value="${escapeHtml(item.typeName || "")}">
               <input type="hidden" name="assistance_allocations[${idx}][unit]" value="${escapeHtml(item.unit || "")}">
               <input type="hidden" name="assistance_allocations[${idx}][quantity]" value="${item.quantity}">
@@ -90,8 +93,15 @@
             </td>
           </tr>`;
       });
-      container.innerHTML = html + "</tbody></table></div>";
+      container.innerHTML = html + "</tbody></table></div></div>";
     }
+
+    form?.addEventListener("reset", () => {
+      window.setTimeout(() => {
+        addedItems.splice(0, addedItems.length, ...initialItems.map((item) => ({ ...item })));
+        renderTable();
+      }, 0);
+    });
 
     container.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-remove-item]");
@@ -133,7 +143,7 @@
   // Also handles the Create modal which is server-rendered but may need re-init
   // if it was hidden and re-shown.
   window.listModalAfterLoad = (modal) => {
-    if (modal && (modal.id === "editModal" || modal.id === "createModal")) init();
+    if (modal && (modal.id === "editModal" || modal.id === "createModal")) init(modal);
   };
 
   if (document.readyState === "loading") {

@@ -81,7 +81,7 @@ $exportName = $slug . '-' . date('Y-m-d');
             <label class="report-filter">
                 <span><?= e(ReportService::filterLabel($name)) ?></span>
                 <select class="form-select" name="<?= e($name) ?>">
-                    <option value="">All</option>
+                    <option value=""></option>
                     <?php foreach (ReportService::filterOptions($name) as $ov => $ol): ?>
                         <option value="<?= e($ov) ?>" <?= (string) $ov === $value ? 'selected' : '' ?>><?= e($ol) ?></option>
                     <?php endforeach; ?>

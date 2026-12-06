@@ -5,7 +5,45 @@
     if (!btn) return;
 
     if (btn.dataset.reportAction === "print") {
-      window.print();
+      const title = document.title;
+      const timestamp = new Intl.DateTimeFormat("en-US", {
+        month: "numeric",
+        day: "numeric",
+        year: "2-digit",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(new Date());
+      const printStyle = document.createElement("style");
+      printStyle.textContent = `
+        @page {
+          @top-left-corner { content: none; }
+          @top-left { content: none; }
+          @top-center { content: none; }
+          @top-right { content: none; }
+          @top-right-corner { content: none; }
+          @bottom-left-corner { content: none; }
+          @bottom-left {
+            content: "${timestamp}";
+            color: #555;
+            font: 8pt Arial, sans-serif;
+          }
+          @bottom-center { content: none; }
+          @bottom-right {
+            content: counter(page) "/" counter(pages);
+            color: #555;
+            font: 8pt Arial, sans-serif;
+          }
+          @bottom-right-corner { content: none; }
+        }
+      `;
+      document.head.append(printStyle);
+      document.title = "";
+      try {
+        window.print();
+      } finally {
+        document.title = title;
+        printStyle.remove();
+      }
       return;
     }
 

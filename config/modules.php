@@ -71,7 +71,7 @@ return [
                     'size_capacity'   => ['label' => 'Size / capacity', 'type' => 'text', 'max' => 60, 'col' => 'col-md-4', 'help' => 'e.g. 3 GT, 28 ft, 500 m net.'],
                     'area_ha'         => ['label' => 'Area (ha)', 'type' => 'number', 'positive' => true, 'step' => '0.0001', 'col' => 'col-md-4', 'help' => 'Required for fishponds and aquaculture units.'],
                     'species'         => ['label' => 'Species', 'type' => 'select', 'options' => $fishSpecies, 'col' => 'col-md-4'],
-                    'status'          => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['operational' => 'Operational', 'idle' => 'Idle', 'damaged' => 'Damaged', 'retired' => 'Retired'], 'col' => 'col-md-4', 'default' => 'operational'],
+                    'status'          => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['operational' => 'Operational', 'idle' => 'Idle', 'damaged' => 'Damaged', 'retired' => 'Retired'], 'col' => 'col-md-4'],
                     'latitude'        => ['label' => 'Latitude', 'type' => 'number', 'step' => '0.0000001', 'col' => 'col-md-4', 'min' => -90, 'max_value' => 90],
                     'longitude'       => ['label' => 'Longitude', 'type' => 'number', 'step' => '0.0000001', 'col' => 'col-md-4', 'min' => -180, 'max_value' => 180],
                     'remarks'         => ['label' => 'Remarks', 'type' => 'textarea', 'col' => 'col-12'],
@@ -120,7 +120,7 @@ return [
                     'description'     => ['label' => 'Brand / model / serial', 'type' => 'text', 'max' => 150, 'col' => 'col-md-5'],
                     'quantity'        => ['label' => 'Quantity', 'type' => 'integer', 'required' => true, 'positive' => true, 'col' => 'col-md-3', 'default' => '1'],
                     'item_condition'  => ['label' => 'Condition', 'type' => 'select', 'required' => true, 'options' => [
-                        'good' => 'Good', 'fair' => 'Fair', 'needs_repair' => 'Needs repair', 'unserviceable' => 'Unserviceable'], 'col' => 'col-md-4', 'default' => 'good'],
+                        'good' => 'Good', 'fair' => 'Fair', 'needs_repair' => 'Needs repair', 'unserviceable' => 'Unserviceable'], 'col' => 'col-md-4'],
                     'ownership'       => ['label' => 'Held by', 'type' => 'select', 'required' => true, 'options' => [
                         'individual' => 'Individual farmer', 'organization' => 'Organization', 'lgu' => 'LGU / MAO'], 'col' => 'col-md-4'],
                     'barangay_id'     => ['label' => 'Barangay', 'type' => 'barangay', 'required' => true, 'col' => 'col-md-4'],
@@ -154,7 +154,7 @@ return [
                     'registering_agency' => ['label' => 'Registered with', 'type' => 'select', 'options' => ['CDA' => 'CDA', 'DOLE' => 'DOLE', 'SEC' => 'SEC', 'DA' => 'DA', 'LGU' => 'LGU'], 'col' => 'col-md-4'],
                     'date_established'   => ['label' => 'Date established', 'type' => 'date', 'not_future' => true, 'col' => 'col-md-4'],
                     'contact_no'         => ['label' => 'Contact number', 'type' => 'text', 'max' => 20, 'col' => 'col-md-4'],
-                    'status'             => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Active', 'inactive' => 'Inactive', 'dissolved' => 'Dissolved'], 'col' => 'col-md-4', 'default' => 'active'],
+                    'status'             => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Active', 'inactive' => 'Inactive', 'dissolved' => 'Dissolved'], 'col' => 'col-md-4'],
                     'members'            => ['label' => 'Members', 'type' => 'members', 'pivot' => ['table' => 'organization_members', 'fk' => 'organization_id'], 'col' => 'col-12',
                                              'help' => 'Pick from registered profiles. Hold Ctrl (Cmd on Mac) to select more than one.'],
                     'remarks'            => ['label' => 'Remarks', 'type' => 'textarea', 'col' => 'col-12'],
@@ -175,7 +175,6 @@ return [
         'title'    => 'Monitoring',
         'subtitle' => 'Production, damage and pest incidents, and trainings, linked to registered profiles and farms.',
         'path'     => '/monitoring',
-        'overview' => true,   // first tab: summary of all monitoring records
         'tabs'     => [
 
             'production' => [

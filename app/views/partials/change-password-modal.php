@@ -48,7 +48,6 @@
                     <label for="f_password" class="form-label">New Password <span class="text-danger">*</span></label>
                     <input type="password" class="form-control<?= errors('password') ? ' is-invalid' : '' ?>" 
                            id="f_password" name="password" required maxlength="72" autocomplete="new-password">
-                    <small class="form-text text-muted d-block mt-2">At least 8 characters</small>
                     <?php if (errors('password')): ?>
                         <div class="invalid-feedback d-block">
                             <?php foreach ((array) errors('password') as $err): ?>
@@ -72,7 +71,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="changePasswordCancel">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary" id="changePasswordClear">Clear</button>
                 <button type="submit" class="btn btn-primary">Change Password</button>
             </div>
         </form>
