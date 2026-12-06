@@ -1,6 +1,5 @@
-// Tabbed record modules (Resources, Monitoring): Add / View / Edit / Delete modals.
-// Record data for the current page comes from <script id="moduleRecords">, so
-// View and Edit open instantly without another request.
+
+
 (function () {
   const dataEl = document.getElementById("moduleRecords");
   const formEl = document.getElementById("recordFormModal");
@@ -17,7 +16,7 @@
   const singular = formEl.dataset.singular;
   let clearValues = null;
 
-  // Defaults rendered by the server for "Add" (and the failed-save values)
+
   const initial = new Map();
   form.querySelectorAll("input[name], select[name], textarea[name]").forEach((el) => {
     if (el.name === "_csrf") return;
@@ -184,6 +183,9 @@
     form.action = formEl.dataset.storeUrl;
     title.textContent = "Add " + singular;
     submit.textContent = "Save";
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, false);
+    }
     modal(formEl).show();
   }
 
@@ -196,6 +198,9 @@
     form.action = formEl.dataset.updateBase + id;
     title.textContent = "Edit " + singular;
     submit.textContent = "Save changes";
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, true);
+    }
     modal(formEl).show();
   }
 
@@ -293,7 +298,7 @@
     else if (moduleAction === "delete") openDelete(id);
   });
 
-  // Production: live yield preview (volume / area harvested)
+
   const yieldBox = form.querySelector("[data-yield-preview]");
   function updateYield() {
     if (!yieldBox) return;
@@ -313,18 +318,25 @@
   form.querySelector('[data-role="clear"]')?.addEventListener("click", () => {
     clearErrors();
     setValues(clearValues);
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, clearValues !== null);
+    }
   });
 
-  // Disable Save while submitting (prevents double entries)
+
   form.addEventListener("submit", () => {
     submit.disabled = true;
   });
 
-  // Reopen after a failed save: server rendered the values + errors already
+
   if (formEl.dataset.openOnLoad) {
     const editingId = formEl.dataset.editingId;
+    clearValues = editingId && records[editingId] ? records[editingId].values : null;
     title.textContent = (editingId ? "Edit " : "Add ") + singular;
     updateYield();
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, Boolean(editingId));
+    }
     modal(formEl).show();
     const params = new URLSearchParams(location.search);
     params.delete("form");

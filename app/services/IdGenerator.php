@@ -1,16 +1,6 @@
 <?php
-/**
- * Shared human-readable IDs, one sequence per prefix and year:
- *   Farming RSBSA ID      FRM-2026-00001
- *   Fishery RSBSA ID      FSH-2026-00001
- *   Fishery FishR ID      FIR-2026-00001
- *   Program ID            PRG-2026-001
- *   Assistance ID         AST-2026-00001
- *
- * Uses the id_sequences table with MySQL's LAST_INSERT_ID(expr) idiom, so two
- * users saving at the same moment can never receive the same number.
- * Store the result in a UNIQUE column next to the numeric primary key.
- */
+
+
 class IdGenerator
 {
     public static function farmingRsbsaId(): string

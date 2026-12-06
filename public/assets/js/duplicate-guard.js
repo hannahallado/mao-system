@@ -1,19 +1,5 @@
-/**
- * DuplicateGuard - checks a form for duplicates before it is saved and shows the warning modal.
- *
- * Usage (any screen):
- *   <form data-duplicate-check="/some/check-url"> ... </form>
- *   include partials/duplicate-modal.php and this script.
- *
- * The check URL receives the form data (POST + CSRF) and answers JSON:
- *   { level: 'clear' }                                    -> form is submitted
- *   { level: 'warning'|'blocked', title, message,
- *     matches: [{label, meta, reason, strength, url}],
- *     requires_reason, confirm_label, reason_label, reason_field, reason_min, match_action }
- * 'warning' lets the user continue by entering a reason (sent in the field named reason_field);
- * 'blocked' only lets them open the existing record. The server re-checks on save, so this is a
- * convenience layer, never the only protection.
- */
+
+
 (function () {
     'use strict';
 
@@ -27,16 +13,14 @@
         constructor(form, modalEl) {
             this.form = form;
             this.el = modalEl;
-            // One warning modal can serve several forms (Register + Edit on the
-            // Registry list), so share one Bootstrap instance and only let the
-            // form that opened the warning react to it
+
+
             this.modal = bootstrap.Modal.getOrCreateInstance(modalEl);
             this.payload = null;
             this.confirmed = false;
             this.q = (name) => modalEl.querySelector('[data-dup="' + name + '"]');
 
-            // Form inside a modal (e.g. Register Profile): Bootstrap can't stack
-            // modals, so the form's modal steps aside while the warning shows
+
             this.hostEl = form.closest('.modal');
             this.host = this.hostEl ? bootstrap.Modal.getOrCreateInstance(this.hostEl) : null;
             form.addEventListener('submit', (e) => this.onSubmit(e));
@@ -56,7 +40,7 @@
         }
 
         async onSubmit(e) {
-            if (this.confirmed) { return; }              // already resolved: let the browser submit
+            if (this.confirmed) { return; }
             e.preventDefault();
             this.setBusy(true);
             let payload;
@@ -71,7 +55,7 @@
                 if (!res.ok) { throw new Error('check failed'); }
                 payload = await res.json();
             } catch (err) {
-                this.submitNow();                          // server will validate and re-check anyway
+                this.submitNow();
                 return;
             }
             if (payload.level === 'clear') { this.submitNow(); return; }
@@ -162,8 +146,8 @@
         if (!modalEl) { return; }
         document.querySelectorAll('form[data-duplicate-check]').forEach((form) => {
             const guard = new DuplicateGuard(form, modalEl);
-            // Server-side fallback. With several forms on a page,
-            // window.__duplicateFor names the one it belongs to (data-duplicate-key).
+
+
             const forThisForm = !window.__duplicateFor || form.dataset.duplicateKey === window.__duplicateFor;
             if (window.__duplicatePayload && forThisForm) { guard.show(window.__duplicatePayload); }
         });

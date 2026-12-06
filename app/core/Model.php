@@ -1,31 +1,21 @@
 <?php
-/**
- * Base model with PDO helpers. Child classes set $table (and optionally the rest):
- *
- *   class Farmer extends Model {
- *       protected static string $table = 'farmers';
- *       protected static array $fillable = ['last_name', 'first_name', ...];
- *       protected static bool $softDeletes = true;
- *   }
- *
- * Table/column names come from code (never from user input) and are checked
- * against a strict pattern; all VALUES are bound parameters.
- */
+
+
 abstract class Model
 {
     protected static string $table = '';
     protected static string $pk = 'id';
     protected static array $fillable = [];
-    protected static bool $softDeletes = false;   // uses deleted_at
-    protected static bool $timestamps = true;     // created_at / updated_at
-    protected static bool $trackCreator = false;  // created_by (logged-in user)
+    protected static bool $softDeletes = false;
+    protected static bool $timestamps = true;
+    protected static bool $trackCreator = false;
 
     protected static function db(): PDO
     {
         return Database::connect();
     }
 
-    /** Run any prepared query. */
+
     public static function query(string $sql, array $params = []): PDOStatement
     {
         $stmt = self::db()->prepare($sql);
@@ -76,7 +66,7 @@ abstract class Model
         return self::raw($sql . ' ORDER BY ' . self::safeOrder($orderBy));
     }
 
-    /** Equality filters: Farmer::where(['barangay_id' => 3, 'status' => 'active']) */
+
     public static function where(array $conditions, string $orderBy = 'id DESC'): array
     {
         $parts  = [];
@@ -110,10 +100,7 @@ abstract class Model
         return (int) self::query($sql, $params)->fetchColumn();
     }
 
-    /**
-     * Paginated list. $where is a SQL fragment written in code with ? placeholders,
-     * e.g. paginate('barangay_id = ? AND status = ?', [$b, $s], $page, 'last_name ASC')
-     */
+
     public static function paginate(string $where = '', array $params = [], int $page = 1,
                                     string $orderBy = 'id DESC', ?int $perPage = null): array
     {
@@ -145,7 +132,7 @@ abstract class Model
         ];
     }
 
-    /** Insert only fillable columns; returns the new id. */
+
     public static function insert(array $data): int
     {
         $data = array_intersect_key($data, array_flip(static::$fillable));
@@ -173,7 +160,7 @@ abstract class Model
         return self::query($sql, [...array_values($data), $id])->rowCount() >= 0;
     }
 
-    /** Soft delete. The plan says records are never hard-deleted. */
+
     public static function archive(int|string $id): bool
     {
         if (!static::$softDeletes) {
@@ -189,7 +176,7 @@ abstract class Model
         return self::query($sql, [$id])->rowCount() > 0;
     }
 
-    /** Allow only "column [ASC|DESC]" so ORDER BY can't be abused. */
+
     private static function safeOrder(string $orderBy): string
     {
         if (!preg_match('/^[A-Za-z_][A-Za-z0-9_.]*(\s+(ASC|DESC))?(\s*,\s*[A-Za-z_][A-Za-z0-9_.]*(\s+(ASC|DESC))?)*$/i', $orderBy)) {

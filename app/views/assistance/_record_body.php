@@ -1,5 +1,5 @@
 <?php
-/** View modal body for one distribution record. Var: $r (AssistanceRecord::findFull row). */
+
 $qty = e(AssistanceRecord::qty($r));
 $total = $r['total_value'] !== null ? '₱ ' . number_format((float) $r['total_value'], 2) : null;
 ?>

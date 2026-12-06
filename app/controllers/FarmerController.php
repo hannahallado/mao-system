@@ -1,8 +1,8 @@
 <?php
-/** Process 1.0 - Profile/Livelihood Registry (refactored for separated profiles). */
+
 class FarmerController extends Controller
 {
-    /** Friendly names for validation messages. */
+
     private const LABELS = [
         'last_name' => 'Last name', 'first_name' => 'First name', 'middle_name' => 'Middle name',
         'contact_no' => 'Contact number', 'barangay_id' => 'Home barangay', 'address_detail' => 'Home address',
@@ -22,7 +22,6 @@ class FarmerController extends Controller
         'fishery_barangay_id', 'fishery_address_detail',
     ];
 
-    // ------------------------------------------------------------------ list
 
     public function index(): void
     {
@@ -34,10 +33,8 @@ class FarmerController extends Controller
         ];
         $result = Farmer::search($filters, (int) $this->input('page', 1));
 
-        // Register / View / Edit all happen in modals on this page.
-        // A modal opens on its own when asked (?register=1, ?edit={id}) or when
-        // the last save came back with validation errors or a duplicate warning.
-        $duplicate = $_SESSION['profile_duplicate'] ?? null;   // ['for' => 'register'|'edit', 'payload' => ...]
+
+        $duplicate = $_SESSION['profile_duplicate'] ?? null;
         unset($_SESSION['profile_duplicate']);
 
         $editId      = (string) $this->input('edit', '');
@@ -57,9 +54,7 @@ class FarmerController extends Controller
         ]);
     }
 
-    // ------------------------------------------------------------------ register
 
-    /** No separate page: open the register modal on the list. */
     public function create(): void
     {
         $this->redirect(self::REGISTER_URL);
@@ -67,7 +62,7 @@ class FarmerController extends Controller
 
     private const REGISTER_URL = '/farmers?register=1';
 
-    /** Import profiles from CSV/Excel JSON prepared in the browser. */
+
     public function importProfiles(): void
     {
         if (!$this->isAjax()) {
@@ -179,7 +174,7 @@ class FarmerController extends Controller
         $data  = $this->formData();
         $clean = $this->validate($data, $this->rules(null, (string) ($data['livelihood_type'] ?? '')), self::REGISTER_URL, self::LABELS);
 
-        // Server-side duplicate guard
+
         $reason = trim((string) $this->input('duplicate_override_reason', ''));
         $result = DuplicateProfileService::check($clean);
         if ($result['level'] !== 'clear' && ($result['level'] === 'blocked' || mb_strlen($reason) < 5)) {
@@ -208,7 +203,7 @@ class FarmerController extends Controller
         try {
             $profileId = Profile::insert($profileData);
 
-            // Create livelihood profiles based on livelihood_type
+
             $type = $clean['livelihood_type'] ?? 'farmer';
             if (in_array($type, ['farmer', 'both'])) {
                 FarmingProfile::insert([
@@ -265,16 +260,15 @@ class FarmerController extends Controller
         $this->json($result['level'] === 'clear' ? ['level' => 'clear'] : DuplicateProfileService::toPayload($result));
     }
 
-    // ------------------------------------------------------------------ view / edit
 
     public function show(string $id): void
     {
         $profile = $this->findOr404($id);
-        if ($this->isAjax()) {   // View modal on the Registry list
+        if ($this->isAjax()) {
             $this->view('farmers/_details', ['profile' => $profile + ['_modal' => true]], null);
             return;
         }
-        // Direct URL access: redirect to registry list (viewing happens in the modal)
+
         $this->redirect('/farmers');
     }
 
@@ -299,7 +293,7 @@ class FarmerController extends Controller
     public function edit(string $id): void
     {
         $profile = $this->findOr404($id);
-        if ($this->isAjax()) {   // Edit modal on the Registry list
+        if ($this->isAjax()) {
             $this->view('farmers/_edit_body', ['profile' => $profile, 'barangays' => Lookup::barangays()], null);
             return;
         }
@@ -308,7 +302,7 @@ class FarmerController extends Controller
 
     public function delete(string $id): void
     {
-        // Only agriculturists can delete
+
         if (!Auth::isAgriculturist()) {
             abort(403, 'Unauthorized. Only agriculturists can delete farmers/fisherfolk.');
         }
@@ -319,11 +313,11 @@ class FarmerController extends Controller
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
-            // Archive livelihoods first
+
             FarmingProfile::archive((int) $profile['id']);
             FisheryProfile::archive((int) $profile['id']);
-            
-            // Archive profile
+
+
             Profile::archive((int) $profile['id']);
 
             AuditService::log('archive', 'profiles', (int) $profile['id'], null, ['name' => $name], 'Profile deleted by user');
@@ -346,7 +340,7 @@ class FarmerController extends Controller
         ];
         $rules   = $this->rules((int) $profile['id'], (string) ($data['livelihood_type'] ?? ''))
             + ['status' => 'required|in:' . implode(',', array_keys(Profile::STATUSES))];
-        $back    = '/farmers?edit=' . $profile['id'];   // reopens the Edit modal on the list
+        $back    = '/farmers?edit=' . $profile['id'];
         $clean   = $this->validate($data, $rules, $back, self::LABELS);
 
         $reason = trim((string) $this->input('duplicate_override_reason', ''));
@@ -362,7 +356,7 @@ class FarmerController extends Controller
         $photoUpload = $this->validatedPhotoUpload($data, $back);
         $removePhoto = !$photoUpload && $this->input('remove_photo', '0') === '1';
 
-        // Update profile data
+
         $profileData = [];
         foreach (self::PROFILE_FIELDS as $col) {
             if (array_key_exists($col, $clean)) {
@@ -372,7 +366,7 @@ class FarmerController extends Controller
         $profileData['name_key'] = Profile::makeNameKey($clean['last_name'], $clean['first_name']);
         Profile::update((int) $profile['id'], $profileData);
 
-        // Update livelihoods
+
         $livelihoods = Profile::getLivelihoods((int) $profile['id']);
         $type = $clean['livelihood_type'] ?? 'farmer';
 
@@ -393,7 +387,7 @@ class FarmerController extends Controller
                 ]);
             }
         } elseif ($livelihoods['farming']) {
-            // Remove farming livelihood
+
             FarmingProfile::delete((int) $profile['id']);
         }
 
@@ -416,7 +410,7 @@ class FarmerController extends Controller
                 ]);
             }
         } elseif ($livelihoods['fishery']) {
-            // Remove fishery livelihood
+
             FisheryProfile::delete((int) $profile['id']);
         }
 
@@ -439,11 +433,10 @@ class FarmerController extends Controller
         $this->redirect('/farmers');
     }
 
-    // ------------------------------------------------------------------ helpers
 
     private function renderForm(string $mode, ?array $profile = null, ?array $duplicatePayload = null): void
     {
-        // Only the edit page uses this now; registering happens in the list's modal
+
         $name   = $profile ? Profile::fullName($profile) : null;
         $title  = 'Edit Profile';
         $crumbs = [['Home', '/home'], ['Registry', '/farmers'], [$name, '/farmers/' . $profile['id']], [$title, null]];
@@ -593,7 +586,7 @@ class FarmerController extends Controller
         return null;
     }
 
-    /** Profile + livelihood details, or null if it doesn't exist. */
+
     private function loadProfile(int $id): ?array
     {
         $profile = Profile::withBarangay($id);
@@ -623,7 +616,7 @@ class FarmerController extends Controller
             : ($barangays[(int) $profile['fishery_barangay_id']] ?? null);
         $profile['fishery_address_detail'] = $livelihoods['fishery']['fishery_address_detail'] ?? null;
 
-        // Fields the shared form reads (they were missing, so Edit showed them blank)
+
         $profile['rsbsa_no'] = $profile['farming_rsbsa'] ?? $profile['fishery_rsbsa'];
         $profile['livelihood_type'] = match (true) {
             $profile['has_farming'] && $profile['has_fishery'] => 'both',
@@ -635,7 +628,7 @@ class FarmerController extends Controller
         return $profile;
     }
 
-    /** Submitted profile fields with whitespace tidied. */
+
     private function formData(): array
     {
         $allFields = array_merge(self::PROFILE_FIELDS, self::LIVELIHOOD_FIELDS);

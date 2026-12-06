@@ -1,5 +1,5 @@
 <?php
-/** Farming livelihood profile. */
+
 class FarmingProfile extends Model
 {
     protected static string $table = 'farming_profiles';
@@ -11,9 +11,7 @@ class FarmingProfile extends Model
 
     public const STATUSES = ['active' => 'Active', 'inactive' => 'Inactive', 'transferred' => 'Transferred', 'deceased' => 'Deceased'];
 
-    /**
-     * Get the associated profile.
-     */
+
     public static function withProfile(int $id): ?array
     {
         return self::rawOne(
@@ -29,9 +27,7 @@ class FarmingProfile extends Model
         );
     }
 
-    /**
-     * Create a farming profile for an existing profile (custom insert to handle id as FK).
-     */
+
     public static function insert(array $data): int
     {
         $cols = ['id', 'rsbsa_no', 'farm_barangay_id', 'farm_address_detail', 'status'];
@@ -57,9 +53,7 @@ class FarmingProfile extends Model
         return (int) $data['id'];
     }
 
-    /**
-     * Update a farming profile.
-     */
+
     public static function update(int|string $id, array $data): bool
     {
         $updates = [];
@@ -81,9 +75,7 @@ class FarmingProfile extends Model
         return self::query($sql, $params)->rowCount() >= 0;
     }
 
-    /**
-     * Create or update a farming profile for an existing profile.
-     */
+
     public static function upsert(int $profileId, array $data): int
     {
         $existing = self::rawOne(

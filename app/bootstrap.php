@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Shared bootstrap: constants, helpers, config, autoloader, error handling.
- * Used by public/index.php and tests/route_check.php.
- */
+
 defined('BASE_PATH') || define('BASE_PATH', dirname(__DIR__));
 defined('APP_PATH') || define('APP_PATH', BASE_PATH . '/app');
 

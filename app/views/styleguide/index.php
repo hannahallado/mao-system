@@ -9,7 +9,7 @@
     </div>
 </div>
 
-<!-- stat row -->
+
 <div class="card mb-3">
     <div class="card-body">
         <div class="row g-3">
@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<!-- filter bar + table -->
+
 <div class="filter-bar">
     <input class="form-control" placeholder="Search name, ID or RSBSA no.">
     <select class="form-select"><option value=""></option><option value="1">Brgy. Alijis</option></select>
@@ -88,7 +88,7 @@
     </div>
 </div>
 
-<!-- warning modal pattern -->
+
 <div class="modal fade confirmation-modal" id="dupModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
         <div class="modal-header"><h5 class="modal-title">Possible Duplicate Found</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>

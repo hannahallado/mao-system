@@ -1,22 +1,5 @@
 <?php
-/**
- * Record modules: one page per module, one tab per record type.
- * ModuleController + RecordModule + views/modules/index.php render and save
- * every tab from this config, so adding a field means adding a line here
- * (and the column in database/schema_modules.sql).
- *
- * Tab keys:
- *   table      database table (soft deletes via deleted_at)
- *   label      tab label            singular  used in "Add Farm", messages
- *   icon       Bootstrap icon       sector    technician write restriction (crops|livestock_poultry|fisheries|null)
- *   fields     name => [label, type, required?, options?, col?, help?, max?, step?, list?]
- *              types: text, textarea, number, integer, date, month, select,
- *                     barangay, profile, farm, organization, members (many profiles)
- *   list       columns shown in the table (field names, or 'computed:<key>')
- *   search     columns matched by the search box ('profile_id' searches the name)
- *   filters    field names shown as filter dropdowns (select/barangay types)
- *   order      ORDER BY for the list (columns of the table)
- */
+
 
 $commodities = [
     'rice' => 'Rice', 'corn' => 'Corn', 'sugarcane' => 'Sugarcane', 'coconut' => 'Coconut',
@@ -27,9 +10,7 @@ $fishSpecies = ['Bangus' => 'Bangus', 'Tilapia' => 'Tilapia', 'Shrimp' => 'Shrim
 
 return [
 
-    // ======================================================================
-    // 2.0 Record Agricultural Resources (D2), with farm/fishery location (D3)
-    // ======================================================================
+
     'resources' => [
         'title'    => 'Resources',
         'subtitle' => 'Farms, fishery assets, livestock, equipment and organizations linked to registered profiles.',
@@ -131,7 +112,7 @@ return [
                     'remarks'         => ['label' => 'Remarks', 'type' => 'textarea', 'col' => 'col-12'],
                 ],
                 'sections' => ['equipment_type' => 'Equipment', 'ownership' => 'Held by', 'date_acquired' => 'Acquisition', 'remarks' => 'Notes'],
-                // A farmer OR an organization holds it, never both (LGU-held: neither)
+
                 'rules'   => [
                     'required_if'  => ['profile_id' => ['ownership', ['individual']], 'organization_id' => ['ownership', ['organization']]],
                     'blank_unless' => ['profile_id' => ['ownership', ['individual']], 'organization_id' => ['ownership', ['organization']]],
@@ -168,9 +149,7 @@ return [
         ],
     ],
 
-    // ======================================================================
-    // 4.0 Monitor Agricultural Activities (D4)
-    // ======================================================================
+
     'monitoring' => [
         'title'    => 'Monitoring',
         'subtitle' => 'Production, damage and pest incidents, and trainings, linked to registered profiles and farms.',
@@ -201,7 +180,7 @@ return [
                 'search'  => ['profile_id', 'monitored_by'],
                 'filters' => ['barangay_id', 'commodity', 'season'],
                 'order'   => 'period_month DESC, period_half DESC, id DESC',
-                'yield_preview' => true,   // live "Yield: x per ha" under the form
+                'yield_preview' => true,
             ],
 
             'damage' => [

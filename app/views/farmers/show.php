@@ -1,5 +1,5 @@
 <?php
-/** Full profile page (direct links, e.g. from duplicate warnings or programs). The Registry list shows the same details in a modal. */
+
 $id = (int) $profile['id'];
 ?>
 <?= Ui::pageHead(Profile::fullName($profile),

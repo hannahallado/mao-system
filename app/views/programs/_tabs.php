@@ -1,5 +1,5 @@
 <?php
-/** Tab bar shared by the Programs pages. Var: $active = 'programs' | 'distribution' */
+
 $tabs = [
     'programs'     => ['Programs', '/programs', 'clipboard-data'],
     'distribution' => ['Distribution', '/assistance', 'box-seam'],

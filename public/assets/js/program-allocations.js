@@ -1,6 +1,5 @@
-// Assistance-items builder for the Program form (create page and Edit modal).
-// The form markup ships the data as JSON in <script type="application/json">
-// tags (see programs/_form.php); this wires the Add / Remove buttons.
+
+
 (function () {
   function showAlert(message) {
     const modal = document.createElement("div");
@@ -49,7 +48,7 @@
 
     const addedItems = [];
 
-    // Seed from stored allocations (edit) or nothing (create)
+
     const existing = parseJson(form, "program_allocations_data") || {};
     const types = parseJson(form, "program_assistance_types") || {};
     Object.keys(existing).forEach((unit) => {
@@ -69,6 +68,7 @@
     function renderTable() {
       if (addedItems.length === 0) {
         container.innerHTML = '<p class="text-muted small">No items added yet</p>';
+        form?.dispatchEvent(new Event("input", { bubbles: true }));
         return;
       }
       let html =
@@ -94,6 +94,7 @@
           </tr>`;
       });
       container.innerHTML = html + "</tbody></table></div></div>";
+      form?.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
     form?.addEventListener("reset", () => {
@@ -139,9 +140,7 @@
 
   window.initProgramAllocationForm = init;
 
-  // Called by list-modals.js after an Edit modal body (with this form) is injected.
-  // Also handles the Create modal which is server-rendered but may need re-init
-  // if it was hidden and re-shown.
+
   window.listModalAfterLoad = (modal) => {
     if (modal && (modal.id === "editModal" || modal.id === "createModal")) init(modal);
   };

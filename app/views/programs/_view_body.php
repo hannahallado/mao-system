@@ -1,6 +1,6 @@
 <?php
-/** View modal body (loaded by list-modals.js from /programs/{id}).
- *  Vars: $program, $beneficiaries (counts), $distributions (recent). */
+
+
 $id      = (int) $program['id'];
 $target  = $program['target_beneficiaries'] !== null ? (int) $program['target_beneficiaries'] : null;
 $served  = (int) $program['served_count'];

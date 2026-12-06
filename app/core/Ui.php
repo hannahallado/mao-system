@@ -1,22 +1,9 @@
 <?php
-/**
- * Reusable UI builders. Every list / form / detail screen in AgriMap should be
- * assembled from these so all screens look and behave the same.
- *
- *   Ui::pageHead($title, $subtitle, $actionsHtml)
- *   Ui::filterBar($action, $fields, $values)        GET filters (search + selects)
- *   Ui::dataTable($columns, $rows, $options)        table inside the standard wrapper
- *   Ui::pagination($page, $path, $query)            "Showing x-y of n" + pager
- *   Ui::emptyState($title, $message, $actionHtml)
- *   Ui::badge($text, $type) / Ui::statusBadge($status)
- *   Ui::input() / Ui::select() / Ui::textarea()    form fields with label + error + old input
- *   Ui::section($title, $innerHtml)                 titled form section
- *
- * All text passed in is escaped here. Only values documented as "HTML" are inserted raw.
- */
+
+
 class Ui
 {
-    /** status/value => badge colour. Add your own statuses here once, used everywhere. */
+
     private const STATUS_TYPES = [
         'active' => 'success', 'approved' => 'success', 'served' => 'success', 'completed' => 'success', 'ongoing' => 'info',
         'inactive' => 'muted', 'planned' => 'muted', 'identified' => 'muted', 'archived' => 'muted',
@@ -35,7 +22,7 @@ class Ui
         return self::badge($label ?? ucfirst($status), $type);
     }
 
-    /** $actionsHtml is HTML (buttons/links built by the caller). */
+
     public static function pageHead(string $title, ?string $subtitle = null, string $actionsHtml = ''): string
     {
         $html  = '<div class="page-head"><div><h1>' . e($title) . '</h1>';
@@ -53,11 +40,7 @@ class Ui
             . '</div>';
     }
 
-    /**
-     * Card header with title on the left and optional action buttons on the right.
-     * Sits above a filter-bar + table-wrap so they all read as one card.
-     *   Ui::tableCardHeader('Registry records', $actionsHtml)
-     */
+
     public static function tableCardHeader(string $title, string $actionsHtml = ''): string
     {
         return '<div class="table-card-header">'
@@ -66,12 +49,7 @@ class Ui
             . '</div>';
     }
 
-    /**
-     * Filter bar (GET form). $fields:
-     *   ['type' => 'search', 'name' => 'q', 'placeholder' => '...']
-     *   ['type' => 'select', 'name' => 'barangay_id', 'all' => 'All barangays', 'options' => [value => label]]
-     * Selects submit automatically on change; the search box submits on Enter.
-     */
+
     public static function filterBar(string $action, array $fields, array $values = []): string
     {
         $html = '<form method="get" action="' . e(url($action)) . '" class="filter-bar" data-auto-submit role="search">';
@@ -102,13 +80,7 @@ class Ui
         return $html . '</form>';
     }
 
-    /**
-     * Standard table. $columns: list of
-     *   ['label' => 'Name', 'key' => 'name']                         plain (escaped) value
-     *   ['label' => 'Status', 'render' => fn(array $row) => HTML]    custom cell; return HTML-safe string
-     *   optional: 'class' => 'num' | 'table-actions'
-     * $options: 'empty' => HTML to show when there are no rows.
-     */
+
     public static function dataTable(array $columns, array $rows, array $options = []): string
     {
         if (!$rows) {
@@ -130,13 +102,7 @@ class Ui
         return $html . '</tbody></table></div></div>';
     }
 
-    /**
-     * One table action: a compact icon button whose short label slides out on
-     * hover / keyboard focus (.btn-icon-action in style.css).
-     * $attrs: 'href' => makes a link; otherwise a <button> ('type' defaults to
-     * 'button'); 'danger' => true for red; 'aria' => full accessible name
-     * (e.g. "Edit Juan Dela Cruz"); any other attributes are added as given.
-     */
+
     public static function action(string $label, string $icon, array $attrs = []): string
     {
         $danger = !empty($attrs['danger']);
@@ -153,13 +119,13 @@ class Ui
         return $html . '><i class="bi bi-' . e($icon) . '" aria-hidden="true"></i><span class="btn-label">' . e($label) . '</span></' . $tag . '>';
     }
 
-    /** Wraps table actions (HTML from action(), or forms holding one) in the shared row. */
+
     public static function actions(string ...$items): string
     {
         return '<div class="row-actions">' . implode('', array_filter($items, fn ($i) => $i !== '')) . '</div>';
     }
 
-    /** $page = ['total','page','pages','per_page'] as returned by the model search/paginate methods. */
+
     public static function pagination(array $page, string $path, array $query = []): string
     {
         if ($page['total'] === 0) {
@@ -172,10 +138,10 @@ class Ui
 
         $html  = '<div class="list-footer">';
 
-        // Left: record count
+
         $html .= '<span class="list-footer-count">Showing ' . $from . '&ndash;' . $to . ' of ' . number_format($page['total']) . ' record' . ($page['total'] !== 1 ? 's' : '') . '</span>';
 
-        // Right: ‹ Previous | Page X of Y | Next ›
+
         $html .= '<nav class="page-nav" aria-label="Pagination">';
         $html .= '<a class="page-nav-btn' . ($page['page'] <= 1 ? ' disabled' : '') . '"'
                . ($page['page'] > 1 ? ' href="' . $link($page['page'] - 1) . '"' : '')
@@ -193,7 +159,6 @@ class Ui
         return $html . '</div>';
     }
 
-    // ------------------------------------------------------------------ forms
 
     private static function fieldWrap(string $col, string $inner): string
     {
@@ -214,10 +179,7 @@ class Ui
             : '';
     }
 
-    /**
-     * Text-like input. $o: value, type, required, placeholder, help, readonly, maxlength, col (grid class), inputmode
-     * Shows the previously submitted value (old input) first, then $o['value'].
-     */
+
     public static function input(string $name, string $label, array $o = []): string
     {
         $value = old($name, $o['value'] ?? '');
@@ -240,26 +202,26 @@ class Ui
             self::label($name, $label, !empty($o['required'])) . $in . self::feedback($name));
     }
 
-    /** $options: [value => label]. Single selects start blank; empty option entries are omitted. */
+
     public static function select(string $name, string $label, array $options, array $o = []): string
     {
-        // Handle both single and multiple select
+
         $isMultiple = !empty($o['multiple']);
         $fieldName = $isMultiple ? $name : $name;
         $value = old($fieldName, $o['value'] ?? '');
-        
-        // Convert single value to array for consistent handling
+
+
         if (!is_array($value)) {
             $value = $value !== '' ? [(string) $value] : [];
         }
-        
+
         $cls   = 'form-select' . (errors($fieldName) ? ' is-invalid' : '');
         $in    = '<select class="' . $cls . '" id="f_' . e($fieldName) . '" name="' . e($fieldName) . '"' . ($isMultiple ? ' multiple' : '') . '>';
-        
+
         if (!$isMultiple) {
             $in .= '<option value=""></option>';
         }
-        
+
         foreach ($options as $v => $text) {
             if ((string) $v === '') {
                 continue;
@@ -323,7 +285,7 @@ class Ui
             . '" aria-hidden="true"></i><span>' . e($title) . '</span></span>';
     }
 
-    /** Titled form section. $innerHtml = concatenated Ui::input()/select() output (they are grid columns). */
+
     public static function section(string $title, string $innerHtml, ?string $hint = null): string
     {
         return '<section class="form-section"><div class="form-section-title">' . self::sectionHeading($title) . '</div>'
@@ -331,7 +293,7 @@ class Ui
             . '<div class="row g-3">' . $innerHtml . '</div></section>';
     }
 
-    /** Label/value pairs for detail pages: $pairs = [label => value-or-HTML-callable]. Plain values are escaped. */
+
     public static function detailList(array $pairs): string
     {
         $html = '<dl class="detail-list">';

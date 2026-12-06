@@ -1,5 +1,5 @@
 <?php
-/** Shared by create.php and edit.php. Vars: $profile (stored values or []), $mode, $barangays */
+
 $v = fn (string $k) => $profile[$k] ?? '';
 $selectedLivelihood = (string) old('livelihood_type', $v('livelihood_type'));
 $showFarmAddress    = in_array($selectedLivelihood, ['farmer', 'both'], true);
@@ -10,7 +10,7 @@ $photoRemoved       = $mode === 'edit' && (string) old('remove_photo', '0') === 
 $hasPhoto           = $mode === 'edit' && !empty($profile['photo_url']) && !$photoRemoved;
 ?>
 
-<?php /* ── Row 1: photo box + Personal Information ── */ ?>
+<?php                                                             ?>
 <div class="reg-top-row">
 
     <div class="reg-photo-col">
@@ -51,7 +51,7 @@ $hasPhoto           = $mode === 'edit' && !empty($profile['photo_url']) && !$pho
 
 </div>
 
-<?php /* ── Remaining sections: full width ── */ ?>
+<?php                                                    ?>
 
 <div class="reg-section">
     <div class="reg-section-head"><?= Ui::sectionHeading('Home Address') ?></div>

@@ -1,8 +1,5 @@
-// Generic list-page modals (View / Edit / Delete), same pattern as the Registry.
-// The page markup provides #viewModal, #editModal, #deleteModal (any subset)
-// and row buttons carrying data-action / data-name / data-url attributes.
-// View and Edit bodies are fetched from the server with X-Requested-With so
-// controllers can return just the modal body.
+
+
 (function () {
   const viewEl = document.getElementById("viewModal");
   const editEl = document.getElementById("editModal");
@@ -21,7 +18,7 @@
         credentials: "same-origin",
       });
       if (res.redirected) {
-        window.location.href = res.url;   // logged out meanwhile
+        window.location.href = res.url;
         return false;
       }
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -34,7 +31,7 @@
     }
   }
 
-  // ---- View
+
   function openView(btn) {
     if (!viewEl) return;
     viewEl.querySelector('[data-role="title"]').textContent = btn.dataset.name || "";
@@ -49,7 +46,7 @@
     });
   }
 
-  // "Edit" button inside the View modal: switch to the Edit modal
+
   if (viewEl) {
     viewEl.addEventListener("click", (e) => {
       if (!e.target.closest('[data-role="edit"]')) return;
@@ -63,7 +60,7 @@
     });
   }
 
-  // ---- Edit
+
   function openEdit(name, editUrl, updateUrl) {
     if (!editEl || !editUrl) return;
     const form = editEl.querySelector("form");
@@ -72,15 +69,18 @@
     const title = editEl.querySelector('[data-role="title"]');
     if (title) title.textContent = name || "";
     const submit = form.querySelector('[type="submit"]');
-    if (submit) submit.disabled = true;   // until the body has loaded
+    if (submit) submit.disabled = true;
     modal(editEl).show();
     load(editUrl, editEl.querySelector('[data-role="body"]')).then((ok) => {
       if (submit) submit.disabled = !ok;
       if (ok && window.listModalAfterLoad) window.listModalAfterLoad(editEl);
+      if (ok && window.setModalSaveChangesTracking) {
+        window.setModalSaveChangesTracking(form, true);
+      }
     });
   }
 
-  // ---- Delete
+
   function openDelete(btn) {
     if (!deleteEl) return;
     deleteEl.querySelector('[data-role="name"]').textContent = btn.dataset.name || "";
@@ -97,7 +97,7 @@
     else if (action === "delete") openDelete(btn);
   });
 
-  // Reopen after a failed save (?edit={id} / ?create=1)
+
   const params = new URLSearchParams(location.search);
   let stripped = false;
   if (params.has("edit")) { params.delete("edit"); stripped = true; }
@@ -107,6 +107,23 @@
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
   [viewEl, editEl, deleteEl].forEach((el) => {
-    if (el && el.dataset.openOnLoad) modal(el).show();
+    if (el && el.dataset.openOnLoad) {
+      if (el === editEl && window.setModalSaveChangesTracking) {
+        const form = el.querySelector("form");
+        const submit = form?.querySelector('[type="submit"]');
+        if (submit) submit.disabled = true;
+
+        const initializeEditForm = () => {
+          if (window.listModalAfterLoad) window.listModalAfterLoad(el);
+          window.setModalSaveChangesTracking(form, true);
+        };
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initializeEditForm, { once: true });
+        } else {
+          initializeEditForm();
+        }
+      }
+      modal(el).show();
+    }
   });
 })();

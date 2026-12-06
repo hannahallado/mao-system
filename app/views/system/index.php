@@ -1,5 +1,5 @@
 <?php
-/** System page (Municipal Agriculturist only). Vars from SystemController::index(). */
+
 $tabUrl = fn (string $key, array $q = []) => url('/system?' . http_build_query(['tab' => $key] + $q));
 $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user-action="add"><i class="bi bi-person-plus" aria-hidden="true"></i> Add User</button>';
 ?>
@@ -17,18 +17,18 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
     $editing = $editId ? array_values(array_filter($users, fn ($u) => (int) $u['id'] === $editId))[0] ?? null : null;
     $userData = [];
     foreach ($users as $u) {
-        // Use sectors from controller's pre-fetched userSectors data
+
         $userSectorIds = $userSectors[$u['id']] ?? [];
         $userData[$u['id']] = [
-            'full_name' => $u['full_name'], 
-            'username' => $u['username'], 
-            'role' => $u['role'], 
+            'full_name' => $u['full_name'],
+            'username' => $u['username'],
+            'role' => $u['role'],
             'email' => $u['email'] ?? '',
             'sectors' => $userSectorIds,
         ];
     }
-    
-    // Build sector lookup map (id => name)
+
+
     $sectorLookup = [];
     $allSectors = Model::raw('SELECT id, name FROM sectors WHERE is_active = 1');
     foreach ($allSectors as $s) {

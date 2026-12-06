@@ -1,5 +1,5 @@
 <?php
-/** Beneficiary master list: profiles assigned to a program. */
+
 class ProgramBeneficiary extends Model
 {
     protected static string $table = 'program_beneficiaries';
@@ -7,10 +7,10 @@ class ProgramBeneficiary extends Model
     protected static array $fillable = ['program_id', 'profile_id', 'status', 'remarks'];
 
     public const STATUSES = ['identified' => 'Identified', 'validated' => 'Validated', 'approved' => 'Approved', 'served' => 'Served', 'removed' => 'Removed'];
-    /** Statuses a user may set by hand ('served' is set automatically when assistance is recorded). */
+
     public const MANUAL_STATUSES = ['identified' => 'Identified', 'validated' => 'Validated', 'approved' => 'Approved'];
 
-    /** SQL fragment: profile + barangay + livelihood columns used by every person list in 5.0. */
+
     private const PERSON = 'p.last_name, p.first_name, p.middle_name, p.suffix, p.status AS profile_status, b.name AS barangay_name,
         fp.id IS NOT NULL AS has_farming, fsp.id IS NOT NULL AS has_fishery, fp.rsbsa_no AS farming_rsbsa, fsp.fishr_no';
     private const PERSON_JOINS = 'JOIN profiles p ON p.id = pb.profile_id
@@ -18,7 +18,7 @@ class ProgramBeneficiary extends Model
         LEFT JOIN farming_profiles fp ON fp.id = p.id AND fp.deleted_at IS NULL
         LEFT JOIN fishery_profiles fsp ON fsp.id = p.id AND fsp.deleted_at IS NULL';
 
-    /** Master list for one program (removed rows excluded), with how many times each person was assisted. */
+
     public static function forProgram(int $programId): array
     {
         return self::raw(
@@ -31,7 +31,7 @@ class ProgramBeneficiary extends Model
         );
     }
 
-    /** One beneficiary row with program and person (used when recording a distribution). */
+
     public static function detail(int|string $id): ?array
     {
         return self::rawOne(
@@ -42,7 +42,7 @@ class ProgramBeneficiary extends Model
         );
     }
 
-    /** Active registered profiles NOT already on the program, matching a search text (the "add from profiles" picker). */
+
     public static function searchEligible(int $programId, string $q, int $limit = 10): array
     {
         $like = '%' . addcslashes($q, '%_\\') . '%';
@@ -67,7 +67,7 @@ class ProgramBeneficiary extends Model
         return self::rawOne('SELECT * FROM program_beneficiaries WHERE program_id = ? AND profile_id = ? LIMIT 1', [$programId, $profileId]);
     }
 
-    /** Plain-text registry numbers for a person row: "RSBSA 06-45-... / FishR FR-...". */
+
     public static function registryLabel(array $row): string
     {
         $bits = [];
@@ -80,7 +80,7 @@ class ProgramBeneficiary extends Model
         return implode(' / ', $bits);
     }
 
-    /** Farmer / Fisherfolk badges (HTML-safe). */
+
     public static function livelihoodBadges(array $row): string
     {
         $badges = [];

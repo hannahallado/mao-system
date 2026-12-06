@@ -89,7 +89,7 @@ foreach (errors() as $fieldErrors) {
       </a>
       <a href="#Services">
         Services
-        <span class="inline-preview"> 
+        <span class="inline-preview">
           <img src="<?= asset('img/11-upscaled.jpg') ?>" alt="VIP preview">
         </span>
       </a>
@@ -125,7 +125,7 @@ foreach (errors() as $fieldErrors) {
         src="<?= asset('img/1-upscaled.jpg') ?>"
         alt="Farm and community"
         class="card-image"/>
-      
+
       <div class="card-content">
         <h4>Visit MAO for your records.</h4>
       </div>
@@ -136,12 +136,12 @@ foreach (errors() as $fieldErrors) {
 
     <div class="marquee">
       <p class="marquee-text">
-        Secures agricultural information. 
+        Secures agricultural information.
         <br /> Transparent records.
         <br /> For our farmers and fisherfolk.
       </p>
     </div>
-     
+
     <div class="login">
     <a href="#" class="login-btn" onclick="openLoginModal()">
       <i class="fa-solid fa-user"></i>
@@ -149,7 +149,7 @@ foreach (errors() as $fieldErrors) {
     </a>
   </div>
 
-  <!-- Green curtain shown while logging in; the dashboard fades in from the same color -->
+
   <div class="login-curtain" aria-hidden="true"></div>
 
   <div class="modal-overlay<?= ($showSplash ?? true) ? '' : ' is-autoopen' ?>" id="loginModal">
@@ -172,8 +172,8 @@ foreach (errors() as $fieldErrors) {
             <div class="login-alert login-alert-<?= e($m['type']) ?>" role="alert"><?= e($m['message']) ?></div>
           <?php endforeach; ?>
 
-          <label for="adminUsername">Username</label>
-          <input type="text" id="adminUsername" name="username" autocomplete="username" placeholder="Enter username" value="<?= e(old('username')) ?>" required />
+          <label for="loginIdentifier">Email or username</label>
+          <input type="text" id="loginIdentifier" name="identifier" autocomplete="username" placeholder="Enter email or username" value="<?= e(old('identifier', old('email', old('username')))) ?>" required />
 
           <label for="adminPassword">Password</label>
           <div class="password-field-wrap" style="position:relative;">
@@ -289,7 +289,7 @@ foreach (errors() as $fieldErrors) {
       <span class="ib-left">One registry for every<br> farmer and fisherfolk</span>
       <span class="ib-right">Every farmer and fisherfolk in the municipality is recorded in one organized registry, so no one is left behind.</span>
     </div>
-    
+
     <div class="ib-row" data-img="<?= asset('img/7-upscaled.jpg') ?>">
       <span class="ib-left">Complete agricultural records</span>
       <span class="ib-right">Crop, livestock, and fishery data kept organized, with production monitored season after season.</span>
@@ -311,7 +311,7 @@ foreach (errors() as $fieldErrors) {
     </div>
 
   </div>
-  
+
   <div class="ib-cursor-follower" id="cursorFollower">
     <img src="" alt="Preview" id="followerImg">
   </div>
@@ -325,7 +325,7 @@ foreach (errors() as $fieldErrors) {
       <p class="split-desc">
         Whether you're a farmer, a fisherfolk, or a resident, a shared information system is a chance to work together. An open public service accessible to all generations.
       </p>
-      
+
       <div class="split-features">
         <div class="feature-item">
           <i data-lucide="home" class="feature-icon"></i>
@@ -350,7 +350,7 @@ foreach (errors() as $fieldErrors) {
       <p class="split-desc">
         From farm plots to fishing grounds, we make sure every record is complete, current, and easy to find. MAO focuses on a system that feels welcoming and helpful for everyone who uses it, so agricultural information is always dependable.
       </p>
-      
+
       <div class="split-features">
         <div class="feature-item">
           <i data-lucide="sparkles" class="feature-icon"></i>
@@ -470,7 +470,7 @@ foreach (errors() as $fieldErrors) {
     <p class="faq-preview-hint">Scroll to show more FAQs</p>
   </div>
 </section>
-  
+
 <footer class="footer-cta-wrapper" id="Contact">
 
   <div class="curved-footer">
@@ -563,4 +563,4 @@ foreach (errors() as $fieldErrors) {
 </script>
 <script src="<?= asset('js/landing.js') ?>"></script>
 </body>
-</html> 
+</html>

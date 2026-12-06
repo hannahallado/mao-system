@@ -1,7 +1,6 @@
 <?php
-/** Distribution form fields, shared by the full create page and the Create/Edit
- *  modals on the distribution list. Vars: $programs, $programId, $beneficiaryId,
- *  $beneficiaries, $types, $typeUnits, $record (edit mode: stored values). */
+
+
 $today     = date('Y-m-d');
 $editing   = !empty($record);
 $rec       = fn (string $k) => $editing ? ($record[$k] ?? '') : '';
@@ -43,5 +42,5 @@ $programSelected = $editing
   . Ui::input('unit_value', 'Value per unit (PHP)', ['value' => $rec('unit_value'), 'col' => 'col-md-4', 'inputmode' => 'decimal', 'placeholder' => '0.00', 'help' => 'Optional. Used to compute the total value.'])
 ) ?>
 
-<?php /* JSON data blob read by assistance-form.js; application/json is never executed. */ ?>
+<?php                                                                                      ?>
 <script type="application/json" id="assistance_types_data"><?= json_encode($typeUnits, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

@@ -21,7 +21,7 @@ $readsReady    = NotificationService::readsReady();
     </div>
 
     <div class="app-header-right">
-        <!-- Notifications: registrations, assistance, programs/activities, reports and reminders -->
+
         <div class="dropdown">
             <button type="button" class="notif-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
                     aria-label="Notifications<?= $unread ? ' (' . $unread . ' unread)' : '' ?>">
@@ -78,13 +78,13 @@ $readsReady    = NotificationService::readsReady();
     </div>
 </header>
 
-<!-- Logout confirmation (opened from the sidebar) -->
+
 <div class="modal fade logout-modal" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="logoutModalTitle">Log Out</h5>
-                <!-- Same X as the landing page login modal -->
+
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span>
                     <span class="bar"></span>

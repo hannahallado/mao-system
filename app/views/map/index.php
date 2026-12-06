@@ -1,7 +1,7 @@
 <?php
 $kindLabels = ['farms' => 'Farms', 'fishery' => 'Fishery', 'livestock' => 'Livestock', 'equipment' => 'Equipment'];
 
-// Count mapped features per kind
+
 $counts = ['farms' => 0, 'fishery' => 0, 'livestock' => 0, 'equipment' => 0];
 $mappedFeatures = [];
 foreach ($features as $f) {
@@ -24,10 +24,10 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 
 <div class="map-layout">
 
-    <!-- ── Left sidebar: location list ───────────────────────────────── -->
+
     <aside class="map-sidebar no-print">
 
-        <!-- Selected location detail -->
+
         <div class="map-selected-detail" id="mapSelectedDetail" aria-hidden="true" inert>
             <div class="map-selected-detail-inner">
                 <div class="map-selected-detail-head">
@@ -51,7 +51,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             </div>
         </div>
 
-        <!-- Count + list -->
+
         <div class="map-sidebar-head">
             <h2 class="map-sidebar-title">Locations</h2>
             <span class="map-sidebar-count" id="mapSidebarCount"
@@ -79,15 +79,15 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
         </ul>
     </aside>
 
-    <!-- ── Right panel: toolbar + map ───────────────────────────────── -->
+
     <div class="map-panel">
 
-        <!-- Panel header -->
+
         <header class="report-card-head">
             <h2 class="report-card-title">Agricultural Resource Map</h2>
         </header>
 
-        <!-- Toolbar -->
+
         <div class="reports-filter-bar no-print">
             <label class="reports-filter-search">
                 <span class="reports-filter-label">Search locations</span>
@@ -124,7 +124,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             </button>
         </div>
 
-        <!-- Map canvas -->
+
         <div class="map-canvas-wrap">
             <div id="location-map" class="location-map"
                  role="application" aria-label="Interactive map of agricultural resource locations"></div>
@@ -137,7 +137,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             <?php endif; ?>
         </div>
 
-        <!-- Legend -->
+
         <div class="map-legend no-print">
             <span class="map-legend-item" data-kind="farms">
                 <span class="map-legend-dot" style="background:#26864a;"></span> Farms
@@ -153,8 +153,8 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             </span>
         </div>
 
-    </div><!-- /map-panel -->
-</div><!-- /map-layout -->
+    </div>
+</div>
 
 <script type="application/json" id="map-features"><?= json_encode($features, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -232,7 +232,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 
     closeBtn?.addEventListener('click', clearDetail);
 
-    // Sidebar item click
+
     document.getElementById('mapSidebarList')?.addEventListener('click', function (e) {
         const item = e.target.closest('.map-sidebar-item');
         if (!item) return;
@@ -270,7 +270,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
     layerSelect.addEventListener('change', applyFilters);
     barangaySelect.addEventListener('change', applyFilters);
 
-    // Search
+
     let searchTimer;
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);

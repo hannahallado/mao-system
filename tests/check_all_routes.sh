@@ -1,7 +1,6 @@
 #!/bin/sh
-# Walks every sidebar item plus sample detail pages for both roles.
-# Needs the database set up and seeded (database/seed_demo.php) because farmer pages read from it.
-# Usage: sh tests/check_all_routes.sh
+
+
 cd "$(dirname "$0")/.."
 PATHS=$(php -r '
   define("BASE_PATH", getcwd()); define("APP_PATH", BASE_PATH."/app");
