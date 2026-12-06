@@ -35,7 +35,7 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
         $sectorLookup[$s['id']] = $s['name'];
     }
     ?>
-    <?= Ui::tableCardHeader('User accounts', $addUserButton) ?>
+    <?= Ui::tableCardHeader('User records', '<button type="button" class="btn btn-primary btn-sm" data-user-action="add"><i class="bi bi-person-plus" aria-hidden="true"></i> Add User</button>') ?>
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="users"></form>', Ui::filterBar('/system', [
         ['type' => 'search', 'name' => 'q', 'placeholder' => 'Search name or username'],
         ['name' => 'role', 'all' => 'All roles', 'options' => SystemController::ROLES],
@@ -52,7 +52,13 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
         ['label' => 'Status', 'render' => fn ($u) => $u['is_active'] ? Ui::badge('Active', 'success') : Ui::badge('Deactivated', 'muted')],
         ['label' => 'Actions', 'class' => 'table-actions', 'render' => function ($u) {
             $id = (int) $u['id'];
-            $html = '<div class="row-actions"><button type="button" class="btn-icon-action" aria-label="Edit ' . e($u['full_name']) . '" data-user-action="edit" data-id="' . $id . '"><i class="bi bi-pencil-square" aria-hidden="true"></i><span class="btn-label">Edit</span></button>';
+            $html = '<div class="row-actions">';
+            if ($id === Auth::id()) {
+                $html .= '<a class="btn-icon-action" href="' . e(url('/account')) . '" aria-label="Manage your account">'
+                    . '<i class="bi bi-person-circle" aria-hidden="true"></i><span class="btn-label">Account</span></a>';
+            } else {
+                $html .= '<button type="button" class="btn-icon-action" aria-label="Edit ' . e($u['full_name']) . '" data-user-action="edit" data-id="' . $id . '"><i class="bi bi-pencil-square" aria-hidden="true"></i><span class="btn-label">Edit</span></button>';
+            }
             if ($id !== Auth::id()) {
                 $html .= '<form method="post" action="' . e(url('/system/users/' . $id . '/status')) . '" class="d-inline">' . Csrf::field()
                     . '<button type="submit" class="btn-icon-action' . ($u['is_active'] ? ' is-danger' : '') . '"'

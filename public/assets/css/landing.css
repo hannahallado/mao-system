@@ -434,6 +434,7 @@ body.no-splash.is-instant .marquee {
   background: var(--primary);
   color: #fff;
   padding: 0.9rem 0;
+  font-family: inherit;
   font-size: 1.1rem;
   border-radius: 2rem;
   border: none;
@@ -687,6 +688,7 @@ body.is-logging-in #loginModal .modal-box {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+  accent-color: var(--primary);
 }
 
 #loginModal #sweeshForm .checkbox-row label {
