@@ -30,7 +30,7 @@ class AuthController extends Controller
         $clean = $this->validate($data, [
             'identifier' => 'required|max:255',
             'password' => 'required',
-        ], $back, ['identifier' => 'Email or username']);
+        ], $back, ['identifier' => 'Email/Username']);
 
         if (!Auth::attempt($clean['identifier'], (string) $data['password'])) {
             flash('danger', 'Invalid email, username, or password.');
