@@ -13,12 +13,12 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+/*!40101 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci */;
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'assistance_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'assistance_records');
 CREATE TABLE IF NOT EXISTS `assistance_records` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `assistance_no` varchar(20) NOT NULL,
   `program_beneficiary_id` int(10) UNSIGNED NOT NULL,
   `assistance_type_id` int(10) UNSIGNED DEFAULT NULL,
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS `assistance_records` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'assistance_types' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'assistance_types');
 CREATE TABLE IF NOT EXISTS `assistance_types` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(80) NOT NULL,
   `category` enum('seeds','fertilizer','machinery','livestock','boat','fishing_gear','cash','insurance','livelihood','training','other') NOT NULL,
   `unit` varchar(20) DEFAULT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS `assistance_types` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'audit_logs' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'audit_logs');
 CREATE TABLE IF NOT EXISTS `audit_logs` (
-  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `action` enum('create','update','archive','override') NOT NULL,
   `table_name` varchar(60) NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'barangays' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'barangays');
 CREATE TABLE IF NOT EXISTS `barangays` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(80) NOT NULL,
   `psgc_code` varchar(20) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS `barangays` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'damage_reports' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'damage_reports');
 CREATE TABLE IF NOT EXISTS `damage_reports` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED DEFAULT NULL,
   `farm_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS `damage_reports` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'equipment' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'equipment');
 CREATE TABLE IF NOT EXISTS `equipment` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `equipment_type` varchar(40) NOT NULL,
   `description` varchar(150) DEFAULT NULL,
   `quantity` int(10) UNSIGNED NOT NULL DEFAULT 1,
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS `farming_profiles` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'farms' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'farms');
 CREATE TABLE IF NOT EXISTS `farms` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `farm_name` varchar(120) NOT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
@@ -168,7 +168,7 @@ CREATE TABLE IF NOT EXISTS `farms` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'fishery_assets' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'fishery_assets');
 CREATE TABLE IF NOT EXISTS `fishery_assets` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `asset_type` varchar(20) NOT NULL,
   `name` varchar(120) NOT NULL,
@@ -219,7 +219,7 @@ CREATE TABLE IF NOT EXISTS `id_sequences` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'livestock_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'livestock_records');
 CREATE TABLE IF NOT EXISTS `livestock_records` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
   `category` varchar(20) NOT NULL,
@@ -248,7 +248,7 @@ CREATE TABLE IF NOT EXISTS `notification_reads` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'organizations' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'organizations');
 CREATE TABLE IF NOT EXISTS `organizations` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(150) NOT NULL,
   `org_type` varchar(40) NOT NULL,
   `barangay_id` int(10) UNSIGNED DEFAULT NULL,
@@ -269,7 +269,7 @@ CREATE TABLE IF NOT EXISTS `organizations` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'organization_members' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'organization_members');
 CREATE TABLE IF NOT EXISTS `organization_members` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `organization_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `position` varchar(40) NOT NULL DEFAULT 'Member',
@@ -281,7 +281,7 @@ CREATE TABLE IF NOT EXISTS `organization_members` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'production_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'production_records');
 CREATE TABLE IF NOT EXISTS `production_records` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `farm_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
@@ -308,7 +308,7 @@ CREATE TABLE IF NOT EXISTS `production_records` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'profiles');
 CREATE TABLE IF NOT EXISTS `profiles` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `last_name` varchar(60) NOT NULL,
   `first_name` varchar(60) NOT NULL,
   `middle_name` varchar(60) DEFAULT NULL,
@@ -331,7 +331,7 @@ CREATE TABLE IF NOT EXISTS `profiles` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'programs' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'programs');
 CREATE TABLE IF NOT EXISTS `programs` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `program_no` varchar(20) NOT NULL,
   `name` varchar(150) NOT NULL,
   `description` text DEFAULT NULL,
@@ -354,7 +354,7 @@ CREATE TABLE IF NOT EXISTS `programs` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'program_beneficiaries' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'program_beneficiaries');
 CREATE TABLE IF NOT EXISTS `program_beneficiaries` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `program_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `status` enum('identified','validated','approved','served','removed') NOT NULL DEFAULT 'identified',
@@ -369,7 +369,7 @@ CREATE TABLE IF NOT EXISTS `program_beneficiaries` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'program_unit_allocations' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'program_unit_allocations');
 CREATE TABLE IF NOT EXISTS `program_unit_allocations` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `program_id` int(10) UNSIGNED NOT NULL,
   `unit` varchar(100) NOT NULL,
   `allocated_amount` decimal(14,2) NOT NULL,
@@ -386,7 +386,7 @@ CREATE TABLE IF NOT EXISTS `program_unit_allocations` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'sectors' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sectors');
 CREATE TABLE IF NOT EXISTS `sectors` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(255) NOT NULL,
   `code` varchar(50) NOT NULL,
   `category` varchar(50) DEFAULT NULL COMMENT 'Module category: crops, livestock_poultry, fisheries',
@@ -413,7 +413,7 @@ CREATE TABLE IF NOT EXISTS `settings` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'trainings' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'trainings');
 CREATE TABLE IF NOT EXISTS `trainings` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `title` varchar(150) NOT NULL,
   `activity_type` varchar(30) NOT NULL,
   `date_held` date NOT NULL,
@@ -433,7 +433,7 @@ CREATE TABLE IF NOT EXISTS `trainings` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'training_participants' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'training_participants');
 CREATE TABLE IF NOT EXISTS `training_participants` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `training_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `created_at` datetime DEFAULT NULL
@@ -444,7 +444,7 @@ CREATE TABLE IF NOT EXISTS `training_participants` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'users' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'users');
 CREATE TABLE IF NOT EXISTS `users` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `full_name` varchar(120) NOT NULL,
   `username` varchar(50) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
@@ -470,7 +470,7 @@ ALTER TABLE `users`
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'user_audit' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'user_audit');
 CREATE TABLE IF NOT EXISTS `user_audit` (
-  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `user_id` int(10) UNSIGNED DEFAULT NULL COMMENT 'User being audited (nullable for deleted users)',
   `action` enum('created','password_changed','sectors_assigned','sectors_removed','deactivated','reactivated') NOT NULL COMMENT 'Type of user lifecycle event',
   `old_values` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Previous values (nullable)' CHECK (json_valid(`old_values`)),
@@ -485,7 +485,7 @@ CREATE TABLE IF NOT EXISTS `user_audit` (
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'user_sectors' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'user_sectors');
 CREATE TABLE IF NOT EXISTS `user_sectors` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `user_id` int(10) UNSIGNED NOT NULL,
   `sector_id` int(10) UNSIGNED NOT NULL,
   `assigned_by` int(10) UNSIGNED DEFAULT NULL,
@@ -884,7 +884,7 @@ SET @seed_program_no = CONCAT('PUL-', YEAR(CURDATE()), '-001');
 INSERT IGNORE INTO `programs` (`program_no`, `name`, `description`, `objectives`, `source_agency`, `year`, `allocation_amount`, `target_beneficiaries`, `start_date`, `end_date`, `status`, `created_by`, `created_at`, `updated_at`)
 VALUES (@seed_program_no, 'Rice and Fisheries Livelihood Assistance Program', 'Livelihood support for rice farmers and municipal fishers.', 'Improve farm productivity and strengthen household income through agricultural inputs and fishing equipment.', 'Municipal Agriculture Office', YEAR(CURDATE()), 85000.00, 3, DATE_SUB(CURDATE(), INTERVAL 30 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'ongoing', @seed_admin_id, NOW(), NOW());
 
-SET @seed_program_id = (SELECT `id` FROM `programs` WHERE `program_no` = @seed_program_no LIMIT 1);
+SET @seed_program_id = (SELECT `id` FROM `programs` WHERE `program_no` = @seed_program_no COLLATE utf8mb4_unicode_ci LIMIT 1);
 SET @seed_seed_type_id = (SELECT `id` FROM `assistance_types` WHERE `name` = 'Rice Seeds' LIMIT 1);
 SET @seed_gear_type_id = (SELECT `id` FROM `assistance_types` WHERE `name` = 'Fishing Gear' LIMIT 1);
 
