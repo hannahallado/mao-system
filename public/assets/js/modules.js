@@ -26,6 +26,43 @@
     initial.set(el, el.multiple ? [...el.selectedOptions].map((o) => o.value) : el.value);
   });
 
+  function filterProfileOptions(container) {
+    const search = container.querySelector("[data-profile-search]");
+    const select = container.querySelector("[data-profile-searchable]");
+    const empty = container.querySelector("[data-profile-search-empty]");
+    if (!search || !select || !empty) return;
+    const query = search.value.trim().toLowerCase();
+    const selectedOption = select.selectedOptions[0];
+    if (select.value !== "" && selectedOption.textContent.toLowerCase() !== query) select.value = "";
+
+    let matchCount = 0;
+    [...select.options].forEach((option) => {
+      const matches = query === "" || (option.value !== "" && option.textContent.toLowerCase().includes(query));
+      option.hidden = !matches;
+      if (matches && option.value !== "") matchCount++;
+    });
+    select.size = 6;
+    if (query !== "" && select.value === "") select.selectedIndex = -1;
+    select.hidden = query === "" || matchCount === 0;
+    empty.hidden = query === "" || matchCount > 0;
+    search.setAttribute("aria-expanded", String(!select.hidden));
+  }
+
+  function resetProfileSearch(container) {
+    const search = container.querySelector("[data-profile-search]");
+    const select = container.querySelector("[data-profile-searchable]");
+    const empty = container.querySelector("[data-profile-search-empty]");
+    if (!search || !select || !empty) return;
+    search.value = select.selectedOptions[0]?.textContent || "";
+    select.hidden = true;
+    select.size = 6;
+    empty.hidden = true;
+    search.setAttribute("aria-expanded", "false");
+    [...select.options].forEach((option) => { option.hidden = false; });
+  }
+
+  form.querySelectorAll(".profile-searchable-select").forEach(resetProfileSearch);
+
   function updateBulkRemoveState(field) {
     const checkboxes = [...field.querySelectorAll("[data-member-bulk-remove]")];
     const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
@@ -144,7 +181,9 @@
 
   form.querySelectorAll("[data-members-selected]").forEach(renderMembersEditor);
   form.addEventListener("input", (event) => {
-    if (event.target.matches("[data-members-search]")) {
+    if (event.target.matches("[data-profile-search]")) {
+      filterProfileOptions(event.target.closest(".profile-searchable-select"));
+    } else if (event.target.matches("[data-members-search]")) {
       const field = event.target.closest("[data-members-editor]");
       field.querySelector("[data-members-clear]").hidden = !event.target.value;
       const memberSelect = field.querySelector("[data-members-selected]");
@@ -156,7 +195,16 @@
     }
   });
   form.addEventListener("change", (event) => {
-    if (event.target.matches("[data-members-selected]")) {
+    if (event.target.matches("[data-profile-searchable]")) {
+      const container = event.target.closest(".profile-searchable-select");
+      const search = container.querySelector("[data-profile-search]");
+      if (event.target.value !== "") {
+        search.value = event.target.selectedOptions[0].textContent;
+        resetProfileSearch(container);
+      } else {
+        filterProfileOptions(container);
+      }
+    } else if (event.target.matches("[data-members-selected]")) {
       renderMembersEditor(event.target);
     } else if (event.target.matches("[data-members-add-list]")) {
       const field = event.target.closest("[data-members-editor]");
@@ -256,6 +304,7 @@
     form.querySelectorAll("[data-members-selected]").forEach((el) => {
       el.dispatchEvent(new Event("change", { bubbles: true }));
     });
+    form.querySelectorAll(".profile-searchable-select").forEach(resetProfileSearch);
     updateYield();
   }
 

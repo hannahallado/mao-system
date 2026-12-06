@@ -533,6 +533,33 @@ async function updateFilterResults(form, results) {
   }
 }
 
+document.querySelectorAll('input[type="search"]').forEach((input) => {
+  if (input.closest(".organization-members-search")) return;
+
+  const wrapper = document.createElement("span");
+  wrapper.className = "search-clear-wrap";
+  input.parentNode.insertBefore(wrapper, input);
+  wrapper.appendChild(input);
+
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.className = "organization-members-clear-button";
+  clearButton.setAttribute("aria-label", "Clear search");
+  clearButton.innerHTML = '<span class="bar"></span><span class="bar"></span>';
+  clearButton.hidden = input.value === "";
+  wrapper.appendChild(clearButton);
+
+  input.addEventListener("input", () => {
+    clearButton.hidden = input.value === "";
+  });
+  clearButton.addEventListener("click", () => {
+    input.value = "";
+    clearButton.hidden = true;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  });
+});
+
 document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
   let searchTimer;
   const results = form.nextElementSibling?.matches("[data-filter-results]")

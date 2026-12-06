@@ -189,9 +189,12 @@ if (!$isOverview && $ready && $canWrite) {
             case 'textarea':
                 $sectionFields .= Ui::textarea($name, $f['label'], ['value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null, 'rows' => 2]);
                 break;
+            case 'profile':
+                $sectionFields .= Ui::select($name, $f['label'], RecordModule::options($f), [
+                    'value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null, 'searchable' => true]);
+                break;
             case 'select':
             case 'barangay':
-            case 'profile':
             case 'farm':
             case 'fishery_asset':
             case 'organization':

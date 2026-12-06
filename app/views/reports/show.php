@@ -70,10 +70,10 @@ $exportName = $slug . '-' . date('Y-m-d');
                 <input type="date" class="form-control" name="<?= e($name) ?>" value="<?= e($value) ?>">
             </label>
         <?php elseif ($name === 'q'): ?>
-            <label class="report-filter report-filter-wide">
-                <span>Beneficiary name</span>
-                <input type="search" class="form-control" name="q" value="<?= e($value) ?>" placeholder="Search a name">
-            </label>
+            <div class="report-filter report-filter-wide">
+                <label class="form-label mb-0" for="beneficiarySearch">Beneficiary name</label>
+                <input type="search" class="form-control" id="beneficiarySearch" name="q" value="<?= e($value) ?>" placeholder="Search a name">
+            </div>
         <?php else: ?>
             <label class="report-filter">
                 <span><?= e(ReportService::filterLabel($name)) ?></span>

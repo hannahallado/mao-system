@@ -1592,6 +1592,25 @@ a.card:hover,
   color: #9aaba1;
 }
 
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.search-clear-wrap {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.search-clear-wrap > input[type="search"] {
+  width: 100%;
+  padding-right: 40px;
+}
+
 .form-control:focus,
 .form-select:focus {
   background-color: #fff;
@@ -1840,6 +1859,7 @@ textarea.form-control {
 
 .filter-search > .bi {
   position: absolute;
+  z-index: 1;
   left: 11px;
   top: 50%;
   transform: translateY(-50%);
@@ -3086,6 +3106,7 @@ a.stat-card:hover {
 
 .reports-filter-search-control > .bi {
   position: absolute;
+  z-index: 1;
   top: 50%;
   left: clamp(6px, 0.7vw, 11px);
   transform: translateY(-50%);
@@ -3094,11 +3115,11 @@ a.stat-card:hover {
   pointer-events: none;
 }
 
-.reports-filter-search-control > input {
+.reports-filter-search-control > .search-clear-wrap > input {
   width: 100%;
   min-width: 0;
   height: clamp(24px, 2.4vw, 38px);
-  padding: 0 8px 0 clamp(22px, 2vw, 32px);
+  padding: 0 36px 0 clamp(22px, 2vw, 32px);
   border: 1px solid var(--c-border-2);
   border-radius: var(--r-sm);
   background: var(--c-surface);
@@ -3108,12 +3129,12 @@ a.stat-card:hover {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.reports-filter-search-control > input:focus {
+.reports-filter-search-control > .search-clear-wrap > input:focus {
   border-color: var(--c-primary);
   box-shadow: 0 0 0 3px rgba(2, 47, 42, 0.08);
 }
 
-.reports-filter-search-control > input::placeholder {
+.reports-filter-search-control > .search-clear-wrap > input::placeholder {
   color: var(--c-muted);
 }
 
@@ -6545,6 +6566,18 @@ body.page-anim .app-main {
   border: 1px solid var(--c-border-2);
   border-radius: var(--r-md);
   background: var(--c-surface);
+}
+
+.profile-searchable-select [data-profile-searchable] {
+  height: auto;
+  min-height: 0;
+  padding: 6px 12px;
+  background-image: none;
+  appearance: auto;
+}
+
+.profile-searchable-select > .search-clear-wrap {
+  margin-bottom: var(--sp-2);
 }
 
 .organization-members-add-button,
