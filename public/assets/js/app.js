@@ -1,5 +1,50 @@
 // shared JS helpers
 
+// Animate top-bar dropdowns out before Bootstrap completes the hide action.
+(function () {
+  const dropdowns = document.querySelectorAll(".app-header-right .dropdown");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  dropdowns.forEach((dropdown) => {
+    let closing = false;
+    let completingHide = false;
+
+    dropdown.addEventListener("hide.bs.dropdown", (event) => {
+      if (completingHide) {
+        completingHide = false;
+        return;
+      }
+
+      const menu = dropdown.querySelector(".dropdown-menu");
+      const toggle = dropdown.querySelector('[data-bs-toggle="dropdown"]');
+      if (!menu || !toggle) return;
+
+      event.preventDefault();
+      if (closing) return;
+
+      closing = true;
+      menu.classList.add("is-sliding-up");
+
+      let timeout;
+      const finish = () => {
+        if (!closing) return;
+        closing = false;
+        window.clearTimeout(timeout);
+        menu.removeEventListener("animationend", onAnimationEnd);
+        menu.classList.remove("is-sliding-up");
+        completingHide = true;
+        bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+      };
+      const onAnimationEnd = (animationEvent) => {
+        if (animationEvent.target === menu) finish();
+      };
+
+      menu.addEventListener("animationend", onAnimationEnd);
+      timeout = window.setTimeout(finish, 180);
+    });
+  });
+})();
+
 // Send the CSRF token with every fetch() POST:
 //   fetch(url, { method: 'POST', headers: csrfHeaders(), body: formData })
 function csrfHeaders(extra = {}) {
@@ -361,6 +406,73 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
           if (ghost) window.location.href = link.href;
         }),
       );
+    });
+  });
+})();
+
+// Slide the active report highlight between directory entries.
+(function () {
+  const directory = document.querySelector(".reports-sidebar");
+  if (!directory) return;
+  const current = directory.querySelector(".reports-sidebar-item.is-active");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let ghost = null;
+  let target = null;
+
+  function reset() {
+    ghost?.remove();
+    ghost = null;
+    target?.classList.remove("is-active", "is-arriving");
+    target = null;
+    current?.classList.remove("is-arriving");
+    current?.classList.add("is-active");
+  }
+
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) reset();
+  });
+
+  directory.querySelectorAll(".reports-sidebar-item").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!current || link === current || ghost || reduce.matches) return;
+      if (!current.offsetParent || !link.offsetParent) return;
+      e.preventDefault();
+
+      const look = getComputedStyle(current, "::after");
+      const inset = parseFloat(look.left) || 0;
+      ghost = document.createElement("span");
+      ghost.className = "reports-nav-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      Object.assign(ghost.style, {
+        left: current.offsetLeft + inset + "px",
+        top: current.offsetTop + "px",
+        width: current.offsetWidth - 2 * inset + "px",
+        height: current.offsetHeight + "px",
+        background: look.backgroundColor,
+        borderRadius: look.borderRadius,
+      });
+      directory.prepend(ghost);
+
+      const dy = link.offsetTop - current.offsetTop;
+      target = link;
+      current.classList.remove("is-active");
+      current.classList.add("is-arriving");
+      link.classList.add("is-active", "is-arriving");
+
+      void ghost.offsetWidth;
+      ghost.style.transform = "translate3d(0, " + dy + "px, 0)";
+
+      let navigated = false;
+      const navigate = () => {
+        if (navigated) return;
+        navigated = true;
+        window.location.href = link.href;
+      };
+      ghost.addEventListener("transitionend", (event) => {
+        if (event.propertyName === "transform") navigate();
+      });
+      window.setTimeout(navigate, 500);
     });
   });
 })();

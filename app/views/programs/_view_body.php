@@ -41,9 +41,8 @@ $pct     = $target ? min(100, (int) round($served / $target * 100)) : null;
     </div>
     <div class="col-12">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center gap-2">
+            <div class="card-header">
                 <h6 class="card-title mb-0"><?= Ui::sectionHeading('Recent distributions') ?></h6>
-                <a class="btn btn-outline-secondary btn-sm" href="<?= e(url('/programs/' . $id . '?tab=distributions')) ?>">Open full program page</a>
             </div>
             <div class="card-body">
             <?php

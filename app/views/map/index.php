@@ -11,7 +11,16 @@ foreach ($features as $f) {
     }
 }
 $totalMapped = count($mappedFeatures);
+$barangays = array_values(array_unique(array_filter(array_map(
+    static fn (array $feature): string => trim((string) ($feature['barangay'] ?? '')),
+    $mappedFeatures
+))));
+sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 ?>
+
+<div class="map-page-head no-print">
+    <?= Ui::pageHead('GIS Map') ?>
+</div>
 
 <div class="map-layout">
 
@@ -19,7 +28,7 @@ $totalMapped = count($mappedFeatures);
     <aside class="map-sidebar no-print">
 
         <!-- Selected location detail -->
-        <div class="map-selected-detail" id="mapSelectedDetail">
+        <div class="map-selected-detail" id="mapSelectedDetail" hidden>
             <div class="map-selected-detail-head">
                 <span class="map-selected-detail-title">Selected location</span>
                 <button type="button" class="map-selected-close" id="mapSelectedClose" aria-label="Clear selection">×</button>
@@ -28,15 +37,20 @@ $totalMapped = count($mappedFeatures);
                 <div class="map-selected-row"><dt id="mapSelKindLabel">Farm / parcel</dt><dd id="mapSelName">—</dd></div>
                 <div class="map-selected-row"><dt>Owner / operator</dt><dd id="mapSelOwner">—</dd></div>
                 <div class="map-selected-row"><dt>Barangay</dt><dd id="mapSelBarangay">—</dd></div>
+                <div class="map-selected-row" id="mapSelCategoryRow"><dt>Category</dt><dd id="mapSelCategory">—</dd></div>
                 <div class="map-selected-row" id="mapSelAreaRow"><dt>Area (ha)</dt><dd id="mapSelArea">—</dd></div>
                 <div class="map-selected-row" id="mapSelCommodityRow"><dt>Commodity</dt><dd id="mapSelCommodity">—</dd></div>
                 <div class="map-selected-row" id="mapSelStatusRow"><dt>Status</dt><dd id="mapSelStatus">—</dd></div>
+                <div class="map-selected-row" id="mapSelDescriptionRow"><dt>Additional details</dt><dd id="mapSelDescription">—</dd></div>
+                <div class="map-selected-row" id="mapSelCoordinatesRow"><dt>Coordinates</dt><dd id="mapSelCoordinates">—</dd></div>
             </dl>
         </div>
 
         <!-- Count + list -->
         <div class="map-sidebar-head">
-            <span class="map-sidebar-count" id="mapSidebarCount"><?= $totalMapped ?> location<?= $totalMapped !== 1 ? 's' : '' ?></span>
+            <h2 class="map-sidebar-title">Locations</h2>
+            <span class="map-sidebar-count" id="mapSidebarCount"
+                  aria-label="<?= $totalMapped ?> visible location<?= $totalMapped !== 1 ? 's' : '' ?>"><?= $totalMapped ?></span>
         </div>
         <ul class="map-sidebar-list" id="mapSidebarList">
             <?php foreach ($mappedFeatures as $f): ?>
@@ -44,9 +58,14 @@ $totalMapped = count($mappedFeatures);
                     data-name="<?= e($f['label']) ?>" data-owner="<?= e($f['owner']) ?>"
                     data-barangay="<?= e($f['barangay']) ?>" data-area="<?= e($f['area'] ?? '') ?>"
                     data-commodity="<?= e($f['commodity'] ?? '') ?>" data-status="<?= e($f['status'] ?? '') ?>"
-                    data-category="<?= e($f['category'] ?? '') ?>">
+                    data-category="<?= e($f['category'] ?? '') ?>" data-description="<?= e($f['description'] ?? '') ?>"
+                    data-latitude="<?= e((string) $f['latitude']) ?>" data-longitude="<?= e((string) $f['longitude']) ?>">
                     <span class="map-sidebar-name"><?= e($f['label']) ?></span>
-                    <a class="map-sidebar-owner" href="<?= e($f['profileUrl']) ?>" onclick="event.stopPropagation()"><?= e($f['owner']) ?></a>
+                    <span class="map-sidebar-meta">
+                        <a class="map-sidebar-owner" href="<?= e($f['profileUrl']) ?>" onclick="event.stopPropagation()"><?= e($f['owner']) ?></a>
+                        <span class="map-sidebar-meta-separator" aria-hidden="true">&middot;</span>
+                        <span class="map-sidebar-barangay"><?= e($f['barangay']) ?></span>
+                    </span>
                 </li>
             <?php endforeach; ?>
             <?php if (!$mappedFeatures): ?>
@@ -59,20 +78,24 @@ $totalMapped = count($mappedFeatures);
     <div class="map-panel">
 
         <!-- Panel header -->
-        <div class="map-panel-header">
-            <div class="map-panel-title-group">
-                <h1 class="map-panel-title">Agricultural resource map</h1>
-                <p class="map-panel-subtitle">Municipal coverage &middot; illustrative geography</p>
-            </div>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="mapResetView">Reset view</button>
-        </div>
+        <header class="report-card-head">
+            <h2 class="report-card-title">Agricultural Resource Map</h2>
+        </header>
 
         <!-- Toolbar -->
-        <div class="map-toolbar no-print">
-            <label class="map-toolbar-item">
+        <div class="reports-filter-bar no-print">
+            <label class="reports-filter-search">
+                <span class="reports-filter-label">Search locations</span>
+                <span class="reports-filter-search-control">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" id="mapSearch" placeholder="Find resource or barangay" autocomplete="off" aria-label="Search locations">
+                </span>
+            </label>
+
+            <label class="reports-filter-item">
                 <span>Resource layer</span>
                 <select class="form-select form-select-sm" id="mapLayerSelect">
-                    <option value=""></option>
+                    <option value="">All Resource Layers</option>
                     <?php foreach ($kindLabels as $kind => $label): ?>
                         <?php if (($counts[$kind] ?? 0) > 0): ?>
                             <option value="<?= e($kind) ?>"><?= e($label) ?></option>
@@ -81,13 +104,19 @@ $totalMapped = count($mappedFeatures);
                 </select>
             </label>
 
-            <label class="map-toolbar-item map-toolbar-search">
-                <span>Search locations</span>
-                <div class="map-search-wrap">
-                    <input type="search" id="mapSearch" class="form-control form-control-sm"
-                           placeholder="Find resource or barangay" autocomplete="off">
-                </div>
+            <label class="reports-filter-item">
+                <span>Barangay</span>
+                <select class="form-select form-select-sm" id="mapBarangaySelect">
+                    <option value="">All Barangays</option>
+                    <?php foreach ($barangays as $barangay): ?>
+                        <option value="<?= e($barangay) ?>"><?= e($barangay) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </label>
+
+            <button type="button" class="btn btn-sm btn-outline-danger reports-filter-clear" id="mapClearFilters">
+                <i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters
+            </button>
         </div>
 
         <!-- Map canvas -->
@@ -119,10 +148,6 @@ $totalMapped = count($mappedFeatures);
             </span>
         </div>
 
-        <div class="map-attribution-note">
-            Schematic map only &middot; marker positions are simulated, not GPS coordinates. ·
-            Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>
-        </div>
     </div><!-- /map-panel -->
 </div><!-- /map-layout -->
 
@@ -133,17 +158,27 @@ $totalMapped = count($mappedFeatures);
 <script>
 (function () {
     const body      = document.getElementById('mapSelectedBody');
+    const selectedDetail = document.getElementById('mapSelectedDetail');
     const closeBtn  = document.getElementById('mapSelectedClose');
     const kindLabel = document.getElementById('mapSelKindLabel');
     const selName   = document.getElementById('mapSelName');
     const selOwner  = document.getElementById('mapSelOwner');
     const selBrgy   = document.getElementById('mapSelBarangay');
+    const selCategory = document.getElementById('mapSelCategory');
+    const selCategoryR = document.getElementById('mapSelCategoryRow');
     const selArea   = document.getElementById('mapSelArea');
     const selAreaR  = document.getElementById('mapSelAreaRow');
     const selComm   = document.getElementById('mapSelCommodity');
     const selCommR  = document.getElementById('mapSelCommodityRow');
     const selStat   = document.getElementById('mapSelStatus');
     const selStatR  = document.getElementById('mapSelStatusRow');
+    const selDescription = document.getElementById('mapSelDescription');
+    const selDescriptionR = document.getElementById('mapSelDescriptionRow');
+    const selCoordinates = document.getElementById('mapSelCoordinates');
+    const layerSelect = document.getElementById('mapLayerSelect');
+    const barangaySelect = document.getElementById('mapBarangaySelect');
+    const searchInput = document.getElementById('mapSearch');
+    const clearFiltersButton = document.getElementById('mapClearFilters');
 
     function showDetail(item) {
         const kind = item.dataset.kind;
@@ -151,6 +186,10 @@ $totalMapped = count($mappedFeatures);
         selName.textContent   = item.dataset.name   || '—';
         selOwner.textContent  = item.dataset.owner  || '—';
         selBrgy.textContent   = item.dataset.barangay || '—';
+
+        const category = item.dataset.category;
+        selCategoryR.style.display = category ? '' : 'none';
+        selCategory.textContent = category || '';
 
         const area = item.dataset.area;
         selAreaR.style.display = area ? '' : 'none';
@@ -164,10 +203,22 @@ $totalMapped = count($mappedFeatures);
         selStatR.style.display = stat ? '' : 'none';
         selStat.textContent = stat || '';
 
+        const description = item.dataset.description;
+        selDescriptionR.style.display = description ? '' : 'none';
+        selDescription.textContent = description || '';
+
+        const latitude = Number(item.dataset.latitude);
+        const longitude = Number(item.dataset.longitude);
+        selCoordinates.textContent = Number.isFinite(latitude) && Number.isFinite(longitude)
+            ? latitude.toFixed(5) + ', ' + longitude.toFixed(5)
+            : '—';
+
+        selectedDetail.hidden = false;
         body.classList.add('is-visible');
     }
 
     function clearDetail() {
+        selectedDetail.hidden = true;
         body.classList.remove('is-visible');
         document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.classList.remove('is-active'); });
         document.dispatchEvent(new CustomEvent('map:deselect'));
@@ -185,48 +236,57 @@ $totalMapped = count($mappedFeatures);
         document.dispatchEvent(new CustomEvent('map:select', { detail: { id: item.dataset.id } }));
     });
 
-    // Layer select
-    document.getElementById('mapLayerSelect')?.addEventListener('change', function () {
-        const kind = this.value;
-        document.dispatchEvent(new CustomEvent('map:layer', { detail: { kind: kind } }));
+    function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const kind = layerSelect.value;
+        const barangay = barangaySelect.value;
+        let visible = 0;
         document.querySelectorAll('.map-sidebar-item').forEach(function (el) {
-            el.style.display = (!kind || el.dataset.kind === kind) ? '' : 'none';
+            const matches = (!kind || el.dataset.kind === kind)
+                && (!barangay || el.dataset.barangay === barangay)
+                && (!q || [el.dataset.name, el.dataset.owner, el.dataset.barangay]
+                    .some(function (value) { return (value || '').toLowerCase().includes(q); }));
+            el.style.display = matches ? '' : 'none';
+            if (matches) visible++;
         });
-        const visible = document.querySelectorAll('.map-sidebar-item:not([style*="none"])').length;
         const countEl = document.getElementById('mapSidebarCount');
-        if (countEl) countEl.textContent = visible + ' location' + (visible !== 1 ? 's' : '');
-    });
+        if (countEl) {
+            countEl.textContent = String(visible);
+            countEl.setAttribute('aria-label', visible + ' visible location' + (visible !== 1 ? 's' : ''));
+        }
+        const activeItem = document.querySelector('.map-sidebar-item.is-active');
+        if (activeItem && activeItem.style.display === 'none') clearDetail();
+        document.dispatchEvent(new CustomEvent('map:filters', {
+            detail: { q: q, kind: kind, barangay: barangay }
+        }));
+    }
+
+    layerSelect.addEventListener('change', applyFilters);
+    barangaySelect.addEventListener('change', applyFilters);
 
     // Search
     let searchTimer;
-    document.getElementById('mapSearch')?.addEventListener('input', function () {
+    searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);
-        const q = this.value.trim().toLowerCase();
-        searchTimer = setTimeout(function () {
-            document.dispatchEvent(new CustomEvent('map:search', { detail: { q: q } }));
-            let visible = 0;
-            document.querySelectorAll('.map-sidebar-item').forEach(function (el) {
-                const match = !q || el.textContent.toLowerCase().includes(q);
-                el.style.display = match ? '' : 'none';
-                if (match) visible++;
-            });
-            const countEl = document.getElementById('mapSidebarCount');
-            if (countEl) countEl.textContent = visible + ' location' + (visible !== 1 ? 's' : '');
-        }, 250);
+        searchTimer = setTimeout(applyFilters, 200);
     });
 
-    // Reset view
-    document.getElementById('mapResetView')?.addEventListener('click', function () {
-        document.dispatchEvent(new CustomEvent('map:reset'));
-        const sel  = document.getElementById('mapLayerSelect');
-        const srch = document.getElementById('mapSearch');
-        if (sel)  sel.value  = '';
-        if (srch) srch.value = '';
-        document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.style.display = ''; });
-        const total  = document.querySelectorAll('.map-sidebar-item').length;
-        const countEl = document.getElementById('mapSidebarCount');
-        if (countEl) countEl.textContent = total + ' location' + (total !== 1 ? 's' : '');
+    clearFiltersButton.addEventListener('click', function () {
+        clearTimeout(searchTimer);
+        searchInput.value = '';
+        layerSelect.value = '';
+        barangaySelect.value = '';
+        applyFilters();
         clearDetail();
+    });
+
+    document.addEventListener('map:select', function (event) {
+        const item = Array.from(document.querySelectorAll('.map-sidebar-item'))
+            .find(function (el) { return el.dataset.id === event.detail.id; });
+        if (!item || item.style.display === 'none') return;
+        document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.classList.remove('is-active'); });
+        item.classList.add('is-active');
+        showDetail(item);
     });
 })();
 </script>

@@ -41,7 +41,7 @@ unset($_SESSION['just_logged_in']);
         <div class="app-main">
             <main class="app-content" id="main-content" tabindex="-1">
                 <?php require APP_PATH . '/views/partials/toasts.php'; ?>
-                <div class="page-date-chip" aria-label="Today's date">
+                <div class="page-date-chip no-print" aria-label="Today's date">
                     <i class="bi bi-calendar2-week" aria-hidden="true"></i>
                     <?= e(date('l, F j, Y')) ?>
                 </div>
