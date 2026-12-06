@@ -5170,11 +5170,53 @@ html {
 }
 
 /* ── Account profile page ───────────────────────────────────────────────── */
+.account-settings-layout {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+.account-profile-edit-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.4fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: stretch;
+}
+
+.account-profile-edit-layout > form {
+  min-width: 0;
+  margin: 0;
+}
+
+.account-profile-photo-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.account-profile-card {
+  max-width: 320px;
+  margin-inline: auto;
+}
+
+.account-profile-card .card-body {
+  padding: 24px;
+}
+
+.account-profile-card .account-avatar-wrap,
+.account-profile-card .account-avatar-img {
+  width: 92px;
+  height: 92px;
+}
+
 .account-avatar-wrap {
   position: relative;
   width: 110px;
   height: 110px;
   margin-inline: auto;
+}
+
+.card-header.account-card-header {
+  background: var(--c-mint);
 }
 
 .account-avatar-img {
@@ -5187,25 +5229,58 @@ html {
   background: var(--c-mint);
 }
 
-.account-avatar-edit {
-  position: absolute;
-  bottom: 4px;
-  right: 4px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--c-forest);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.15s;
-  border: 2px solid #fff;
+.account-summary-list dd {
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-weight: 500;
 }
 
-.account-avatar-edit:hover {
-  background: var(--c-ink);
+.account-summary-list {
+  gap: 0;
+  margin-bottom: 0;
+  padding: var(--sp-2);
+  border-radius: var(--r-md);
+  background: var(--c-row-hover);
+}
+
+.account-profile-card .account-summary-list > div {
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: var(--sp-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.account-profile-card .account-summary-list > div:last-child {
+  border-bottom: 0;
+}
+
+.account-profile-photo-box {
+  font-family: inherit;
+  font-size: var(--fs-base);
+  color: inherit;
+  appearance: none;
+}
+
+.account-profile-photo-box.is-dragover {
+  border-color: var(--c-secondary);
+  background: #e2f4ea;
+}
+
+.account-profile-photo-box:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+  .account-profile-edit-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-profile-photo-col {
+    width: 100%;
+    max-width: 260px;
+    margin-inline: auto;
+  }
 }
 
 @media print {

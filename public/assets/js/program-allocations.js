@@ -73,7 +73,7 @@
       }
       let html =
         '<div class="table-wrap"><div class="table-scroll"><table class="table table-hover program-assistance-items-table">' +
-        '<thead><tr><th>Assistance Item</th><th class="text-end">Quantity</th><th class="text-end">Value per Unit</th><th class="text-end">Total Value</th><th class="table-actions"></th></tr></thead><tbody>';
+        '<thead><tr><th class="text-center">Assistance Item</th><th class="text-center">Quantity</th><th class="text-center">Value per Unit</th><th class="text-center">Total Value</th><th class="table-actions text-center">Action</th></tr></thead><tbody>';
       addedItems.forEach((item, idx) => {
         const totalValue = (item.quantity || 0) * (item.unitValue || 0);
         html += `

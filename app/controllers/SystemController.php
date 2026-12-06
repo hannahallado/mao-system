@@ -41,6 +41,9 @@ class SystemController extends Controller
             case 'users':
                 $form   = (string) $this->input('form', '');
                 $editId = (int) $this->input('id', 0);
+                if ($form === 'edit' && $editId === Auth::id()) {
+                    $this->redirect('/account');
+                }
                 $users  = Model::raw('SELECT id, full_name, username, email, role, sector, is_active, last_login_at, created_at FROM users ORDER BY is_active DESC, full_name');
                 
                 // Pre-fetch sectors for all technicians

@@ -234,7 +234,7 @@ if (!$isOverview && $ready && $canWrite) {
                         . '<button type="button" class="btn btn-success text-nowrap organization-members-add-button" data-members-add disabled>Add</button></div>'
                         . '<div class="organization-members-listbox-wrap"><select size="5" class="form-select organization-members-listbox" id="f_' . e($name) . '_add" aria-label="Available ' . e($membersPlural) . ' to add" data-members-add-list>' . $addOpts . '</select></div></div>'
                         . '<div class="table-wrap organization-members-table-wrap"><div class="table-scroll"><table class="table table-hover organization-members-table">'
-                        . '<thead><tr><th scope="col"></th><th scope="col" class="table-actions">Actions</th></tr></thead>'
+                        . '<thead><tr><th scope="col">' . e($f['label']) . '</th><th scope="col" class="table-actions">Actions</th></tr></thead>'
                         . '<tbody data-members-list>' . $memberRows . '</tbody></table></div></div></div>'
                         . ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '') . '</div>';
                 } else {

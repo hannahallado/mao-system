@@ -19,6 +19,7 @@ $router->post('/logout', 'AuthController@logout');
 // --- Account ---
 $router->get('/account/password',  'AccountController@showChangePassword');
 $router->post('/account/password', 'AccountController@changePassword');
+$router->post('/account/profile',  'AccountController@updateProfile');
 $router->post('/account/avatar',   'AccountController@uploadAvatar');
 $router->get('/account/avatar',    'AccountController@serveAvatar');
 $router->get('/account',           'AccountController@profile');

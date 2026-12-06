@@ -22,8 +22,169 @@ class AccountController extends Controller
             'title'       => 'My Account',
             'user'        => $dbUser,
             'avatarUrl'   => self::avatarUrl((int) $user['id'], $dbUser['avatar'] ?? null),
+            'sectorOptions' => Sector::active(),
+            'userSectors'   => array_map('intval', array_column(UserSector::active((int) $user['id']), 'sector_id')),
             'breadcrumbs' => [['Home', '/home'], ['My Account', null]],
         ]);
+    }
+
+    public function updateProfile(): void
+    {
+        $sessionUser = Auth::user();
+        if (!$sessionUser) {
+            abort(401, 'Not logged in');
+        }
+
+        $userId = (int) $sessionUser['id'];
+        $old = User::find($userId);
+        if (!$old) {
+            abort(404, 'User not found.');
+        }
+        if ($old['role'] !== 'agriculturist') {
+            abort(403, 'Only a Municipal Agriculturist can edit account profiles.');
+        }
+
+        $role = (string) $this->input('role', $old['role']);
+        $errors = [];
+
+        $sectorIds = [];
+        $rawSectors = $_POST['sectors'] ?? [];
+        if (!is_array($rawSectors)) {
+            $errors['sectors'][] = 'Select valid sectors.';
+        } else {
+            foreach ($rawSectors as $sectorId) {
+                $sectorId = (string) $sectorId;
+                if (!ctype_digit($sectorId)) {
+                    $errors['sectors'][] = 'Select valid sectors.';
+                    continue;
+                }
+                $sectorIds[] = (int) $sectorId;
+            }
+            $sectorIds = array_values(array_unique($sectorIds));
+        }
+
+        $data = [
+            'full_name' => $this->input('full_name'),
+            'username'  => strtolower((string) $this->input('username', '')),
+            'email'     => (string) $this->input('email', ''),
+            'role'      => $role,
+            'sectors'   => $sectorIds,
+        ];
+        $validator = Validator::make($data, [
+            'full_name' => 'required|max:120',
+            'username'  => 'required|min:3|max:50|unique:users,username,' . $userId,
+            'email'     => 'nullable|email',
+            'role'      => 'required|in:technician,agriculturist',
+        ], [
+            'full_name' => 'Full name',
+            'username'  => 'Username',
+            'email'     => 'Email',
+            'role'      => 'Role',
+        ]);
+        foreach ($validator->errors() as $field => $messages) {
+            $errors[$field] = array_merge($errors[$field] ?? [], $messages);
+        }
+
+        if (!isset($errors['username']) && !preg_match('/^[a-z0-9._-]+$/', $data['username'])) {
+            $errors['username'][] = 'Username may only use letters, numbers, dots, dashes and underscores.';
+        }
+
+        if ($role === 'technician') {
+            if ($sectorIds === []) {
+                $errors['sectors'][] = 'At least one sector must be selected for technicians.';
+            }
+            $activeSectorIds = array_map('intval', array_column(Sector::active(), 'id'));
+            if (array_diff($sectorIds, $activeSectorIds)) {
+                $errors['sectors'][] = 'One or more selected sectors are unavailable.';
+            }
+        }
+
+        if ($old['role'] === 'agriculturist' && $role !== 'agriculturist') {
+            $otherActiveAgriculturists = (int) (Model::rawOne(
+                'SELECT COUNT(*) AS total FROM users WHERE role = ? AND is_active = 1 AND id <> ?',
+                ['agriculturist', $userId]
+            )['total'] ?? 0);
+            if ($otherActiveAgriculturists === 0) {
+                $errors['role'][] = 'At least one active Municipal Agriculturist account is required.';
+            }
+        }
+
+        if ($errors) {
+            flash_errors($errors);
+            flash_old($data);
+            $this->redirect('/account');
+        }
+
+        $clean = $validator->validated();
+        $row = [
+            'full_name' => $clean['full_name'],
+            'username'  => $clean['username'],
+            'email'     => $clean['email'] ?: null,
+            'role'      => $clean['role'],
+            'sector'    => $clean['role'] === 'agriculturist' ? 'all' : $old['sector'],
+        ];
+        User::update($userId, $row);
+
+        if ($clean['role'] === 'technician') {
+            $this->updateAccountSectors($userId, $sectorIds);
+            $rows = Model::raw(
+                'SELECT s.code FROM user_sectors us
+                 JOIN sectors s ON s.id = us.sector_id
+                 WHERE us.user_id = ? AND us.removed_at IS NULL',
+                [$userId]
+            );
+            $codes = array_values(array_unique(array_column($rows, 'code')));
+            $row['sector'] = count($codes) === 1 ? $codes[0] : 'all';
+            User::update($userId, ['sector' => $row['sector']]);
+        }
+
+        [$before, $after] = AuditService::diff($old, $row, ['full_name', 'username', 'email', 'role']);
+        if ($after) {
+            AuditService::log('update', 'users', $userId, $before ?: null, $after);
+        }
+
+        $_SESSION['user'] = array_merge($_SESSION['user'] ?? [], $row);
+        flash('success', 'Account details updated.');
+        $this->redirect('/account');
+    }
+
+    private function updateAccountSectors(int $userId, array $newSectorIds): void
+    {
+        $assignments = UserSector::active($userId);
+        $currentIds = array_map('intval', array_column($assignments, 'sector_id'));
+
+        foreach ($assignments as $assignment) {
+            $sectorId = (int) $assignment['sector_id'];
+            if (in_array($sectorId, $newSectorIds, true)) {
+                continue;
+            }
+            UserSector::update($assignment['id'], [
+                'removed_at' => date('Y-m-d H:i:s'),
+                'removal_reason' => 'Updated by account owner',
+            ]);
+            $sector = Sector::find($sectorId);
+            UserAudit::logAction($userId, 'sectors_removed', $userId, null, [
+                'sector_id' => $sectorId,
+                'sector_name' => $sector['name'] ?? 'Unknown',
+            ]);
+        }
+
+        foreach ($newSectorIds as $sectorId) {
+            if (in_array($sectorId, $currentIds, true)) {
+                continue;
+            }
+            UserSector::insert([
+                'user_id' => $userId,
+                'sector_id' => $sectorId,
+                'assigned_by' => $userId,
+                'assigned_at' => date('Y-m-d H:i:s'),
+            ]);
+            $sector = Sector::find($sectorId);
+            UserAudit::logAction($userId, 'sectors_assigned', $userId, null, [
+                'sector_id' => $sectorId,
+                'sector_name' => $sector['name'] ?? 'Unknown',
+            ]);
+        }
     }
 
     // ------------------------------------------------------------------ avatar
@@ -67,6 +228,13 @@ class AccountController extends Controller
         }
 
         $userId = (int) $user['id'];
+        $account = User::find($userId);
+        if (!$account) {
+            abort(404, 'User not found.');
+        }
+        if ($account['role'] !== 'agriculturist') {
+            abort(403, 'Only a Municipal Agriculturist can change a profile avatar.');
+        }
         $back   = '/account';
 
         $file = $_FILES['avatar'] ?? null;
@@ -125,7 +293,7 @@ class AccountController extends Controller
         // Keep session in sync so the topbar updates immediately
         $_SESSION['user']['avatar'] = $filename;
 
-        flash('success', 'Profile photo updated.');
+        flash('success', 'Profile avatar updated.');
         $this->redirect($back);
     }
 
