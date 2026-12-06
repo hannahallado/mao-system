@@ -6876,6 +6876,12 @@ body.page-anim .app-main {
   white-space: normal;
 }
 
+[data-members-bulk] .organization-members-table th:first-child,
+[data-members-bulk] .organization-members-table td:first-child {
+  width: 42px;
+  text-align: center;
+}
+
 .program-assistance-items-table > tbody > tr > td {
   text-align: center !important;
 }
