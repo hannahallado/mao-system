@@ -338,7 +338,7 @@ class FarmerController extends Controller
             'status' => (string) $this->input('status', ''),
             'remove_photo' => (string) $this->input('remove_photo', '0'),
         ];
-        $rules   = $this->rules((int) $profile['id'], (string) ($data['livelihood_type'] ?? ''))
+        $rules   = $this->rules((int) $profile['id'], (string) ($data['livelihood_type'] ?? ''), $profile)
             + ['status' => 'required|in:' . implode(',', array_keys(Profile::STATUSES))];
         $back    = '/farmers?edit=' . $profile['id'];
         $clean   = $this->validate($data, $rules, $back, self::LABELS);
@@ -639,10 +639,14 @@ class FarmerController extends Controller
         return $data;
     }
 
-    private function rules(?int $ignoreId = null, string $livelihoodType = ''): array
+    private function rules(?int $ignoreId = null, string $livelihoodType = '', array $existingProfile = []): array
     {
         $needsFarmAddress = in_array($livelihoodType, ['farmer', 'both'], true);
         $needsFisheryAddress = in_array($livelihoodType, ['fisherfolk', 'both'], true);
+        $requiresFarmBarangay = $needsFarmAddress
+            && ($ignoreId === null || empty($existingProfile['has_farming']) || !empty($existingProfile['farm_barangay_id']));
+        $requiresFisheryBarangay = $needsFisheryAddress
+            && ($ignoreId === null || empty($existingProfile['has_fishery']) || !empty($existingProfile['fishery_barangay_id']));
         return [
             'last_name'       => 'required|max:60',
             'first_name'      => 'required|max:60',
@@ -656,9 +660,9 @@ class FarmerController extends Controller
             'livelihood_type' => 'required|in:' . implode(',', array_keys(Farmer::LIVELIHOODS)),
             'rsbsa_no'        => 'nullable|max:30',
             'fishr_no'        => 'nullable|max:30',
-            'farm_barangay_id' => ($needsFarmAddress ? 'required' : 'nullable') . '|integer|exists:barangays,id',
+            'farm_barangay_id' => ($requiresFarmBarangay ? 'required' : 'nullable') . '|integer|exists:barangays,id',
             'farm_address_detail' => 'nullable|max:150',
-            'fishery_barangay_id' => ($needsFisheryAddress ? 'required' : 'nullable') . '|integer|exists:barangays,id',
+            'fishery_barangay_id' => ($requiresFisheryBarangay ? 'required' : 'nullable') . '|integer|exists:barangays,id',
             'fishery_address_detail' => 'nullable|max:150',
         ];
     }

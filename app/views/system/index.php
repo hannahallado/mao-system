@@ -42,6 +42,7 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
         ['name' => 'sector', 'all' => 'All sectors', 'options' => array_diff_key(SystemController::SECTORS, ['all' => 1]) + ['all' => 'All sectors (agriculturists)']],
         ['name' => 'status', 'all' => 'All statuses', 'options' => ['active' => 'Active', 'inactive' => 'Deactivated']],
     ], $userFilters)) ?>
+    <div class="filter-results" data-filter-results aria-live="polite" aria-busy="false">
     <?= Ui::dataTable([
         ['label' => 'Name', 'render' => fn ($u) => '<span class="fw-semibold">' . e($u['full_name']) . '</span>'
             . ((int) $u['id'] === Auth::id() ? ' <span class="badge badge-soft-muted">You</span>' : '')],
@@ -70,6 +71,7 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
         }],
     ], $listUsers, ['empty' => array_filter($userFilters) ? Ui::emptyState('No matching users', 'Try a different search or set a filter back to "All".', '', 'search')
                                                            : Ui::emptyState('No users', 'Add the first account.')]) ?>
+    </div>
     <div class="modal fade register-modal registry-edit-modal" id="userModal" tabindex="-1" aria-labelledby="userModalTitle" aria-hidden="true" data-bs-backdrop="static"
          <?= $openForm ? 'data-open-on-load="1"' : '' ?> data-store-url="<?= e(url('/system/users')) ?>" data-update-base="<?= e(url('/system/users/')) ?>"
          data-editing-id="<?= $editing ? (int) $editing['id'] : '' ?>">

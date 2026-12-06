@@ -216,7 +216,9 @@ class Ui
         }
 
         $cls   = 'form-select' . (errors($fieldName) ? ' is-invalid' : '');
-        $in    = '<select class="' . $cls . '" id="f_' . e($fieldName) . '" name="' . e($fieldName) . '"' . ($isMultiple ? ' multiple' : '') . '>';
+        $in    = '<select class="' . $cls . '" id="f_' . e($fieldName) . '" name="' . e($fieldName) . '"'
+            . (!empty($o['searchable']) ? ' size="6" data-profile-searchable hidden' : '')
+            . ($isMultiple ? ' multiple' : '') . '>';
 
         if (!$isMultiple) {
             $in .= '<option value=""></option>';
@@ -230,6 +232,14 @@ class Ui
             $in .= '<option value="' . e($v) . '"' . $selected . '>' . e($text) . '</option>';
         }
         $in .= '</select>';
+        if (!empty($o['searchable'])) {
+            $selectedLabel = $value ? (string) ($options[$value[0]] ?? '') : '';
+            $in = '<div class="profile-searchable-select">'
+                . '<input type="search" class="form-control" value="' . e($selectedLabel) . '" placeholder="Search profiles by name" aria-label="Search ' . e($label) . ' by name" aria-autocomplete="list" aria-expanded="false" aria-controls="f_' . e($fieldName) . '" autocomplete="off" data-profile-search>'
+                . $in
+                . '<div class="form-text" data-profile-search-empty hidden>No profiles match that name.</div>'
+                . '</div>';
+        }
         return self::fieldWrap($o['col'] ?? 'col-md-6',
             self::label($fieldName, $label, !empty($o['required'])) . $in . self::feedback($fieldName));
     }

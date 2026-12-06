@@ -79,8 +79,10 @@ $openCreate = !empty($openCreate) && !$editing;
     ['name' => 'flagged', 'all' => 'All records', 'options' => ['1' => 'Flagged duplicates only']],
 ], $filters) ?>
 
-<?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
-<?= Ui::pagination($result, '/assistance', array_filter($filters, fn ($v) => $v !== '')) ?>
+<div class="filter-results" data-filter-results aria-live="polite" aria-busy="false">
+    <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
+    <?= Ui::pagination($result, '/assistance', array_filter($filters, fn ($v) => $v !== '')) ?>
+</div>
 
 
 <div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">

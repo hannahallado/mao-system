@@ -40,7 +40,10 @@ document.addEventListener("submit", (e) => {
       return;
     }
 
-    const users = JSON.parse(dataEl.textContent || "{}");
+    let users = JSON.parse(dataEl.textContent || "{}");
+    document.addEventListener("filterresultsupdated", (event) => {
+      if (event.detail.userRecords) users = event.detail.userRecords;
+    });
     const form = modalEl.querySelector("form");
     const title = modalEl.querySelector(".modal-title");
     const hint = modalEl.querySelector('[data-role="hint"]');

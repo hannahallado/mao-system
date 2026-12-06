@@ -157,8 +157,10 @@ if (!$isOverview && $ready && $canWrite) {
     <?= str_replace('</form>', '<input type="hidden" name="tab" value="' . e($tabKey) . '"></form>',
         Ui::filterBar($filterAction, $filterFields, $filters)) ?>
 
-    <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
-    <?= Ui::pagination($result, $path, array_filter($filters, fn ($v) => $v !== '') + ['tab' => $tabKey]) ?>
+    <div class="filter-results" data-filter-results aria-live="polite" aria-busy="false">
+        <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
+        <?= Ui::pagination($result, $path, array_filter($filters, fn ($v) => $v !== '') + ['tab' => $tabKey]) ?>
+    </div>
 
     <?php
 
@@ -187,9 +189,12 @@ if (!$isOverview && $ready && $canWrite) {
             case 'textarea':
                 $sectionFields .= Ui::textarea($name, $f['label'], ['value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null, 'rows' => 2]);
                 break;
+            case 'profile':
+                $sectionFields .= Ui::select($name, $f['label'], RecordModule::options($f), [
+                    'value' => $value, 'required' => $req, 'col' => $col, 'help' => $f['help'] ?? null, 'searchable' => true]);
+                break;
             case 'select':
             case 'barangay':
-            case 'profile':
             case 'farm':
             case 'fishery_asset':
             case 'organization':
@@ -202,7 +207,8 @@ if (!$isOverview && $ready && $canWrite) {
                 $err = errors($name);
                 $membersPlural = strtolower($f['label']);
                 $membersSingular = $membersPlural === 'participants' ? 'participant' : 'member';
-                $bulkMembers = $moduleKey === 'monitoring' && $tabKey === 'training' && $name === 'participants';
+                $bulkMembers = ($moduleKey === 'monitoring' && $tabKey === 'training' && $name === 'participants')
+                    || ($moduleKey === 'resources' && $tabKey === 'organizations' && $name === 'members');
                 if (
                     ($moduleKey === 'resources' && $tabKey === 'organizations')
                     || ($moduleKey === 'monitoring' && $tabKey === 'training' && $name === 'participants')
@@ -230,19 +236,25 @@ if (!$isOverview && $ready && $canWrite) {
                     $sectionFields .= '<div class="' . e($col) . '" data-members-editor data-members-singular="' . e($membersSingular) . '" data-members-plural="' . e($membersPlural) . '"' . ($bulkMembers ? ' data-members-bulk' : '') . '>'
                         . '<select multiple class="form-select d-none" id="f_' . e($name) . '" name="' . e($name) . '[]" data-members-selected>' . $opts . '</select>'
                         . '<div class="organization-members-layout">'
+                        . '<div class="organization-members-selected">'
+                        . '<div class="organization-members-selected-toolbar mb-2">'
+                        . '<div class="organization-members-search">'
+                        . '<input type="search" class="form-control organization-members-search-input" aria-label="Search selected ' . e($membersPlural) . '" placeholder="Search selected ' . e($membersPlural) . '" autocomplete="off" data-members-selected-search>'
+                        . '<button type="button" class="organization-members-clear-button" aria-label="Clear selected ' . e($membersPlural) . ' search" data-members-selected-clear hidden><span class="bar"></span><span class="bar"></span></button></div>'
+                        . ($bulkMembers ? '<button type="button" class="btn btn-outline-danger text-nowrap organization-members-remove-button" data-members-remove-selected disabled>Remove selected</button>' : '')
+                        . '</div>'
+                        . '<div class="table-wrap organization-members-table-wrap"><div class="table-scroll"><table class="table table-hover organization-members-table">'
+                        . '<thead><tr>' . ($bulkMembers ? '<th scope="col" class="text-center"><input type="checkbox" class="form-check-input" data-members-select-all aria-label="Select all ' . e($membersPlural) . '"></th>' : '')
+                        . '<th scope="col">' . e($f['label']) . '</th><th scope="col" class="table-actions">Actions</th></tr></thead>'
+                        . '<tbody data-members-list>' . $memberRows . '</tbody></table></div></div></div>'
                         . '<div class="organization-members-picker">'
                         . '<div class="d-flex gap-2 align-items-stretch mb-2">'
                         . '<div class="organization-members-search">'
                         . '<input type="search" class="form-control organization-members-search-input" aria-label="Search ' . e($membersPlural) . ' to add" placeholder="Search ' . e($membersPlural) . '" autocomplete="off" data-members-search>'
                         . '<button type="button" class="organization-members-clear-button" aria-label="Clear search" data-members-clear hidden><span class="bar"></span><span class="bar"></span></button></div>'
                         . '<button type="button" class="btn btn-success text-nowrap organization-members-add-button" data-members-add disabled>' . ($bulkMembers ? 'Add selected' : 'Add') . '</button></div>'
-                        . ($bulkMembers ? '<div class="form-text mb-2">Hold Ctrl or Shift while selecting to choose multiple participants.</div>' : '')
-                        . '<div class="organization-members-listbox-wrap"><select size="5"' . ($bulkMembers ? ' multiple' : '') . ' class="form-select organization-members-listbox" id="f_' . e($name) . '_add" aria-label="Available ' . e($membersPlural) . ' to add" data-members-add-list>' . $addOpts . '</select></div></div>'
-                        . '<div class="table-wrap organization-members-table-wrap"><div class="table-scroll"><table class="table table-hover organization-members-table">'
-                        . '<thead><tr>' . ($bulkMembers ? '<th scope="col" class="text-center"><input type="checkbox" class="form-check-input" data-members-select-all aria-label="Select all participants"></th>' : '')
-                        . '<th scope="col">' . e($f['label']) . '</th><th scope="col" class="table-actions">Actions</th></tr></thead>'
-                        . '<tbody data-members-list>' . $memberRows . '</tbody></table></div></div>'
-                        . ($bulkMembers ? '<div class="d-flex justify-content-end mt-2"><button type="button" class="btn btn-outline-danger btn-sm" data-members-remove-selected disabled>Remove selected</button></div>' : '')
+                        . ($bulkMembers ? '<div class="form-text mb-2">Hold Ctrl or Shift while selecting to choose multiple ' . e($membersPlural) . '.</div>' : '')
+                        . '<div class="organization-members-listbox-wrap"><select size="10"' . ($bulkMembers ? ' multiple' : '') . ' class="form-select organization-members-listbox" id="f_' . e($name) . '_add" aria-label="Available ' . e($membersPlural) . ' to add" data-members-add-list>' . $addOpts . '</select></div></div>'
                         . '</div>'
                         . ($err ? '<div class="invalid-feedback d-block">' . e($err) . '</div>' : '') . '</div>';
                 } else {

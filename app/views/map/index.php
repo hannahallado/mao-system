@@ -89,13 +89,13 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 
 
         <div class="reports-filter-bar no-print">
-            <label class="reports-filter-search">
+            <div class="reports-filter-search">
                 <span class="reports-filter-label">Search locations</span>
                 <span class="reports-filter-search-control">
                     <i class="bi bi-search" aria-hidden="true"></i>
                     <input type="search" id="mapSearch" placeholder="Find resource or barangay" autocomplete="off" aria-label="Search locations">
                 </span>
-            </label>
+            </div>
 
             <label class="reports-filter-item">
                 <span>Resource layer</span>

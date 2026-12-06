@@ -102,13 +102,13 @@ $recordCount = count($rows);
                 <input type="hidden" name="report" value="<?= e($slug) ?>">
 
 
-                <label class="reports-filter-search">
+                <div class="reports-filter-search">
                     <span class="reports-filter-label">Search records</span>
                     <span class="reports-filter-search-control">
                         <i class="bi bi-search" aria-hidden="true"></i>
                         <input type="search" id="reportSearch" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
                     </span>
-                </label>
+                </div>
 
                 <?php foreach ($filters as $name => $value): ?>
                     <?php if (in_array($name, ['date_from', 'date_to'], true)): ?>
