@@ -172,8 +172,8 @@ foreach (errors() as $fieldErrors) {
             <div class="login-alert login-alert-<?= e($m['type']) ?>" role="alert"><?= e($m['message']) ?></div>
           <?php endforeach; ?>
 
-          <label for="loginIdentifier">Email or username</label>
-          <input type="text" id="loginIdentifier" name="identifier" autocomplete="username" placeholder="Enter email or username" value="<?= e(old('identifier', old('email', old('username')))) ?>" required />
+          <label for="loginIdentifier">Email/Username</label>
+          <input type="text" id="loginIdentifier" name="identifier" autocomplete="username" placeholder="Enter email/username" value="<?= e(old('identifier', old('email', old('username')))) ?>" required />
 
           <label for="adminPassword">Password</label>
           <div class="password-field-wrap" style="position:relative;">
