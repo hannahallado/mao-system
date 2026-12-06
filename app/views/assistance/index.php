@@ -143,7 +143,7 @@ $openCreate = !empty($openCreate) && !$editing;
             <div class="modal-body">
                 <?= Csrf::field() ?>
                 <input type="hidden" name="back" value="list">
-                <?= $editBody ?>
+                <div data-role="body"><?= $editBody ?></div>
             </div>
             <div class="modal-footer">
                 <button type="reset" class="btn btn-outline-secondary">Clear</button>

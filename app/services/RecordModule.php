@@ -8,6 +8,7 @@ class RecordModule
         'barangay'     => ['barangays', '{a}.name'],
         'profile'      => ['profiles', "CONCAT({a}.last_name, ', ', {a}.first_name)"],
         'farm'         => ['farms', '{a}.farm_name'],
+        'fishery_asset' => ['fishery_assets', "CONCAT({a}.name, ' (', {a}.asset_type, ')')"],
         'organization' => ['organizations', '{a}.name'],
     ];
 
@@ -165,6 +166,13 @@ class RecordModule
                     "SELECT f.id, CONCAT(f.farm_name, ' (', p.last_name, ', ', p.first_name, ')') AS label
                      FROM farms f JOIN profiles p ON p.id = f.profile_id
                      WHERE f.deleted_at IS NULL ORDER BY f.farm_name LIMIT 2000"), 'label', 'id');
+            case 'fishery_asset':
+                if (!self::tableReady('fishery_assets')) {
+                    return [];
+                }
+                return $cache['fishery_asset'] ??= array_column(Model::raw(
+                    "SELECT id, CONCAT(name, ' (', asset_type, ')') AS label
+                     FROM fishery_assets WHERE deleted_at IS NULL ORDER BY name LIMIT 2000"), 'label', 'id');
             case 'organization':
                 if (!self::tableReady('organizations')) {
                     return [];

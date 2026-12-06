@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS `damage_reports` (
   `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED DEFAULT NULL,
   `farm_id` int(10) UNSIGNED DEFAULT NULL,
+  `fishery_asset_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
   `date_occurred` date NOT NULL,
   `cause_type` varchar(20) NOT NULL,
@@ -540,6 +541,7 @@ CALL `_mao_dump_add_index_if_missing`('barangays', 'name', 'ADD UNIQUE KEY `name
 CALL `_mao_dump_add_index_if_missing`('damage_reports', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
 CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_profile', 'ADD KEY `idx_dm_profile` (`profile_id`)');
 CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_farm', 'ADD KEY `idx_dm_farm` (`farm_id`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_fishery_asset', 'ADD KEY `idx_dm_fishery_asset` (`fishery_asset_id`)');
 CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_barangay', 'ADD KEY `idx_dm_barangay` (`barangay_id`)');
 CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_date', 'ADD KEY `idx_dm_date` (`date_occurred`)');
 CALL `_mao_dump_add_index_if_missing`('damage_reports', 'fk_dm_created_by', 'ADD KEY `fk_dm_created_by` (`created_by`)');
@@ -653,6 +655,7 @@ CALL `_mao_dump_add_fk_if_missing`('assistance_records', 'fk_ar_type', 'ADD CONS
 CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_barangay', 'ADD CONSTRAINT `fk_dm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
 CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_created_by', 'ADD CONSTRAINT `fk_dm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
 CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_farm', 'ADD CONSTRAINT `fk_dm_farm` FOREIGN KEY (`farm_id`) REFERENCES `farms` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_fishery_asset', 'ADD CONSTRAINT `fk_dm_fishery_asset` FOREIGN KEY (`fishery_asset_id`) REFERENCES `fishery_assets` (`id`)');
 CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_profile', 'ADD CONSTRAINT `fk_dm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
 CALL `_mao_dump_add_fk_if_missing`('equipment', 'fk_eq_barangay', 'ADD CONSTRAINT `fk_eq_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
 CALL `_mao_dump_add_fk_if_missing`('equipment', 'fk_eq_created_by', 'ADD CONSTRAINT `fk_eq_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');

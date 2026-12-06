@@ -207,13 +207,24 @@ class ModuleController extends Controller
 
     private function canWrite(array $tab): bool
     {
-        return empty($tab['sector']) || Auth::canEditSector($tab['sector']);
+        $sectors = (array) ($tab['sector'] ?? []);
+        foreach ($sectors as $sector) {
+            if (Auth::canEditSector($sector)) {
+                return true;
+            }
+        }
+        return !$sectors;
     }
 
     private function sectorMessage(array $tab): string
     {
         $names = ['crops' => 'Crops', 'livestock_poultry' => 'Livestock and Poultry', 'fisheries' => 'Fisheries', 'all' => 'All sectors'];
         $mine  = $names[Auth::user()['sector'] ?? ''] ?? 'none';
-        return 'Your sector: ' . $mine . '. You cannot add or edit ' . strtolower($tab['label']) . ' records.';
+        $allowed = array_map(fn ($sector) => $names[$sector] ?? $sector, (array) ($tab['sector'] ?? []));
+        $message = 'Your sector: ' . $mine . '. You cannot add or edit ' . strtolower($tab['label']) . ' records.';
+        if (count($allowed) > 1) {
+            $message .= ' This section is available to ' . implode(' or ', $allowed) . ' staff.';
+        }
+        return $message;
     }
 }

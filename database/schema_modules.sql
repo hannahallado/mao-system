@@ -184,6 +184,7 @@ CREATE TABLE IF NOT EXISTS `damage_reports` (
   `id`               int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `profile_id`       int(10) UNSIGNED DEFAULT NULL,
   `farm_id`          int(10) UNSIGNED DEFAULT NULL,
+  `fishery_asset_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id`      int(10) UNSIGNED NOT NULL,
   `date_occurred`    date NOT NULL,
   `cause_type`       varchar(20) NOT NULL,
@@ -201,10 +202,12 @@ CREATE TABLE IF NOT EXISTS `damage_reports` (
   PRIMARY KEY (`id`),
   KEY `idx_dm_profile` (`profile_id`),
   KEY `idx_dm_farm` (`farm_id`),
+  KEY `idx_dm_fishery_asset` (`fishery_asset_id`),
   KEY `idx_dm_barangay` (`barangay_id`),
   KEY `idx_dm_date` (`date_occurred`),
   CONSTRAINT `fk_dm_profile`    FOREIGN KEY (`profile_id`)  REFERENCES `profiles` (`id`),
   CONSTRAINT `fk_dm_farm`       FOREIGN KEY (`farm_id`)     REFERENCES `farms` (`id`),
+  CONSTRAINT `fk_dm_fishery_asset` FOREIGN KEY (`fishery_asset_id`) REFERENCES `fishery_assets` (`id`),
   CONSTRAINT `fk_dm_barangay`   FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   CONSTRAINT `fk_dm_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -23,12 +23,27 @@
     initial.set(el, el.multiple ? [...el.selectedOptions].map((o) => o.value) : el.value);
   });
 
+  function updateBulkRemoveState(field) {
+    const checkboxes = [...field.querySelectorAll("[data-member-bulk-remove]")];
+    const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+    const selectAll = field.querySelector("[data-members-select-all]");
+    const removeButton = field.querySelector("[data-members-remove-selected]");
+
+    if (selectAll) {
+      selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+      selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+      selectAll.disabled = checkboxes.length === 0;
+    }
+    if (removeButton) removeButton.disabled = checkedCount === 0;
+  }
+
   function renderMembersEditor(select) {
     const field = select.closest("[data-members-editor]");
     const list = field.querySelector("[data-members-list]");
     const addList = field.querySelector("[data-members-add-list]");
     const search = field.querySelector("[data-members-search]");
     const addButton = field.querySelector("[data-members-add]");
+    const bulk = field.hasAttribute("data-members-bulk");
     const singular = field.dataset.membersSingular;
     const plural = field.dataset.membersPlural;
     const selected = [...select.options].filter((option) => option.selected);
@@ -38,7 +53,7 @@
     if (selected.length === 0) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 2;
+      cell.colSpan = bulk ? 3 : 2;
       cell.className = "text-muted";
       cell.textContent = `No ${plural} added yet.`;
       row.append(cell);
@@ -46,6 +61,17 @@
     } else {
       selected.forEach((option) => {
         const row = document.createElement("tr");
+        if (bulk) {
+          const selection = document.createElement("td");
+          selection.className = "text-center";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "form-check-input";
+          checkbox.dataset.memberBulkRemove = option.value;
+          checkbox.setAttribute("aria-label", `Select ${option.textContent} for removal`);
+          selection.append(checkbox);
+          row.append(selection);
+        }
         const name = document.createElement("td");
         name.textContent = option.textContent;
         const actions = document.createElement("td");
@@ -70,6 +96,7 @@
         list.append(row);
       });
     }
+    updateBulkRemoveState(field);
 
     const query = search.value.trim().toLowerCase();
     const matches = available.filter((option) => option.textContent.toLowerCase().includes(query));
@@ -107,20 +134,34 @@
       renderMembersEditor(event.target);
     } else if (event.target.matches("[data-members-add-list]")) {
       const field = event.target.closest("[data-members-editor]");
-      const selectedOption = event.target.selectedOptions[0];
+      const selectedOptions = [...event.target.selectedOptions].filter((option) => !option.disabled);
+      if (event.target.multiple) {
+        field.querySelector("[data-members-add]").disabled = selectedOptions.length === 0;
+        return;
+      }
+      const selectedOption = selectedOptions[0];
       if (selectedOption && !selectedOption.disabled) {
         const search = field.querySelector("[data-members-search]");
         search.value = selectedOption.textContent;
         field.querySelector("[data-members-clear]").hidden = false;
       }
-      field.querySelector("[data-members-add]").disabled = !event.target.value;
+      field.querySelector("[data-members-add]").disabled = selectedOptions.length === 0;
+    } else if (event.target.matches("[data-members-select-all]")) {
+      const field = event.target.closest("[data-members-editor]");
+      field.querySelectorAll("[data-member-bulk-remove]").forEach((checkbox) => {
+        checkbox.checked = event.target.checked;
+      });
+      updateBulkRemoveState(field);
+    } else if (event.target.matches("[data-member-bulk-remove]")) {
+      updateBulkRemoveState(event.target.closest("[data-members-editor]"));
     }
   });
   form.addEventListener("click", (event) => {
     const removeButton = event.target.closest("[data-member-remove]");
+    const removeSelectedButton = event.target.closest("[data-members-remove-selected]");
     const addButton = event.target.closest("[data-members-add]");
     const clearButton = event.target.closest("[data-members-clear]");
-    const field = (removeButton || addButton || clearButton)?.closest("[data-members-editor]");
+    const field = (removeButton || removeSelectedButton || addButton || clearButton)?.closest("[data-members-editor]");
     if (!field) return;
 
     if (clearButton) {
@@ -133,6 +174,18 @@
     }
 
     const memberSelect = field.querySelector("[data-members-selected]");
+    if (removeSelectedButton) {
+      const ids = new Set(
+        [...field.querySelectorAll("[data-member-bulk-remove]:checked")].map((checkbox) => checkbox.dataset.memberBulkRemove),
+      );
+      if (ids.size === 0) return;
+      [...memberSelect.options].forEach((option) => {
+        if (ids.has(option.value)) option.selected = false;
+      });
+      memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
+    }
+
     if (removeButton) {
       const option = [...memberSelect.options].find((item) => item.value === removeButton.dataset.memberRemove);
       if (option) {
@@ -143,14 +196,17 @@
     }
 
     const addList = field.querySelector("[data-members-add-list]");
-    const option = [...memberSelect.options].find((item) => item.value === addList.value);
-    if (option) {
-      option.selected = true;
-      const search = field.querySelector("[data-members-search]");
-      search.value = "";
-      field.querySelector("[data-members-clear]").hidden = true;
-      memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    const ids = new Set(
+      [...addList.selectedOptions].filter((option) => !option.disabled).map((option) => option.value),
+    );
+    if (ids.size === 0) return;
+    [...memberSelect.options].forEach((option) => {
+      if (ids.has(option.value)) option.selected = true;
+    });
+    const search = field.querySelector("[data-members-search]");
+    search.value = "";
+    field.querySelector("[data-members-clear]").hidden = true;
+    memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
   });
 
   function clearErrors() {

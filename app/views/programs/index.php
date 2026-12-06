@@ -129,6 +129,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
                     <span class="bar"></span><span class="bar"></span>
                 </button>
             </div>
+            <?= Csrf::field() ?>
             <div class="modal-body" data-role="body"><?= $editBody ?></div>
             <div class="modal-footer">
                 <input type="hidden" name="back" value="list">

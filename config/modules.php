@@ -184,7 +184,7 @@ return [
             ],
 
             'damage' => [
-                'table' => 'damage_reports', 'label' => 'Damage & Pest', 'singular' => 'Damage Report', 'icon' => 'bug', 'sector' => 'crops',
+                'table' => 'damage_reports', 'label' => 'Damage & Pest', 'singular' => 'Damage Report', 'icon' => 'bug', 'sector' => ['crops', 'fisheries'],
                 'fields' => [
                     'date_occurred'    => ['label' => 'Date occurred', 'type' => 'date', 'required' => true, 'not_future' => true, 'default' => date('Y-m-d'), 'col' => 'col-md-4'],
                     'cause_type'       => ['label' => 'Cause', 'type' => 'select', 'required' => true, 'options' => [
@@ -197,16 +197,17 @@ return [
                         'Red tide' => 'Red tide', 'Fish kill' => 'Fish kill', 'Others' => 'Others',
                     ], 'col' => 'col-md-4'],
                     'barangay_id'      => ['label' => 'Barangay', 'type' => 'barangay', 'required' => true, 'col' => 'col-md-4'],
-                    'profile_id'       => ['label' => 'Affected farmer', 'type' => 'profile', 'col' => 'col-md-4', 'help' => 'Leave blank for an area-wide report.'],
+                    'profile_id'       => ['label' => 'Affected farmer / fisherfolk', 'type' => 'profile', 'col' => 'col-md-4', 'help' => 'Optional; leave blank for an area-wide report.'],
                     'farm_id'          => ['label' => 'Farm / parcel', 'type' => 'farm', 'col' => 'col-md-4'],
-                    'commodity'        => ['label' => 'Commodity', 'type' => 'select', 'required' => true, 'options' => $commodities, 'col' => 'col-md-3'],
+                    'fishery_asset_id' => ['label' => 'Affected pond / fishery asset', 'type' => 'fishery_asset', 'col' => 'col-md-4'],
+                    'commodity'        => ['label' => 'Commodity / fish species', 'type' => 'select', 'required' => true, 'options' => $commodities + $fishSpecies, 'col' => 'col-md-3'],
                     'affected_area_ha' => ['label' => 'Affected area (ha)', 'type' => 'number', 'step' => '0.0001', 'col' => 'col-md-3'],
                     'estimated_loss'   => ['label' => 'Estimated loss (PHP)', 'type' => 'number', 'step' => '0.01', 'col' => 'col-md-3'],
                     'severity'         => ['label' => 'Severity', 'type' => 'select', 'required' => true, 'options' => ['low' => 'Low', 'moderate' => 'Moderate', 'high' => 'High', 'total' => 'Total loss'], 'col' => 'col-md-3'],
                     'action_taken'     => ['label' => 'Action taken / response', 'type' => 'textarea', 'col' => 'col-md-6'],
                     'remarks'          => ['label' => 'Observations / remarks', 'type' => 'textarea', 'col' => 'col-md-6'],
                 ],
-                'sections' => ['date_occurred' => 'Incident', 'barangay_id' => 'Affected farm', 'commodity' => 'Extent of damage', 'action_taken' => 'Response and observations'],
+                'sections' => ['date_occurred' => 'Incident', 'barangay_id' => 'Affected farm / fishery', 'commodity' => 'Extent of damage', 'action_taken' => 'Response and observations'],
                 'list'    => ['date_occurred', 'cause_type', 'calamity_name', 'barangay_id', 'commodity', 'affected_area_ha', 'computed:loss', 'severity'],
                 'search'  => ['calamity_name', 'profile_id'],
                 'filters' => ['barangay_id', 'cause_type', 'severity'],
