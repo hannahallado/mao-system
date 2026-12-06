@@ -1,7 +1,7 @@
 <?php
-/** Profile details + tabs. Used by the full profile page (show.php) and the View modal on the Registry list. */
+
 $id      = (int) $profile['id'];
-$isModal = !empty($profile['_modal']); // set to true when rendered for the View modal
+$isModal = !empty($profile['_modal']);
 $tabs = [
     'overview'      => 'Overview',
     'farms'         => 'Farms',
@@ -11,7 +11,7 @@ $tabs = [
     'assistance'    => 'Assistance',
     'training'      => 'Training',
 ];
-// Records linked to this person (Resources and Monitoring tables, database/schema_modules.sql)
+
 $res = RecordModule::module('resources')['tabs'];
 $mon = RecordModule::module('monitoring')['tabs'];
 $opt = fn (array $tab, string $field, ?string $v) => $v === null || $v === '' ? '—' : ($tab['fields'][$field]['options'][$v] ?? $v);
@@ -199,9 +199,9 @@ $linked = [
 
     <div class="tab-pane fade" id="tab-assistance" role="tabpanel">
         <div class="card">
-            <?php 
+            <?php
             $assistanceRecords = AssistanceRecord::timelineForProfile($id);
-            if (!$assistanceRecords): 
+            if (!$assistanceRecords):
             ?>
                 <?= Ui::emptyState('No assistance received yet', 'Assistance recorded for this person will appear here, newest first.') ?>
             <?php else: ?>

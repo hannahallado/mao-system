@@ -1,8 +1,8 @@
 <?php
-/** Key/value system settings (table `settings`, see database/schema_modules.sql). */
+
 class Setting
 {
-    /** Keys the Settings tab edits: key => [label, help, max length]. */
+
     public const FIELDS = [
         'office_name'    => ['Office name', 'Printed at the top of every report.', 120],
         'municipality'   => ['Municipality', null, 80],
@@ -19,7 +19,7 @@ class Setting
         'dry_season_label' => ['Dry season label', null, 60],
     ];
 
-    /** Keys holding YYYY-MM-DD dates. */
+
     public const DATE_FIELDS = ['reporting_start', 'reporting_end'];
 
     private const DEFAULTS = [

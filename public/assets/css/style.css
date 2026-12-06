@@ -1,33 +1,28 @@
-/* ==========================================================================
-   (small type, 8-16px corners, 12-16px card padding, bordered white panels).
-   Bootstrap is kept for grid + JS (modal, collapse); its look is overridden here.
-   Edit the TOKENS block to re-theme the whole app.
-   ========================================================================== */
 
-/* ---------- 1. TOKENS ---------- */
+
 :root {
-  /* Primary Colors (same palette as the landing page) */
-  --c-primary: #034e46; /* landing --secondary: buttons, headings, icons */
-  --c-forest: #022f2a; /* landing --primary: hover, sidebar */
+
+  --c-primary: #034e46;
+  --c-forest: #022f2a;
   --c-sidebar: #022f2a;
   --c-secondary: #228657;
   --c-accent: #243629;
-  --c-orange: #9ee0b5; /* landing --accent: small highlights only */
+  --c-orange: #9ee0b5;
   --c-beige: #f2f0eb;
-  --c-mint: #e9f5ee;         /* soft green tiles / pills */
+  --c-mint: #e9f5ee;
 
-  /* Neutrals (slightly warm, to sit with the beige) */
+
   --c-ink: #13261f;
   --c-text-2: #3b564c;
   --c-muted: #718078;
   --c-border: #e2e9e4;
   --c-border-2: #cfdad2;
-  --c-page: #f5f8f6;         /* soft green-tinted page canvas */
+  --c-page: #f5f8f6;
   --c-surface: #ffffff;
   --c-row-hover: #f7f8f5;
   --c-head-bg: #f9f8f5;
 
-  /* Status Colors */
+
   --c-danger: #ef4444;
   --c-danger-soft: #fdecec;
   --c-warning: #f57c00;
@@ -35,14 +30,14 @@
   --c-info: #2f80ed;
   --c-info-soft: #e8f1fd;
 
-  /* Border Radius */
+
   --r-xs: 4px;
   --r-sm: 8px;
   --r-md: 10px;
   --r-lg: 12px;
   --r-pill: 999px;
 
-  /* Spacing Scale */
+
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -50,7 +45,7 @@
   --sp-5: 20px;
   --sp-6: 24px;
 
-  /* Typography */
+
   --font:
     "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
@@ -60,14 +55,14 @@
   --fs-md: 14px;
   --fs-lg: 18px;
 
-  /* Layout */
+
   --sidebar-w: 224px;
   --control-h: 36px;
   --shadow-sm: 0 2px 8px rgba(25, 65, 43, 0.06);
   --shadow-md: 0 12px 32px rgba(25, 65, 43, 0.12);
   --shadow-hover: 0 8px 24px rgba(25, 65, 43, 0.09);
 
-  /* Bootstrap Variable Overrides */
+
   --bs-body-font-family: var(--font);
   --bs-body-font-size: 13px;
   --bs-body-line-height: 1.45;
@@ -86,9 +81,7 @@
   --bs-form-invalid-border-color: var(--c-danger);
 }
 
-/* ---------- 2. BASE ---------- */
-/* Always keep the scrollbar's space, so short pages (no scrollbar) and long
-   pages (scrollbar) are the same width and the top bar doesn't shift */
+
 html {
   scrollbar-gutter: stable;
 }
@@ -166,8 +159,7 @@ code {
   color: #fff;
 }
 
-/* ---------- 3. APP SHELL ---------- */
-/* Layout: full-width top bar, then sidebar + content side by side */
+
 .app {
   --topbar-h: 56px;
   display: flex;
@@ -192,7 +184,7 @@ code {
   flex-direction: column;
 }
 
-/* Top bar: menu toggle + system name (left), profile (right) */
+
 .app-header {
   position: sticky;
   top: 0;
@@ -274,37 +266,35 @@ code {
   text-overflow: ellipsis;
 }
 
-.profile-btn {
+.profile-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 0 4px 8px;
+  gap: 8px;
+  height: 38px;
+  padding: 3px 8px 3px 3px;
   border-radius: var(--r-md);
-  background: none;
-  border: 0;
-  cursor: pointer;
-  transition: background 0.15s;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
 }
-.profile-btn:hover,
-.profile-btn[aria-expanded="true"] {
-  background: var(--c-surface-raised);
-}
-
-.profile-btn:hover .profile-chevron,
-.profile-btn[aria-expanded="true"] .profile-chevron {
-  color: var(--c-primary);
+.profile-link:hover {
+  background: var(--c-page);
+  border-color: var(--c-border-2);
+  color: inherit;
 }
 
-.profile-btn:focus-visible {
+.profile-link:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
 @media (max-width: 575px) {
-  .profile-btn {
-    min-width: 42px;
+  .profile-link {
+    width: 38px;
     justify-content: center;
-    padding: 2px 0 2px 2px;
+    padding: 3px;
   }
 }
 
@@ -322,7 +312,7 @@ code {
   white-space: nowrap;
 }
 
-/* Role label — subheading under the name */
+
 .profile-role {
   font-size: 11px;
   font-weight: 400;
@@ -330,18 +320,9 @@ code {
   white-space: nowrap;
 }
 
-.profile-chevron {
-  font-size: 14px;
-  color: var(--c-forest);
-  transition: transform 0.2s;
-}
-.profile-btn[aria-expanded="true"] .profile-chevron {
-  transform: rotate(180deg);
-}
-
 .profile-avatar {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
@@ -357,40 +338,7 @@ code {
   border-radius: 50%;
 }
 
-/* Dropdown header: larger avatar + info side by side */
-.profile-menu-header {
-  padding: 10px 16px 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: none;
-}
 
-.profile-menu-avatar {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--c-mint);
-}
-
-.profile-menu-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.profile-menu .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-md);
-  padding: 8px 16px;
-}
-
-/* Right side of the top bar: notifications | profile */
 .app-header-right {
   display: flex;
   align-items: center;
@@ -410,7 +358,7 @@ code {
   }
 }
 
-/* Notification bell */
+
 .notif-btn {
   position: relative;
   width: 38px;
@@ -559,7 +507,7 @@ code {
   color: var(--c-text-2);
 }
 
-/* Category colours for the item icon */
+
 .notif-icon.cat-registrations {
   background: var(--c-mint);
   color: var(--c-primary);
@@ -656,7 +604,7 @@ code {
   color: var(--c-muted);
 }
 
-/* Date chip — upper right of every page */
+
 .page-date-chip {
   display: inline-flex;
   align-items: center;
@@ -679,15 +627,14 @@ code {
   font-size: 15px;
 }
 
-/* Narrow screens: hide text, keep icon only */
+
 @media (max-width: 575px) {
-  .profile-info,
-  .profile-chevron {
+  .profile-info {
     display: none;
   }
 }
 
-/* Content fills the full available width at all zoom levels */
+
 .app-content {
   width: 100%;
   max-width: none;
@@ -829,7 +776,7 @@ code {
   flex-wrap: wrap;
 }
 
-/* ---------- 4. SIDEBAR ---------- */
+
 .sidebar {
   width: var(--sidebar-w);
   flex-shrink: 0;
@@ -845,15 +792,7 @@ code {
   padding: var(--sp-3) 10px;
 }
 
-/* Desktop: the menu button switches between the full sidebar and an
-   icon-only rail (remembered per browser). Everything animates together with
-   one timing (--sb-t): the sidebar width, each row's width (so the active
-   highlight grows out from the icon to the full row and shrinks back), the
-   label fade, the orange marker and the hover background.
-   Geometry: icons never move. Rows are inset 12px from the sidebar edge
-   and each icon sits 10px into its row, so icons are 22px from the edge
-   open or closed, which centres them in the 64px rail. Only the row's
-   width changes: full row open, 40px icon box in the rail. */
+
 :root {
   --sb-t: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -888,7 +827,7 @@ code {
     transition: color var(--sb-t);
   }
 
-  /* Labels fade in a moment after the rows start growing, and out at once */
+
   body.sidebar-anim .sidebar .nav-text,
   body.sidebar-anim .sidebar .nav-chevron {
     transition:
@@ -912,7 +851,7 @@ code {
       background-color var(--sb-t);
   }
 
-  /* Top-level rows (not group sub-links) */
+
   .sidebar-nav > .nav-link-item,
   .sidebar-nav > .nav-group-toggle,
   .sidebar-footer > .nav-link-item {
@@ -920,7 +859,7 @@ code {
     margin-left: 8px;
   }
 
-  /* Section heading lines up with the icons */
+
   .sidebar .nav-label {
     margin-left: 18px;
     margin-right: 18px;
@@ -933,14 +872,14 @@ code {
     white-space: nowrap;
   }
 
-  /* ---- Rail ---- */
+
   body.sidebar-collapsed .sidebar {
     width: 64px;
   }
 
   body.sidebar-collapsed .sidebar .sidebar-nav {
     overflow-x: hidden;
-    scrollbar-width: none; /* a scrollbar would push the icons off centre */
+    scrollbar-width: none;
   }
 
   body.sidebar-collapsed .sidebar .sidebar-nav::-webkit-scrollbar {
@@ -956,7 +895,7 @@ code {
 
   body.sidebar-collapsed .sidebar .nav-link-item:hover,
   body.sidebar-collapsed .sidebar .nav-group-toggle:hover {
-    transform: none; /* keep icons centred */
+    transform: none;
   }
 
   body.sidebar-collapsed .sidebar .nav-text,
@@ -969,7 +908,7 @@ code {
     display: none !important;
   }
 
-  /* Section heading becomes a thin divider */
+
   body.sidebar-collapsed .sidebar .nav-label {
     height: 1px;
     margin: var(--sp-3) 14px;
@@ -977,14 +916,14 @@ code {
     background-color: rgba(255, 255, 255, 0.12);
   }
 
-  /* Active marker: a shorter bar beside the icon-sized highlight */
+
   body.sidebar-collapsed .sidebar .nav-link-item.active::before,
   body.sidebar-collapsed .sidebar .nav-group-toggle.has-active::before {
     top: 10px;
     bottom: 10px;
   }
 
-  /* A group that holds the current page stays highlighted in the rail */
+
   body.sidebar-collapsed .sidebar .nav-group-toggle.has-active {
     background: rgba(255, 255, 255, 0.11);
   }
@@ -1006,10 +945,7 @@ code {
   }
 }
 
-/* Page change: on click the highlight slides from the current row to the
-   clicked one (up or down) while the page opens. Colour and corners are
-   copied from the active row by app.js. transform only, so the browser can
-   animate it without re-laying out the sidebar every frame. */
+
 .nav-ghost {
   position: absolute;
   z-index: 0;
@@ -1041,7 +977,7 @@ code {
 }
 
 .sidebar .nav-link-item.is-arriving::before {
-  content: none; /* instant on/off, so the marker doesn't blink at hand-over */
+  content: none;
 }
 
 @media (min-width: 1200px) and (prefers-reduced-motion: reduce) {
@@ -1051,7 +987,7 @@ code {
   }
 }
 
-/* Log out pinned to the bottom of the sidebar */
+
 .sidebar-footer {
   margin: var(--sp-2) -4px 0;
   padding: var(--sp-3) 4px 0;
@@ -1067,7 +1003,7 @@ code {
 }
 
 .sidebar-nav {
-  position: relative; /* positions the sliding highlight (.nav-ghost) */
+  position: relative;
   flex: 1;
   overflow-y: auto;
   margin: 0 -4px;
@@ -1112,7 +1048,7 @@ code {
   color: #fff;
 }
 
-/* Current page: lighter background + orange marker on the left */
+
 .nav-link-item.active {
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
@@ -1199,7 +1135,7 @@ code {
 }
 
 .nav-sub .nav-link-item.active::before {
-  left: -11px; /* sit on the group's guide line */
+  left: -11px;
   top: 6px;
   bottom: 6px;
 }
@@ -1220,17 +1156,11 @@ code {
   color: #fff;
 }
 
-/* ---- Current page: marker on the sidebar's edge ----
-   The current page has no background box: its label turns white and bold
-   and a rounded orange bar sits flush against the sidebar's left edge (open,
-   collapsed and in the phone drawer). Rows keep their soft hover background.
-   For the bar to touch the edge, the sidebar has no side padding; the rows
-   carry the spacing instead. Rows are inset 12px and icons sit 22px from the
-   edge, which also centres them in the 64px collapsed rail. */
+
 .sidebar {
   padding-left: 0;
   padding-right: 0;
-  /* Same space above Dashboard and below Log out */
+
   padding-top: 18px;
   padding-bottom: 18px;
 }
@@ -1270,7 +1200,7 @@ code {
 
 .sidebar-nav > .nav-link-item.active::before,
 .sidebar-nav > .nav-group-toggle.has-active::before {
-  left: -12px; /* the row starts 12px in: this puts the bar on the edge */
+  left: -12px;
   top: 4px;
   bottom: 4px;
   width: 4px;
@@ -1278,8 +1208,8 @@ code {
 }
 
 @media (min-width: 1200px) {
-  /* Rail: no clipping, or the edge bar would be cut off; the label is
-     already zero-width and invisible */
+
+
   body.sidebar-collapsed .sidebar-nav > .nav-link-item,
   body.sidebar-collapsed .sidebar-nav > .nav-group-toggle,
   body.sidebar-collapsed .sidebar-footer > .nav-link-item {
@@ -1306,13 +1236,11 @@ code {
   }
 }
 
-/* Hover and current-page backgrounds run edge to edge across the sidebar.
-   They're drawn by ::after, which reaches 12px past each side of the row
-   (the rows are inset 12px), behind the row's icon and label. */
+
 .sidebar-nav > .nav-link-item,
 .sidebar-nav > .nav-group-toggle,
 .sidebar-footer > .nav-link-item {
-  isolation: isolate; /* keeps the ::after background behind the content */
+  isolation: isolate;
   background: transparent !important;
 }
 
@@ -1342,27 +1270,27 @@ code {
 }
 
 @media (min-width: 1200px) {
-  /* Rail: a group holding the current page keeps its background */
+
   body.sidebar-collapsed .sidebar-nav > .nav-group-toggle.has-active::after {
     background: rgba(255, 255, 255, 0.13);
   }
 }
 
-/* During a page change the moving copy carries the background and bar */
+
 .sidebar .nav-link-item.is-arriving::after {
   background: transparent !important;
   transition: none;
 }
 
 .nav-ghost::before {
-  left: 0; /* the copy itself already spans edge to edge */
+  left: 0;
   top: 4px;
   bottom: 4px;
   width: 4px;
   border-radius: 0 4px 4px 0;
 }
 
-/* ---------- 5. CARDS & PANELS ---------- */
+
 .card {
   background: var(--c-surface);
   border: 1px solid var(--c-border);
@@ -1408,7 +1336,7 @@ a.card:hover,
   box-shadow: var(--shadow-hover);
 }
 
-/* Stat Card */
+
 .stat {
   display: flex;
   align-items: center;
@@ -1441,7 +1369,7 @@ a.card:hover,
   line-height: 1.2;
 }
 
-/* ---------- 6. TABLES ---------- */
+
 .table-wrap {
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
@@ -1531,7 +1459,7 @@ a.card:hover,
   outline-offset: 2px;
 }
 
-/* ---------- 7. BUTTONS ---------- */
+
 .btn {
   --bs-btn-padding-x: 14px;
   --bs-btn-padding-y: 6px;
@@ -1559,7 +1487,7 @@ a.card:hover,
   min-height: 40px;
 }
 
-/* Primary Button */
+
 .btn-primary,
 .btn-success {
   --bs-btn-color: #fff;
@@ -1577,7 +1505,7 @@ a.card:hover,
   font-weight: 600;
 }
 
-/* Dark Button */
+
 .btn-dark {
   --bs-btn-color: #fff;
   --bs-btn-bg: var(--c-primary);
@@ -1589,7 +1517,7 @@ a.card:hover,
   --bs-btn-active-border-color: var(--c-forest);
 }
 
-/* Secondary/Outline Button */
+
 .btn-outline-secondary,
 .btn-light,
 .btn-secondary {
@@ -1622,7 +1550,7 @@ a.card:hover,
   padding: 0;
 }
 
-/* ---------- 8. FORMS ---------- */
+
 .form-label {
   font-size: var(--fs-sm);
   font-weight: 600;
@@ -1765,7 +1693,7 @@ textarea.form-control {
   margin-bottom: var(--sp-3);
 }
 
-/* ---------- List panel: filter toolbar + table + footer read as one card ---------- */
+
 .table-card-header {
   display: flex;
   align-items: center;
@@ -1793,7 +1721,7 @@ textarea.form-control {
   flex-shrink: 0;
 }
 
-/* When a table-card-header sits above a filter-bar, the filter-bar loses its own top radius */
+
 .table-card-header + .filter-bar:has(+ .table-wrap),
 .table-card-header + .filter-bar {
   margin-bottom: 0;
@@ -1850,7 +1778,7 @@ textarea.form-control {
   color: var(--c-muted);
 }
 
-/* ‹ Previous | Page X of Y | Next › navigator */
+
 .page-nav {
   display: inline-flex;
   align-items: center;
@@ -1904,7 +1832,7 @@ textarea.form-control {
   margin: 0 1px;
 }
 
-/* Search box with a magnifier inside */
+
 .filter-search {
   position: relative;
   width: 100%;
@@ -1960,7 +1888,7 @@ textarea.form-control {
   outline: none;
 }
 
-/* Search / Clear buttons line up with the inputs */
+
 .filter-bar .btn {
   min-height: var(--control-h);
   padding-inline: 14px;
@@ -1986,7 +1914,7 @@ textarea.form-control {
   padding-right: 36px;
 }
 
-/* ── Filter-bar select: fully override native appearance ─────────────────── */
+
 .filter-bar select.form-select,
 .filter-field .form-select {
   appearance: none;
@@ -2023,7 +1951,7 @@ textarea.form-control {
   box-shadow: 0 0 0 3px rgba(34, 134, 87, 0.12);
   outline: none;
 }
-/* ───────────────────────────────────────────────────────────────────────── */
+
 
 .filter-field {
   display: flex;
@@ -2089,7 +2017,7 @@ textarea.form-control {
   margin-left: auto;
 }
 
-/* ---------- 9. BADGES / STATUS ---------- */
+
 .badge {
   font-size: 11px;
   font-weight: 600;
@@ -2133,7 +2061,7 @@ textarea.form-control {
   color: #fff;
 }
 
-/* ---------- 10. TABS ---------- */
+
 .nav-tabs {
   border-bottom: 1px solid var(--c-border);
   gap: 2px;
@@ -2164,11 +2092,44 @@ textarea.form-control {
   font-weight: 600;
 }
 
+.nav-tabs.has-tab-indicator {
+  position: relative;
+}
+
+.nav-tabs.has-tab-indicator::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--c-orange);
+  pointer-events: none;
+  width: var(--tab-indicator-width, 0px);
+  transform: translateX(var(--tab-indicator-x, 0px));
+  transition: none;
+}
+
+.nav-tabs.has-tab-indicator.tab-indicator-ready::after {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-tabs.has-tab-indicator .nav-link.active,
+.nav-tabs.has-tab-indicator .nav-link:hover:not(.active) {
+  border-bottom-color: transparent;
+}
+
 .tab-content {
   padding-top: var(--sp-4);
 }
 
-/* Segmented Control */
+@media (prefers-reduced-motion: reduce) {
+  .nav-tabs.has-tab-indicator.tab-indicator-ready::after {
+    transition: none;
+  }
+}
+
+
 .nav-segmented {
   display: inline-flex;
   background: #f0f3f1;
@@ -2193,7 +2154,7 @@ textarea.form-control {
   font-weight: 600;
 }
 
-/* ---------- 11. ALERTS, MODALS, MISC ---------- */
+
 .alert {
   padding: 9px 14px;
   border-radius: var(--r-sm);
@@ -2257,8 +2218,7 @@ textarea.form-control {
   gap: var(--sp-2);
 }
 
-/* Dark overlay behind every modal: same black and fade as the landing page
-   login modal (Bootstrap waits for this transition before removing it) */
+
 .modal-backdrop {
   --bs-backdrop-bg: #000;
   --bs-backdrop-opacity: 0.45;
@@ -2268,7 +2228,7 @@ textarea.form-control {
   transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ---------- Register Profile modal (Registry list) ---------- */
+
 .register-modal .modal-content {
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -2319,7 +2279,7 @@ textarea.form-control {
   max-height: calc(100vh - 144px);
 }
 
-/* ---------- View Profile modal header ---------- */
+
 .view-profile-modal .modal-content {
   position: relative;
   overflow: hidden;
@@ -2528,7 +2488,7 @@ textarea.form-control {
   color: var(--c-muted);
 }
 
-/* Icon-only row actions (View / Edit / Delete) */
+
 .row-actions {
   display: inline-flex;
   gap: 4px;
@@ -2570,7 +2530,7 @@ textarea.form-control {
   outline-offset: 1px;
 }
 
-/* Name in the table opens the View modal; looks like a link */
+
 .link-button {
   padding: 0;
   border: 0;
@@ -2585,7 +2545,7 @@ textarea.form-control {
   text-decoration: underline;
 }
 
-/* ---------- Tabbed module pages (Resources, Monitoring, Programs, System) ---------- */
+
 .module-tabs {
   margin-bottom: var(--sp-4);
   flex-wrap: nowrap;
@@ -2604,7 +2564,7 @@ textarea.form-control {
   font-size: 14px;
 }
 
-/* Summary cards (Monitoring overview, Dashboard) */
+
 .stat-card {
   height: 100%;
   display: flex;
@@ -2671,7 +2631,7 @@ a.stat-card:hover {
   color: var(--c-muted);
 }
 
-/* Production form: live yield */
+
 .yield-preview {
   margin-top: var(--sp-3);
   padding: 8px 12px;
@@ -2681,9 +2641,7 @@ a.stat-card:hover {
   font-size: var(--fs-base);
 }
 
-/* Group headings inside record forms and the View modal */
-/* Bootstrap's .row g-3 spaces items with margin-top; keep that gutter and add
-   extra room before each new group so it reads as a separate section */
+
 .row > .form-subhead {
   display: flex;
   align-items: center;
@@ -2723,14 +2681,14 @@ a.stat-card:hover {
   margin-top: 0;
 }
 
-/* Dashboard */
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--sp-3);
 }
 
-/* stat card: icon top, label, big number — no note text */
+
 .stat-card {
   display: flex;
   flex-direction: column;
@@ -2775,7 +2733,7 @@ a.stat-card:hover {
   color: var(--c-muted);
 }
 
-/* Two-column dashboard rows */
+
 .dash-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2786,7 +2744,7 @@ a.stat-card:hover {
 .dash-chart-card    { min-width: 0; }
 .dash-chart-card-sm { min-width: 0; }
 
-/* Production bar chart */
+
 .dash-production {
   display: flex;
   flex-direction: column;
@@ -2830,7 +2788,7 @@ a.stat-card:hover {
   white-space: nowrap;
 }
 
-/* Field concerns list */
+
 .dash-concerns {
   display: flex;
   flex-direction: column;
@@ -2871,7 +2829,7 @@ a.stat-card:hover {
   border-bottom: 0;
 }
 
-/* Audit log details column */
+
 .audit-field {
   font-weight: 600;
   color: var(--c-text-2);
@@ -2882,7 +2840,7 @@ a.stat-card:hover {
   width: 200px;
 }
 
-/* ---------- Reports two-panel layout ---------- */
+
 .reports-layout {
   display: grid;
   grid-template-columns: 255px minmax(0, 1fr);
@@ -2894,7 +2852,7 @@ a.stat-card:hover {
   align-items: start;
 }
 
-/* Sidebar */
+
 .reports-sidebar {
   grid-area: sidebar;
   border: 1px solid var(--c-border);
@@ -3055,7 +3013,7 @@ a.stat-card:hover {
   background: var(--c-primary);
 }
 
-/* Right panel */
+
 .reports-panel {
   grid-area: panel;
   padding: 0 0 0 24px;
@@ -3084,7 +3042,7 @@ a.stat-card:hover {
   margin: 0;
 }
 
-/* Filter + action bar */
+
 .reports-filter-bar {
   display: flex;
   flex-wrap: nowrap;
@@ -3099,7 +3057,7 @@ a.stat-card:hover {
   border-bottom: 1px solid var(--c-border);
 }
 
-/* Search box */
+
 .reports-filter-search {
   display: flex;
   flex: 1 1 260px;
@@ -3237,7 +3195,7 @@ a.stat-card:hover {
   padding: 0 clamp(4px, 0.65vw, 10px);
 }
 
-/* Responsive: stack on small screens */
+
 @media (max-width: 768px) {
   .reports-layout {
     grid-template-columns: 1fr;
@@ -3255,7 +3213,7 @@ a.stat-card:hover {
   }
 }
 
-/* ---------- Reports (legacy shared styles) ---------- */
+
 .report-list {
   display: flex;
   flex-direction: column;
@@ -3505,7 +3463,7 @@ a.report-row:hover .report-row-title {
   color: var(--c-muted);
 }
 
-/* ---------- Logout modal ---------- */
+
 .confirmation-modal .modal-body {
   padding: 16px 18px;
   font-size: 14px;
@@ -3626,7 +3584,7 @@ a.report-row:hover .report-row-title {
   margin: 0;
 }
 
-/* Pill buttons */
+
 .btn-pill {
   display: inline-flex;
   align-items: center;
@@ -3679,7 +3637,7 @@ a.report-row:hover .report-row-title {
   border-color: #a51f1f;
 }
 
-/* Delete confirmation reuses the logout modal with a red icon tile */
+
 .logout-modal-icon.is-danger {
   background: var(--c-danger-soft);
   color: #c62828;
@@ -3690,7 +3648,7 @@ a.report-row:hover .report-row-title {
   outline-offset: 2px;
 }
 
-/* Close (X): same bars and hover as the landing page login modal */
+
 .x-close-btn {
   position: relative;
   width: 34px;
@@ -3762,7 +3720,6 @@ a.report-row:hover .report-row-title {
   }
 }
 
-/* Final UI polish: quieter surfaces, stronger hierarchy, and clearer actions */
 
 .page-head {
   min-height: 44px;
@@ -4090,7 +4047,7 @@ a.stat-card:hover {
   color: var(--c-primary);
 }
 
-/* ---------- Map (GIS) ---------- */
+
 .map-layout {
   display: grid;
   grid-template-columns: 255px minmax(0, 1fr);
@@ -4102,7 +4059,7 @@ a.stat-card:hover {
   min-height: calc(100vh - 180px);
 }
 
-/* ── Left sidebar (floating card, not attached) ── */
+
 .map-sidebar {
   grid-area: sidebar;
   background: var(--c-surface);
@@ -4118,11 +4075,39 @@ a.stat-card:hover {
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 
-/* Selected location detail */
+
 .map-selected-detail {
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--c-border);
-  flex-shrink: 0;
+  display: grid;
+  grid-template-rows: 0fr;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-bottom: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.map-selected-detail.is-open {
+  grid-template-rows: 1fr;
+  border-bottom-color: var(--c-border);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.map-selected-detail-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 16px;
+  transition: padding 0.3s ease;
+}
+
+.map-selected-detail.is-open .map-selected-detail-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .map-selected-detail-head {
@@ -4133,66 +4118,43 @@ a.stat-card:hover {
 }
 
 .map-selected-detail-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--c-ink);
 }
 
 .map-selected-close {
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-xs);
-  background: var(--c-surface);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--c-muted);
-  font-size: 11px;
-  flex-shrink: 0;
-}
-
-.map-selected-close:hover {
-  background: var(--c-row-hover);
-  color: var(--c-ink);
-}
-
-.map-selected-empty {
-  font-size: var(--fs-sm);
-  color: var(--c-muted);
-  display: none; /* hidden when a location IS selected */
-}
-
-.map-selected-body {
-  display: none; /* shown via JS when a location is selected */
-}
-
-.map-selected-body.is-visible {
-  display: block;
+  margin-right: -6px;
 }
 
 .map-selected-row {
   margin-bottom: 8px;
 }
 
+.map-selected-row:last-child {
+  margin-bottom: 0;
+}
+
+.map-selected-body {
+  margin: 0;
+}
+
 .map-selected-row dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--c-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .map-selected-row dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--c-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-ink);
   line-height: 1.4;
 }
 
-/* Location count + list */
+
 .map-sidebar-head {
   display: flex;
   align-items: center;
@@ -4206,8 +4168,8 @@ a.stat-card:hover {
 .map-sidebar-title {
   margin: 0;
   color: var(--c-ink);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .map-sidebar-count {
@@ -4234,8 +4196,8 @@ a.stat-card:hover {
 .map-sidebar-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
+  gap: 4px;
+  padding: 11px 14px;
   cursor: pointer;
   border-bottom: 1px solid var(--c-border);
   transition: background 0.12s;
@@ -4254,14 +4216,14 @@ a.stat-card:hover {
 }
 
 .map-sidebar-name {
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-size: var(--fs-md);
+  font-weight: 600;
   color: var(--c-ink);
   line-height: 1.3;
 }
 
 .map-sidebar-owner {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--c-secondary);
   text-decoration: none;
   line-height: 1.3;
@@ -4274,7 +4236,7 @@ a.stat-card:hover {
   gap: 4px;
   min-width: 0;
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
 .map-sidebar-meta-separator,
@@ -4288,11 +4250,19 @@ a.stat-card:hover {
 
 .map-sidebar-empty {
   padding: 14px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   color: var(--c-muted);
 }
 
-/* ── Right panel (card) ── */
+@media (prefers-reduced-motion: reduce) {
+  .map-selected-detail,
+  .map-selected-detail-inner {
+    transition: none;
+    transform: none;
+  }
+}
+
+
 .map-panel {
   grid-area: panel;
   min-width: 0;
@@ -4318,7 +4288,7 @@ a.stat-card:hover {
   width: auto;
 }
 
-/* ── Canvas ── */
+
 .map-canvas-wrap {
   position: relative;
   flex: 1;
@@ -4360,7 +4330,7 @@ a.stat-card:hover {
   max-width: 340px;
 }
 
-/* ── Legend ── */
+
 .map-legend {
   display: flex;
   align-items: center;
@@ -4387,7 +4357,7 @@ a.stat-card:hover {
   flex-shrink: 0;
 }
 
-/* ── Attribution ── */
+
 .map-attribution-note {
   padding: 5px 14px;
   border-top: 1px solid var(--c-border);
@@ -4400,7 +4370,7 @@ a.stat-card:hover {
   color: var(--c-secondary);
 }
 
-/* ---------- 12. AUTH (login) ---------- */
+
 .auth-body {
   min-height: 100vh;
   display: grid;
@@ -4470,10 +4440,7 @@ a.stat-card:hover {
   color: var(--c-info);
 }
 
-/* ---------- 13. RESPONSIVE ---------- */
-/* Below 1200px (tablets, small laptops): the sidebar slides in over the
-   content from the menu button, so tables and the map get the full width.
-   Keep in sync with the media query in app.js. */
+
 @media (max-width: 1199px) {
   .sidebar,
   body.sidebar-collapsed .sidebar {
@@ -4542,10 +4509,6 @@ a.stat-card:hover {
   }
 }
 
-/* ==========================================================================
-   GOVERNMENT THEME (based on the landing page: deep green, orange accent,
-   sans-serif titles). Placed last so it refines the rules above.
-   ========================================================================== */
 
 :root {
   --gov-stripe: linear-gradient(
@@ -4554,7 +4517,7 @@ a.stat-card:hover {
     var(--c-primary) 55%,
     var(--c-orange) 100%
   );
-  /* Colour tones for cards / icons (soft background, strong colour) */
+
   --tone-green-bg: #e3efe8;
   --tone-green: #034e46;
   --tone-teal-bg: #ddf1ee;
@@ -4571,12 +4534,11 @@ a.stat-card:hover {
   --tone-orange: #1a7a4a;
 }
 
-/* ---- Top bar: official stripe + brand ---- */
+
 .app {
   --topbar-h: 64px;
 }
 
-/* Gradient line removed */
 
 .app-brand-text {
   line-height: 1.15;
@@ -4589,7 +4551,7 @@ a.stat-card:hover {
   color: var(--c-forest);
 }
 
-/* "MAO" wordmark in the landing page's logo font (landing.css .logo) */
+
 @font-face {
   font-family: "Logo";
   src: url("../fonts/BARABARA.otf") format("opentype");
@@ -4601,17 +4563,17 @@ a.stat-card:hover {
 .app-brand-logo {
   font-family: "Logo", var(--font);
   font-size: 22px;
-  font-weight: normal; /* the font has one weight; 700 made the browser fake a heavier one */
+  font-weight: normal;
   font-synthesis: none;
   letter-spacing: 0.2em;
   line-height: 1;
-  /* nudge so the letters' middle lines up exactly with the menu icon's middle */
+
   position: relative;
   top: -0.5px;
   overflow: visible;
 }
 
-/* ---- Page title ---- */
+
 .page-head h1 {
   font-size: 26px;
   font-weight: 600;
@@ -4624,7 +4586,7 @@ a.stat-card:hover {
   margin-bottom: var(--sp-5);
 }
 
-/* ---- Tabs: orange underline on the active tab ---- */
+
 .nav-tabs .nav-link.active {
   color: var(--c-forest);
   border-bottom-color: var(--c-orange);
@@ -4635,7 +4597,7 @@ a.stat-card:hover {
   border-bottom-color: var(--c-border-2);
 }
 
-/* ---- Tables: dark green headings ---- */
+
 .table > thead > tr > th {
   background: #1e5c45 !important;
   color: #ffffff !important;
@@ -4646,7 +4608,7 @@ a.stat-card:hover {
   background: #f6faf8;
 }
 
-/* ---- Cards: titled header with icon ---- */
+
 .card-header {
   background: var(--c-head-bg);
   color: var(--c-forest);
@@ -4666,13 +4628,13 @@ a.stat-card:hover {
   color: var(--tone-red);
 }
 
-/* ---- Coloured tones: stat cards, report groups ---- */
+
 .stat-card .stat-card-icon {
   background: var(--tone-bg, var(--tone-green-bg));
   color: var(--tone, var(--tone-green));
 }
 
-/* Card label: same style as the "Password" label in the login modal */
+
 .stat-card .stat-card-label {
   font-size: 0.95rem;
   font-weight: 600;
@@ -4741,7 +4703,7 @@ a.stat-card:hover {
   color: var(--tone);
 }
 
-/* ---- Dashboard lists: initials avatars ---- */
+
 .dash-person {
   display: inline-flex;
   align-items: center;
@@ -4763,7 +4725,7 @@ a.stat-card:hover {
   letter-spacing: 0.02em;
 }
 
-/* ---- Buttons ---- */
+
 .btn-primary {
   --bs-btn-bg: var(--c-forest);
   --bs-btn-border-color: var(--c-forest);
@@ -4775,7 +4737,7 @@ a.stat-card:hover {
   box-shadow: 0 1px 2px rgba(2, 47, 42, 0.18);
 }
 
-/* ---- Every modal: same look, fade + slide up (like the landing login modal) ---- */
+
 .modal.fade {
   transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -4789,7 +4751,7 @@ a.stat-card:hover {
   transform: none;
 }
 
-/* "Static" modals wiggle when clicking outside; keep that small */
+
 .modal.modal-static .modal-dialog {
   transform: scale(1.01);
 }
@@ -4818,7 +4780,6 @@ a.stat-card:hover {
   background: var(--c-head-bg);
 }
 
-/* ---- Footer removed ---- */
 
 @media (prefers-reduced-motion: reduce) {
   .modal.fade .modal-dialog {
@@ -4827,15 +4788,7 @@ a.stat-card:hover {
   }
 }
 
-/* ---------- BUTTON MOTION ----------
-   Smooth, slightly springy hover and press for the regular buttons:
-   Bootstrap .btn variants (primary, outline, danger, success, light...) and
-   .btn-pill. Buttons stay in place on hover; colours, borders, type and
-   radius stay as defined above.
-   The table's icon buttons (.btn-icon-action) don't lift or zoom: they only
-   change colour and slide their label out (see below).
-   Hover effects apply to real mouse pointers only, so touch screens don't
-   get "stuck" lifted buttons. */
+
 :root {
   --btn-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --btn-ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -4849,7 +4802,7 @@ a.stat-card:hover {
 
 .btn:not(.btn-link):not(.btn-close),
 .btn-pill {
-  --bs-btn-focus-box-shadow: none; /* replaced by the outline below */
+  --bs-btn-focus-box-shadow: none;
   transition:
     transform 0.3s var(--btn-spring),
     box-shadow 0.3s ease,
@@ -4858,7 +4811,7 @@ a.stat-card:hover {
     color 0.2s ease;
 }
 
-/* Icons inside buttons can move (inline elements can't be transformed) */
+
 .btn > .bi,
 .btn-pill > .bi {
   display: inline-block;
@@ -4873,7 +4826,7 @@ a.stat-card:hover {
     box-shadow: none;
   }
 
-  /* Forward / action icons nudge ahead (add data-icon-move to any other) */
+
   :is(.btn, .btn-pill):hover:not(:disabled):not(.disabled)
     > :is(
       .bi-arrow-right,
@@ -4889,13 +4842,13 @@ a.stat-card:hover {
     transform: translateX(4px);
   }
 
-  /* Table icon buttons: no movement and no shadow, colour change only */
+
   .btn-icon-action:hover:not(:disabled):not([aria-busy="true"]) {
     box-shadow: none;
   }
 }
 
-/* Pressed: back down, quick */
+
 :is(
     .btn:not(.btn-link):not(.btn-close),
     .btn-pill,
@@ -4906,7 +4859,7 @@ a.stat-card:hover {
   transition-duration: 0.1s;
 }
 
-/* Keyboard focus: the system's green (red on danger buttons) */
+
 :is(.btn:not(.btn-close), .btn-pill, .btn-icon-action):focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 3px;
@@ -4921,7 +4874,7 @@ a.stat-card:hover {
   outline-color: var(--tone-red);
 }
 
-/* Disabled or busy: no movement, no shadow; existing disabled colours stay */
+
 :is(.btn, .btn-pill, .btn-icon-action):is(
   :disabled,
   .disabled,
@@ -4937,10 +4890,7 @@ a.stat-card:hover {
   opacity: 0.65;
 }
 
-/* ---- Icon buttons in tables: icon only, label slides out on hover/focus ----
-   Each button grows evenly to both sides from its centre: the buttons are
-   centred in the actions cell, which reserves room for one open label, so
-   the neighbours move apart by the same amount and the table never reflows. */
+
 .btn-icon-action {
   display: inline-flex;
   flex-direction: row;
@@ -4967,7 +4917,7 @@ a.btn-icon-action {
   text-decoration: none;
 }
 
-/* IDs like PRG-2026-001 stay on one line next to the wider Actions column */
+
 .table td code {
   white-space: nowrap;
 }
@@ -5004,7 +4954,7 @@ a.btn-icon-action {
     transition-delay: 0s, 0.05s;
   }
 
-  /* Room for one open label (66px + 6px gap + 3px padding each side) */
+
   .table-actions .row-actions {
     justify-content: center;
     --n: 1;
@@ -5027,8 +4977,7 @@ a.btn-icon-action {
   }
 }
 
-/* Touch screens: square, finger-sized, icon only (the name is still read
-   out from aria-label) */
+
 @media (hover: none), (pointer: coarse) {
   .btn-icon-action {
     width: 36px;
@@ -5044,9 +4993,7 @@ a.btn-icon-action {
   }
 }
 
-/* ---- Loading (set by app.js on submit) ----
-   The contents turn invisible but keep their space, and a small spinner sits
-   in the middle, so the button keeps its exact width. */
+
 :is(.btn, .btn-pill, .btn-icon-action).is-loading {
   position: relative;
   color: transparent !important;
@@ -5118,7 +5065,7 @@ a.btn-icon-action {
   }
 }
 
-/* Table data: every cell centered (except Actions which are already centered) */
+
 .table > tbody > tr > td,
 .table > tbody > tr > td.num,
 .table > tfoot > tr > td,
@@ -5127,16 +5074,13 @@ a.btn-icon-action {
   text-align: center;
 }
 
-/* Table title row: every column heading centred */
+
 .table > thead > tr > th,
 .table > thead > tr > th.num,
 .table > thead > tr > th.table-actions {
   text-align: center;
 }
 
-/* ---------- SCROLLBARS: thin, subtle, consistent across all pages ----------
-   Chrome / Edge / Safari: ::-webkit-scrollbar
-   Firefox: scrollbar-* on html                                             */
 
 html {
   scrollbar-width: thin;
@@ -5168,7 +5112,7 @@ html {
   background: rgba(2, 47, 42, 0.32);
 }
 
-/* Sidebar is dark — lighter thumb */
+
 .sidebar {
   scrollbar-color: rgba(255,255,255,0.18) transparent;
 }
@@ -5182,21 +5126,15 @@ html {
 }
 
 
-
-/* ---------- TOASTS (public/assets/js/toast.js) ----------
-   Top-right stack, newest on top. Each toast is a grid row that grows from
-   0 to its height (so the others slide down) while its card slides in from
-   the screen edge with a small scale/fade; closing runs the same in reverse.
-   The progress bar's animation is the timer: pausing it pauses the toast. */
 .mao-toasts {
   position: fixed;
   top: var(--toast-top, 16px);
   right: 16px;
-  z-index: 1090; /* above modals and dropdowns */
+  z-index: 1090;
   width: min(330px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
-  pointer-events: none; /* clicks pass through the gaps */
+  pointer-events: none;
 }
 
 .mao-toast {
@@ -5227,17 +5165,16 @@ html {
 }
 
 .mao-toast.is-leaving {
-  transition-delay: 0.16s; /* card slides out first, then the gap closes */
+  transition-delay: 0.16s;
   pointer-events: none;
 }
 
 .mao-toast-clip {
   min-height: 0;
-  padding-bottom: 10px; /* space between toasts; collapses with the toast */
+  padding-bottom: 10px;
 }
 
-/* While the slot grows or shrinks, clip vertically only, so the card can
-   still slide in from beyond the screen edge */
+
 .mao-toast:not(.is-shown) .mao-toast-clip {
   overflow-x: visible;
   overflow-y: clip;
@@ -5255,7 +5192,7 @@ html {
   box-shadow:
     0 12px 32px rgba(2, 47, 42, 0.14),
     0 2px 6px rgba(2, 47, 42, 0.06);
-  overflow: hidden; /* rounds the progress bar */
+  overflow: hidden;
   transition:
     transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s,
     opacity 0.3s ease 0.05s;
@@ -5367,7 +5304,7 @@ html {
   }
 }
 
-/* Phones: full width under the top bar */
+
 @media (max-width: 575px) {
   .mao-toasts {
     left: 12px;
@@ -5400,22 +5337,95 @@ html {
   }
 }
 
-/* ── Account profile page ───────────────────────────────────────────────── */
+
 .account-settings-layout {
-  max-width: 1200px;
-  margin-inline: auto;
+  width: 100%;
+}
+
+.account-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin: 0;
+}
+
+.account-settings-grid > .account-profile-column,
+.account-settings-grid > .account-content-column {
+  flex: initial;
+  width: auto;
+  max-width: none;
+  margin-top: 0;
+  padding: 0;
+}
+
+.account-profile-column,
+.account-content-column {
+  min-width: 0;
+}
+
+.account-settings-layout .module-tabs {
+  margin-bottom: var(--sp-4);
+}
+
+.account-settings-layout .tab-content {
+  padding-top: 0;
+}
+
+.account-settings-layout .tab-pane.account-tab-slide {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .account-profile-edit-layout {
   display: grid;
-  grid-template-columns: minmax(180px, 0.4fr) minmax(0, 1fr);
-  gap: var(--sp-3);
-  align-items: stretch;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  grid-template-areas:
+    "photo-title details-title"
+    "photo details";
 }
 
-.account-profile-edit-layout > form {
+.account-profile-edit-card {
+  overflow: hidden;
+}
+
+.account-profile-edit-card > .card-body {
+  padding: 0;
+}
+
+.account-profile-section-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 11px 18px;
+  border-bottom: 1px solid #c8e6d2;
+  background: #e8f5ed;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.account-profile-photo-title {
+  grid-area: photo-title;
+  border-top-left-radius: var(--r-lg);
+}
+
+.account-profile-details-title {
+  grid-area: details-title;
+  border-left: 1px solid var(--c-border);
+  border-top-right-radius: var(--r-lg);
+}
+
+.account-profile-photo-col {
+  grid-area: photo;
+  padding: 24px;
+  border-right: 1px solid var(--c-border);
+}
+
+.account-profile-details-col {
+  grid-area: details;
   min-width: 0;
-  margin: 0;
+  padding: 24px;
 }
 
 .account-profile-photo-col {
@@ -5424,9 +5434,13 @@ html {
   gap: var(--sp-2);
 }
 
-.account-profile-card {
-  max-width: 320px;
+.account-profile-photo-wrap {
+  max-width: 150px;
   margin-inline: auto;
+}
+
+.account-profile-card {
+  width: 100%;
 }
 
 .account-profile-card .card-body {
@@ -5447,7 +5461,13 @@ html {
 }
 
 .card-header.account-card-header {
-  background: var(--c-mint);
+  padding: 11px 18px;
+  border-bottom: 1px solid #c8e6d2;
+  background: #e8f5ed;
+  color: var(--c-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .account-avatar-img {
@@ -5493,6 +5513,16 @@ html {
   appearance: none;
 }
 
+.account-profile-photo-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.account-profile-photo-wrap .account-avatar-remove {
+  top: 6px;
+  right: 6px;
+}
+
 .account-profile-photo-box.is-dragover {
   border-color: var(--c-secondary);
   background: #e2f4ea;
@@ -5504,14 +5534,39 @@ html {
 }
 
 @media (max-width: 767.98px) {
+  .account-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .account-profile-column {
+    width: 100%;
+    max-width: 380px;
+    margin-inline: auto;
+  }
+
   .account-profile-edit-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "photo-title"
+      "photo"
+      "details-title"
+      "details";
   }
 
   .account-profile-photo-col {
     width: 100%;
-    max-width: 260px;
-    margin-inline: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .account-profile-details-title {
+    border-left: 0;
+    border-top-right-radius: 0;
+  }
+
+  .account-profile-photo-title {
+    border-top-right-radius: var(--r-lg);
   }
 }
 
@@ -5603,7 +5658,7 @@ html {
   }
 }
 
-/* ---------- 14. PRINT (reports) ---------- */
+
 @media print {
   body {
     background: #fff;
@@ -5644,7 +5699,7 @@ html {
     background: #eee !important;
     color: #000;
   }
-  /* Report document fills the page; no animation, no app chrome */
+
   .app-main {
     background: #fff;
   }
@@ -5669,7 +5724,7 @@ html {
   .report-doc-title-print {
     display: block;
   }
-  /* Print: collapse the two-panel layout */
+
   .reports-layout {
     display: block;
   }
@@ -5680,7 +5735,7 @@ html {
     font-size: 10px;
   }
   .report-table thead {
-    display: table-header-group; /* repeat column headings on every page */
+    display: table-header-group;
   }
   .report-table tr {
     break-inside: avoid;
@@ -5714,7 +5769,7 @@ html {
   @bottom-right-corner { content: none; }
 }
 
-/* Report List Rows */
+
 .report-row {
   color: var(--c-ink);
 }
@@ -5728,10 +5783,6 @@ html {
   color: var(--c-primary);
 }
 
-/* ---------- REUSABLE PATTERNS used by the Farmer/Programs/Assistance screens ----------
-   .detail-list  -> Ui::detailList()      (profile / program detail cards)
-   .form-actions -> Cancel + Save row under every form
-   .match-list / .match-item -> duplicate warning modal rows and the beneficiary picker results */
 
 .form-actions {
   display: flex;
@@ -5806,9 +5857,7 @@ html {
   object-fit: cover;
 }
 
-/* ── Registry form layout ──────────────────────────────────────────────── */
 
-/* Row 1: photo box beside Personal Information */
 .reg-top-row {
   display: grid;
   grid-template-columns: 255px minmax(0, 1fr);
@@ -5817,7 +5866,7 @@ html {
   margin-bottom: 14px;
 }
 
-/* Photo column stretches to match Personal Information height */
+
 .reg-photo-col {
   display: flex;
   flex-direction: column;
@@ -5937,7 +5986,7 @@ html {
   z-index: 1;
 }
 
-/* Section cards — overflow:hidden clips children to border-radius */
+
 .reg-section {
   border: 1px solid #b3c5b9;
   border-radius: var(--r-md);
@@ -5968,21 +6017,19 @@ html {
   margin-top: 0;
   margin-right: 0;
   margin-left: 0;
-  /* Keep Bootstrap's column gutters inside the section border. */
+
   padding: 2px 6px 14px;
   background: #fff;
   box-sizing: border-box;
 }
 
-/* Personal Information section: fill height of photo column */
+
 .reg-top-row > .reg-section {
   margin-bottom: 0;
   height: 100%;
 }
 
-/* ── Modal body scrollbar (matches reports sidebar) ── */
 
-/* Larger, harmonised typography inside the registry form */
 .register-modal .modal-body .form-label {
   font-size: 13px;
   font-weight: 600;
@@ -6041,9 +6088,7 @@ html {
   margin: 1px 0 4px;
 }
 
-/* ---------- PROTOTYPE INTEGRATION ----------
-   Carry the prototype's airy surfaces and soft green hierarchy into the
-   existing PHP screens without changing their routes or data behavior. */
+
 .app-main {
   background: var(--c-page);
 }
@@ -6182,7 +6227,7 @@ a.stat-card:hover {
   }
 }
 
-/* ---------- HOME ---------- */
+
 .home-section-title {
   margin-bottom: var(--sp-3);
   font-size: var(--fs-xs);
@@ -6192,7 +6237,7 @@ a.stat-card:hover {
   color: var(--c-muted);
 }
 
-/* Process cards: flat, bordered, compact */
+
 .process-card {
   height: 100%;
   display: flex;
@@ -6287,10 +6332,7 @@ a.stat-card:hover {
   color: var(--c-muted);
 }
 
-/* ---------- LOGIN -> DASHBOARD ENTRY ----------
-   Only on the first page after logging in (body.page-enter, set in
-   layouts/main.php). Starts under the same green curtain the landing page
-   ends on, then the curtain fades away and the page settles in. */
+
 body.page-enter::before {
   content: "";
   position: fixed;
@@ -6310,38 +6352,104 @@ body.page-enter::before {
   }
 }
 
-/* ---------- PAGE CONTENT SLIDE-UP ----------
-   Every page: only the content area (below the top bar) slides up, like the
-   landing page's fadeInUp. The sidebar and top bar stay still.
-   body.page-anim is set in layouts/main.php and removed by app.js when the
-   animation ends. */
+
 body.page-anim .app-content {
-  animation: pageContentUp 0.45s cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation: none;
 }
 
-/* Right after login, wait for the green curtain to start lifting */
-body.page-enter.page-anim .app-content {
+body.page-anim.page-sidebar-nav .app-content {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content > :is(
+  .alert,
+  .card,
+  .row,
+  .stat-grid,
+  .dash-row,
+  .table-card-header,
+  .filter-bar,
+  .table-wrap,
+  .list-footer,
+  .tab-content,
+  .reg-top-row,
+  .reg-section,
+  .map-layout
+) {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content > .account-settings-layout .account-profile-column,
+body.page-anim .app-content > .account-settings-layout .account-content-column {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content > .account-settings-layout .account-content-column {
+  animation-delay: 0.04s;
+}
+
+body.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions) {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content .reports-panel {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim.page-sidebar-nav .app-content > :is(
+  .alert,
+  .card,
+  .row,
+  .stat-grid,
+  .dash-row,
+  .table-card-header,
+  .filter-bar,
+  .table-wrap,
+  .list-footer,
+  .tab-content,
+  .reg-top-row,
+  .reg-section,
+  .map-layout
+),
+body.page-anim.page-sidebar-nav .app-content > .account-settings-layout .account-profile-column,
+body.page-anim.page-sidebar-nav .app-content > .account-settings-layout .account-content-column,
+body.page-anim.page-sidebar-nav .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions),
+body.page-anim.page-sidebar-nav .app-content .reports-panel {
+  animation: none;
+}
+
+
+body.page-enter.page-anim .app-content > :is(
+  .alert,
+  .card,
+  .row,
+  .stat-grid,
+  .dash-row,
+  .table-card-header,
+  .filter-bar,
+  .table-wrap,
+  .list-footer,
+  .tab-content,
+  .reg-top-row,
+  .reg-section,
+  .map-layout
+),
+body.page-enter.page-anim .app-content > .account-settings-layout .account-profile-column,
+body.page-enter.page-anim .app-content > .account-settings-layout .account-content-column,
+body.page-enter.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions) {
   animation-delay: 0.3s;
 }
 
-/* Resource/monitoring tabs and pagination navigate to a fresh page; let their
-   shared content slide-up finish at a more relaxed pace on each navigation. */
-body.page-anim:has(.module-tabs) .app-content {
-  animation-duration: 0.8s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-/* While sliding, the content sits 30px lower; clip it so the browser doesn't
-   add (and then remove) a scrollbar for that extra space */
 body.page-anim .app-main {
   overflow: clip;
 }
 
-/* Subtle: a short 8px rise with a quick fade */
+
 @keyframes pageContentUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -6353,14 +6461,33 @@ body.page-anim .app-main {
   body.page-enter::before {
     display: none;
   }
-  body.page-anim .app-content,
-  body.page-anim:has(.module-tabs) .app-content,
+  body.page-anim .app-content > :is(
+    .alert,
+    .card,
+    .row,
+    .stat-grid,
+    .dash-row,
+    .table-card-header,
+    .filter-bar,
+    .table-wrap,
+    .list-footer,
+    .tab-content,
+    .reg-top-row,
+    .reg-section,
+    .map-layout
+  ),
+  body.page-anim .app-content > .account-settings-layout .account-profile-column,
+  body.page-anim .app-content > .account-settings-layout .account-content-column,
+  body.page-anim.page-sidebar-nav .app-content,
+  body.page-anim .app-content .reports-panel,
+  .account-settings-layout .tab-pane.account-tab-slide,
+  body.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions),
   .view-profile-modal .tab-pane.show.active {
     animation: none;
   }
 }
 
-/* User modal optimizations */
+
 .register-modal .modal-dialog {
   --bs-modal-width: 960px;
   max-width: 960px;
@@ -6370,7 +6497,7 @@ body.page-anim .app-main {
   max-height: calc(100vh - 200px);
   overflow-y: auto;
   padding: 14px 18px;
-  /* Custom thin scrollbar matching reports sidebar */
+
   scrollbar-width: thin;
   scrollbar-color: rgba(2, 47, 42, 0.18) transparent;
 }
@@ -6759,7 +6886,7 @@ body.page-anim .app-main {
   }
 }
 
-/* Sectors checkboxes styling */
+
 .sectors-checkboxes {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

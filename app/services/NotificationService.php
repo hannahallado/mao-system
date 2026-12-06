@@ -1,17 +1,6 @@
 <?php
-/**
- * Top bar notifications for the Municipal Agriculture Office, built from the
- * records themselves (nothing is queued), in four categories:
- *   registrations  new farmer / fisherfolk profiles
- *   assistance     beneficiaries to validate or approve, approved but not yet given,
- *                  duplicate-assistance overrides
- *   programs       programs starting or ending soon, upcoming trainings
- *   reminders      production report due dates, recent damage and pest reports
- *
- * Read state is per user in `notification_reads` (database/schema_modules.sql).
- * Each item has a stable key; when the underlying record changes, the key
- * changes and the item shows as unread again.
- */
+
+
 class NotificationService
 {
     public const CATEGORIES = [
@@ -30,7 +19,7 @@ class NotificationService
         return RecordModule::tableReady('notification_reads');
     }
 
-    /** Items for the logged-in user, unread first then newest. */
+
     public static function forCurrentUser(): array
     {
         if (self::$cache !== null) {
@@ -40,7 +29,7 @@ class NotificationService
         try {
             $items = array_merge(self::registrations(), self::assistance(), self::programs(), self::reminders());
         } catch (Throwable $e) {
-            // Never break the page over the bell
+
             error_log('[notifications] ' . $e->getMessage() . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
         }
 
@@ -87,7 +76,6 @@ class NotificationService
         self::$cache = null;
     }
 
-    // ------------------------------------------------------------------ categories
 
     private static function item(string $key, string $category, string $icon, string $title, string $text,
                                  string $url, string $when, ?string $tag = null, string $tagTone = 'muted', bool $upcoming = false): array
@@ -96,12 +84,12 @@ class NotificationService
         return [
             'key' => $key, 'category' => $category, 'icon' => $icon, 'title' => $title, 'text' => $text,
             'url' => $url, 'when' => $when, 'upcoming' => $upcoming, 'tag' => $tag, 'tagTone' => $tagTone,
-            // Upcoming items rank by how soon they happen; past items by when they happened
+
             'sort' => $upcoming ? time() - max(0, $ts - time()) / 24 : $ts,
         ];
     }
 
-    /** New profiles from the last 7 days, registered by someone else. */
+
     private static function registrations(): array
     {
         $rows = Model::raw(
@@ -125,14 +113,14 @@ class NotificationService
         return $out;
     }
 
-    /** "Brgy. Canjusa", but "Barangay Zone 1" stays as is (no "Brgy. Barangay"). */
+
     private static function brgy(?string $name): string
     {
         $name = trim((string) $name);
         return $name === '' ? '' : (preg_match('/^(brgy\.?|barangay)\s/i', $name) ? $name : 'Brgy. ' . $name);
     }
 
-    /** Beneficiary workflow (identified -> validated -> approved -> served) and duplicate overrides. */
+
     private static function assistance(): array
     {
         $out = [];
@@ -177,7 +165,7 @@ class NotificationService
         return $out;
     }
 
-    /** Programs starting in the next 14 days or ending in the next 7, trainings in the next 14. */
+
     private static function programs(): array
     {
         $out = [];
@@ -212,7 +200,7 @@ class NotificationService
         return $out;
     }
 
-    /** Twice-monthly production report due date, and damage reports from the last 7 days. */
+
     private static function reminders(): array
     {
         $out = [];

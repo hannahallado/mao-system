@@ -1,5 +1,5 @@
 <?php
-/** Process 6.0 - Reports Center: two-panel split layout. */
+
 class ReportController extends Controller
 {
     private function catalogue(): array
@@ -7,7 +7,7 @@ class ReportController extends Controller
         return require BASE_PATH . '/config/reports.php';
     }
 
-    /** Build a flat ordered list of all slugs (used for "Report N / Total"). */
+
     private function allSlugs(): array
     {
         $slugs = [];
@@ -19,17 +19,14 @@ class ReportController extends Controller
         return $slugs;
     }
 
-    /**
-     * Reports index: show the split layout with the first report pre-loaded,
-     * or whichever report is active if the user came from a direct link.
-     */
+
     public function index(): void
     {
         $catalogue = $this->catalogue();
         $allSlugs  = $this->allSlugs();
         $firstSlug = $allSlugs[0] ?? null;
 
-        // If a slug is passed as a query param (AJAX or direct link), use it
+
         $activeSlug = (string) ($this->input('report', '') ?: $firstSlug);
         $reportData = $this->loadReport($activeSlug, $catalogue, $_GET);
 
@@ -45,10 +42,7 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * Individual report URL (backward compat + direct linking).
-     * Redirects to the split layout with the report pre-selected.
-     */
+
     public function show(string $slug): void
     {
         $catalogue = $this->catalogue();
@@ -63,20 +57,19 @@ class ReportController extends Controller
             abort(404);
         }
 
-        // Build query string preserving any filters
+
         $qs = array_merge($_GET, ['report' => $slug]);
-        unset($qs['report']); // remove then re-add to keep it first
+        unset($qs['report']);
         $params = http_build_query(array_filter(['report' => $slug] + $qs));
         $this->redirect('/reports?' . $params);
     }
 
-    /** Old group pages. */
+
     public function group(string $group): void
     {
         $this->redirect('/reports');
     }
 
-    // ------------------------------------------------------------------ helper
 
     private function loadReport(string $slug, array $catalogue, array $input): array
     {

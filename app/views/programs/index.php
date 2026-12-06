@@ -2,7 +2,7 @@
 $hasFilters = array_filter($filters, fn ($v) => $v !== '') !== [];
 $canManage  = Auth::isAgriculturist();
 
-// Icon-only row actions; data-* tell list-modals.js which record to open
+
 $actions = function (array $r) use ($canManage): string {
     $id        = (int) $r['id'];
     $name      = e($r['name']);
@@ -51,11 +51,11 @@ $empty = $hasFilters
     ? Ui::emptyState('No matching programs', 'Try different filters.', '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/programs')) . '">Clear filters</a>')
     : Ui::emptyState('No programs yet', $canManage ? 'Create the first program to start listing beneficiaries.' : 'The Municipal Agriculturist creates programs.', $createBtn);
 
-// Edit modal body when coming back from a failed save
+
 $editing    = !empty($editProgram);
 $editBody   = $editing ? partial('programs/_edit_body', ['program' => $editProgram, 'assistanceTypes' => $assistanceTypes]) : '';
-// Create modal body (defaults; old input fills the fields after a failed save).
-// Only one of the two form bodies is rendered: they share element IDs.
+
+
 $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => $createProgram, 'assistanceTypes' => $assistanceTypes]) : '';
 ?>
 <?= Ui::pageHead('Programs') ?>
@@ -72,7 +72,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
 <?= Ui::pagination($result, '/programs', array_filter($filters, fn ($v) => $v !== '')) ?>
 
-<!-- View Program (body loaded from /programs/{id}) -->
+
 <div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -91,7 +91,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 </div>
 
 <?php if ($canManage): ?>
-<!-- Create Program -->
+
 <div class="modal fade register-modal" id="createModal" tabindex="-1" aria-labelledby="createModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= !empty($openCreate) && !$editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -116,7 +116,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
     </div>
 </div>
 
-<!-- Edit Program (body loaded from /programs/{id}/edit, or rendered here after a failed save) -->
+
 <div class="modal fade register-modal registry-edit-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -139,7 +139,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
     </div>
 </div>
 
-<!-- Delete confirmation (same style as the registry delete modal) -->
+
 <div class="modal fade logout-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

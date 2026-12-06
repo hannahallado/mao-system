@@ -1,5 +1,5 @@
 <?php
-/** Local database backup and security guidance. */
+
 class BackupController extends Controller
 {
     public function index(): void

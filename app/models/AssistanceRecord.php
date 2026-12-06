@@ -1,5 +1,5 @@
 <?php
-/** Assistance actually given (distribution log). */
+
 class AssistanceRecord extends Model
 {
     protected static string $table = 'assistance_records';
@@ -18,7 +18,7 @@ class AssistanceRecord extends Model
         LEFT JOIN barangays b ON b.id = p.barangay_id
         LEFT JOIN users u ON u.id = ar.recorded_by';
 
-    /** Filters: q, program_id, barangay_id, date_from, date_to, flagged (1). */
+
     public static function search(array $filters, int $page = 1, ?int $perPage = null): array
     {
         $perPage = $perPage ?? (int) config('per_page', 15);
@@ -60,26 +60,26 @@ class AssistanceRecord extends Model
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per_page' => $perPage];
     }
 
-    /** One record with all joins (View modal on the distribution list). */
+
     public static function findFull(int $id): ?array
     {
         $rows = self::raw('SELECT ' . self::SELECT . ' ' . self::FROM . ' WHERE ar.id = ?', [$id]);
         return $rows[0] ?? null;
     }
 
-    /** Everything one person received, newest first (the beneficiary history timeline). */
+
     public static function timelineForProfile(int $profileId): array
     {
         return self::raw('SELECT ' . self::SELECT . ' ' . self::FROM . ' WHERE p.id = ? ORDER BY ar.date_distributed DESC, ar.id DESC', [$profileId]);
     }
 
-    /** Distributions of one program, newest first. */
+
     public static function forProgram(int $programId, int $limit = 100): array
     {
         return self::raw('SELECT ' . self::SELECT . ' ' . self::FROM . ' WHERE pr.id = ? ORDER BY ar.date_distributed DESC, ar.id DESC LIMIT ' . (int) $limit, [$programId]);
     }
 
-    /** [profile_id => number of assistance records] for a list of profile ids. */
+
     public static function countsByProfile(array $profileIds): array
     {
         if (!$profileIds) {
@@ -95,7 +95,7 @@ class AssistanceRecord extends Model
         return array_column($rows, 'n', 'profile_id');
     }
 
-    /** "2" / "2.5" / "1,500" - quantity without trailing zeros, plus unit. */
+
     public static function qty(array $row): string
     {
         $n = rtrim(rtrim(number_format((float) $row['quantity'], 2, '.', ','), '0'), '.');

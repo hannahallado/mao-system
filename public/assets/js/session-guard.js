@@ -1,21 +1,11 @@
-// Log out when the system's tabs are closed.
-//
-// Browsers don't tell the server when a tab closes, and the login cookie is
-// shared by every tab, so this is tracked in the browser instead:
-//   - Each open system tab keeps an entry in localStorage (shared by all tabs)
-//     and removes it when the tab closes or navigates away.
-//   - sessionStorage (one per tab) remembers that this tab is already part of
-//     the login, so moving between pages / reloading in the same tab is fine.
-//   - A page opened in a tab that isn't part of the login, while no other
-//     system tab is open, means every tab was closed: log out.
-// Opening a record in a new tab still works, because another tab is open.
-// Closing the whole browser logs out via the session cookie (see index.php).
+
+
 (function () {
   const REGISTRY_KEY = "mao_open_tabs";
   const TAB_KEY = "mao_tab_id";
   const HEARTBEAT_MS = 30 * 1000;
-  // Hidden tabs can be throttled to about one timer per minute, so allow
-  // a few missed heartbeats before treating an entry as a dead tab
+
+
   const STALE_MS = 3 * 60 * 1000;
 
   try {
@@ -24,7 +14,7 @@
     sessionStorage.setItem("__mao_test", "1");
     sessionStorage.removeItem("__mao_test");
   } catch (e) {
-    return; // storage blocked: fall back to logging out on browser close only
+    return;
   }
 
   function readRegistry() {
@@ -62,7 +52,7 @@
   }
 
   function logout() {
-    // Hide the page so its content doesn't flash before the redirect
+
     document.documentElement.style.visibility = "hidden";
     const form = document.createElement("form");
     form.method = "post";
@@ -92,10 +82,9 @@
   register();
   setInterval(register, HEARTBEAT_MS);
 
-  // Fires on tab close, reload and navigation; the next page in this tab
-  // registers again straight away
+
   window.addEventListener("pagehide", unregister);
-  // Back/forward cache: the page comes back without reloading
+
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) register();
   });

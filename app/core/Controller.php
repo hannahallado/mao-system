@@ -1,10 +1,9 @@
 <?php
-/**
- * Base controller: view rendering, redirects, JSON and input helpers.
- */
+
+
 class Controller
 {
-    /** Render a view inside a layout and return the HTML. */
+
     public static function render(string $view, array $data = [], ?string $layout = 'main'): string
     {
         $file = APP_PATH . '/views/' . $view . '.php';
@@ -35,11 +34,7 @@ class Controller
         echo self::render($view, $data, $layout);
     }
 
-    /**
-     * Placeholder screen for stubs: shows the title, process, status and the
-     * checklist items still to build. Replace calls to this with real views.
-     *   $page: title, group, process, status ('functional'|'mockup'), todo[], id?
-     */
+
     protected function mockup(array $page): void
     {
         $page += ['status' => 'mockup', 'todo' => [], 'group' => '', 'process' => ''];
@@ -64,7 +59,7 @@ class Controller
         exit;
     }
 
-    /** POST value first, then GET; strings are trimmed. */
+
     protected function input(string $key, mixed $default = null): mixed
     {
         $value = $_POST[$key] ?? $_GET[$key] ?? $default;
@@ -80,7 +75,7 @@ class Controller
         return $out;
     }
 
-    /** Validate input; on failure flash errors + old input and go back. */
+
     protected function validate(array $data, array $rules, string $backTo, array $labels = []): array
     {
         $v = Validator::make($data, $rules, $labels);
@@ -92,7 +87,7 @@ class Controller
         return $v->validated();
     }
 
-    /** Technicians may only change records in their own sector. */
+
     protected function requireSector(string $sector): void
     {
         if (!Auth::canEditSector($sector)) {

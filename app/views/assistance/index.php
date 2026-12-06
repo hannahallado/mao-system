@@ -56,8 +56,7 @@ $empty = $hasFilters
     ? Ui::emptyState('No matching distributions', 'Try different filters.', '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/assistance')) . '">Clear filters</a>')
     : Ui::emptyState('No distributions recorded yet', 'Assistance given to beneficiaries will be listed here.', $recordBtn);
 
-// Create modal body (old input fills the fields after a failed save);
-// only one of create/edit bodies is rendered: they share element IDs.
+
 $editing   = !empty($editRecord);
 $createBody = $editing ? '' : partial('assistance/_form_body', [
     'programs'      => $createData['programs'],
@@ -83,7 +82,7 @@ $openCreate = !empty($openCreate) && !$editing;
 <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
 <?= Ui::pagination($result, '/assistance', array_filter($filters, fn ($v) => $v !== '')) ?>
 
-<!-- View Distribution (body loaded from /assistance/{id}) -->
+
 <div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
@@ -101,7 +100,7 @@ $openCreate = !empty($openCreate) && !$editing;
     </div>
 </div>
 
-<!-- Create Distribution (Record Distribution happens here, like the registry) -->
+
 <div class="modal fade register-modal" id="createModal" tabindex="-1" aria-labelledby="createModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $openCreate ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
@@ -128,7 +127,7 @@ $openCreate = !empty($openCreate) && !$editing;
     </div>
 </div>
 
-<!-- Edit Distribution (body loaded from /assistance/{id}/edit, or rendered here after a failed save) -->
+
 <div class="modal fade register-modal registry-edit-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
@@ -155,7 +154,7 @@ $openCreate = !empty($openCreate) && !$editing;
 </div>
 
 <?php if ($canDelete): ?>
-<!-- Delete confirmation -->
+
 <div class="modal fade logout-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

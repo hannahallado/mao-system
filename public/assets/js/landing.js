@@ -174,6 +174,21 @@ setTimeout(() => {
 
 const modallogin = document.getElementById("loginModal");
 
+document.querySelectorAll(".login-toast").forEach((toast) => {
+  let dismissTimeout;
+  const dismiss = () => {
+    window.clearTimeout(dismissTimeout);
+    if (toast.classList.contains("is-leaving")) return;
+    toast.classList.add("is-leaving");
+    window.setTimeout(() => toast.remove(), 220);
+  };
+
+  toast
+    .querySelector(".login-toast-close")
+    ?.addEventListener("click", dismiss);
+  dismissTimeout = window.setTimeout(dismiss, 6000);
+});
+
 document.querySelector("#loginModal .login-logo")?.decode?.().catch(() => {});
 
 const LOGIN_FADE_MS = 450;
@@ -291,6 +306,8 @@ if (loginForm) {
     if (loginSubmitBtn) {
       loginSubmitBtn.disabled = true;
       loginSubmitBtn.textContent = "Logging in…";
+      loginSubmitBtn.classList.add("is-loading");
+      loginSubmitBtn.setAttribute("aria-busy", "true");
     }
     document.body.classList.add("is-logging-in");
 
@@ -306,6 +323,8 @@ window.addEventListener("pageshow", (e) => {
   if (loginSubmitBtn) {
     loginSubmitBtn.disabled = false;
     loginSubmitBtn.textContent = "Log in";
+    loginSubmitBtn.classList.remove("is-loading");
+    loginSubmitBtn.removeAttribute("aria-busy");
   }
 });
 
@@ -324,7 +343,11 @@ if (!autoOpenLogin) {
     requestAnimationFrame(() => document.body.classList.remove("is-instant"))
   );
 
-  const LOGIN_OPEN_DELAY_MS = modallogin.querySelector(".login-alert") ? 300 : 900;
+  const LOGIN_OPEN_DELAY_MS =
+    modallogin.querySelector(".login-alert") ||
+    document.querySelector(".login-toast")
+      ? 300
+      : 900;
   const heroBg = document.querySelector("#Hero .hero-bg");
   const heroReady =
     heroBg && heroBg.decode ? heroBg.decode().catch(() => {}) : Promise.resolve();

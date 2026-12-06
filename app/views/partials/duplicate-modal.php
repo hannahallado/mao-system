@@ -1,10 +1,6 @@
 <?php
-/**
- * Generic "possible duplicate" warning modal. Filled by public/assets/js/duplicate-guard.js from a JSON
- * payload (see DuplicateProfileService::toPayload). Reuse it for any screen that must warn before saving
- * (e.g. duplicate assistance in 5.0): include this partial + duplicate-guard.js and put
- * data-duplicate-check="<url>" on the form.
- */
+
+
 ?>
 <div class="modal fade confirmation-modal" id="duplicateModal" tabindex="-1" aria-labelledby="duplicateModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

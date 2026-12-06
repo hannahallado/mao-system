@@ -1,17 +1,9 @@
 <?php
-/**
- * Process 6.0 report definitions. Every report returns the same shape so one
- * template (views/reports/show.php) renders, prints and exports all of them:
- *
- *   ['columns' => [[label, key, type, total?], ...],   type: text|num|dec|money|date
- *    'rows' => [...], 'needs' => [tables], 'filters' => [filter names]]
- *
- * Filters (all optional, from the query string):
- *   barangay_id, date_from, date_to, commodity, program_id, plus per-report selects.
- */
+
+
 class ReportService
 {
-    /** Report slug => [needed tables, filters the report supports]. */
+
     public const DEFINITIONS = [
         'masterlist'                 => [['profiles', 'barangays', 'farming_profiles', 'fishery_profiles'], ['barangay_id', 'livelihood', 'status', 'date_from', 'date_to']],
         'equipment'                  => [['equipment', 'organizations'], ['barangay_id', 'equipment_type', 'item_condition']],
@@ -27,7 +19,7 @@ class ReportService
         'barangay-commodity-summary' => [['profiles', 'farms', 'fishery_assets', 'livestock_records', 'program_beneficiaries'], ['barangay_id', 'commodity']],
     ];
 
-    /** Filter dropdown options. */
+
     public static function filterOptions(string $name): array
     {
         $res = RecordModule::module('resources')['tabs'];
@@ -67,13 +59,13 @@ class ReportService
         ][$name] ?? ucfirst($name);
     }
 
-    /** Missing tables for a report ([] when it can run). */
+
     public static function missingTables(string $slug): array
     {
         return array_values(array_filter(self::DEFINITIONS[$slug][0], fn ($t) => !RecordModule::tableReady($t)));
     }
 
-    /** Clean the filters a report supports (selects must be valid options, dates valid). */
+
     public static function cleanFilters(string $slug, array $input): array
     {
         $out = [];
@@ -93,7 +85,6 @@ class ReportService
         return $out;
     }
 
-    // ------------------------------------------------------------------ reports
 
     public static function run(string $slug, array $f): array
     {
@@ -101,7 +92,7 @@ class ReportService
         return self::$method($f);
     }
 
-    /** WHERE builder: [sql parts, params]. */
+
     private static function where(array $f, array $map): array
     {
         $parts = [];

@@ -1,4 +1,4 @@
-// Report view: Print and Export to Excel (.xlsx via SheetJS, loaded on the page).
+
 (function () {
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-report-action]");

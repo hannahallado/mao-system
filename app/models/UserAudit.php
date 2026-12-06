@@ -3,7 +3,7 @@
 class UserAudit extends Model
 {
     protected static string $table = 'user_audit';
-    protected static bool $timestamps = false;  // Don't auto-add created_at/updated_at
+    protected static bool $timestamps = false;
     protected static array $fillable = [
         'user_id',
         'action',
@@ -14,9 +14,7 @@ class UserAudit extends Model
         'created_at',
     ];
 
-    /**
-     * Valid action types
-     */
+
     const ACTIONS = [
         'created' => 'User Created',
         'password_changed' => 'Password Changed',
@@ -28,26 +26,19 @@ class UserAudit extends Model
         'role_changed' => 'Role Changed',
     ];
 
-    /**
-     * Get human-readable label for action
-     */
+
     public static function getActionLabel(string $action): string
     {
         return self::ACTIONS[$action] ?? ucfirst(str_replace('_', ' ', $action));
     }
 
-    /**
-     * Get audit history for a user (all actions performed ON the user)
-     */
+
     public static function forUser(int $userId): array
     {
         return self::where(['user_id' => $userId], [], 'created_at DESC');
     }
 
-    /**
-     * Scope: Get actions performed BY a user (actor)
-     * Static method for consistency with Model scopes
-     */
+
     public static function scopeByActor()
     {
         return function(int $actorId) {
@@ -55,10 +46,7 @@ class UserAudit extends Model
         };
     }
 
-    /**
-     * Scope: Get audit history for a user
-     * Static method for consistency with Model scopes
-     */
+
     public static function scopeForUser()
     {
         return function(int $userId) {
@@ -66,17 +54,13 @@ class UserAudit extends Model
         };
     }
 
-    /**
-     * Get actions performed BY a user (actor)
-     */
+
     public static function byActor(int $actorId): array
     {
         return self::where(['actor_id' => $actorId], [], 'created_at DESC');
     }
 
-    /**
-     * Get specific action type for a user
-     */
+
     public static function byAction(int $userId, string $action): array
     {
         return self::where([
@@ -85,12 +69,10 @@ class UserAudit extends Model
         ], [], 'created_at DESC');
     }
 
-    /**
-     * Log a user action
-     */
+
     public static function logAction(int $userId, string $action, int $actorId, ?array $oldValues = null, ?array $newValues = null, ?string $reason = null): int
     {
-        // Ensure password hashes are never logged
+
         if ($oldValues) {
             unset($oldValues['password_hash']);
         }
@@ -109,41 +91,31 @@ class UserAudit extends Model
         ]);
     }
 
-    /**
-     * Get parsed old values
-     */
+
     public function getOldValues(): ?array
     {
         return $this['old_values'] ? json_decode($this['old_values'], true) : null;
     }
 
-    /**
-     * Get parsed new values
-     */
+
     public function getNewValues(): ?array
     {
         return $this['new_values'] ? json_decode($this['new_values'], true) : null;
     }
 
-    /**
-     * Get the user this audit entry is about
-     */
+
     public function user(): ?array
     {
         return User::find($this['user_id']);
     }
 
-    /**
-     * Get the user who performed the action (actor)
-     */
+
     public function actor(): ?array
     {
         return User::find($this['actor_id']);
     }
 
-    /**
-     * Format audit entry for display
-     */
+
     public function format(): array
     {
         $user = $this->user();

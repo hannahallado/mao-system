@@ -1,19 +1,6 @@
 <?php
-/**
- * Server-side validation.
- *
- *   $v = Validator::make($_POST, [
- *       'last_name' => 'required|max:60',
- *       'sex'       => 'required|in:Male,Female',
- *       'birthdate' => 'nullable|date',
- *       'rsbsa_no'  => 'nullable|unique:farmers,rsbsa_no',          // add ,ignoreId when editing
- *   ]);
- *   if ($v->fails()) { ... $v->errors() ... }
- *   $clean = $v->validated();   // trimmed values, '' => null
- *
- * Rules: required, nullable, max:n, min:n, numeric, integer, date, not_future, phone, email, in:a,b,c,
- *        unique:table,column[,ignoreId], exists:table,column
- */
+
+
 class Validator
 {
     private array $errors = [];
@@ -58,7 +45,7 @@ class Validator
                 if (in_array('required', $rules, true)) {
                     $this->fail($field, $this->label($field) . ' is required.');
                 }
-                continue;   // other rules apply only when a value is present
+                continue;
             }
 
             foreach ($rules as $rule) {

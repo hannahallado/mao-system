@@ -1,11 +1,9 @@
-// Registry list: View / Edit / Delete modals (Register is a plain Bootstrap modal).
-// View and Edit load their content from the server (/farmers/{id} and
-// /farmers/{id}/edit return just the modal body for X-Requested-With requests),
-// so the details and form stay rendered in PHP like every other page.
+
+
 (function () {
   const viewEl = document.getElementById("viewModal");
   const editEl = document.getElementById("editModal");
-  const deleteEl = document.getElementById("deleteModal"); // agriculturists only
+  const deleteEl = document.getElementById("deleteModal");
   const registerEl = document.getElementById("registerModal");
   if (!viewEl || !editEl || !window.bootstrap) return;
 
@@ -21,7 +19,7 @@
         credentials: "same-origin",
       });
       if (res.redirected) {
-        // Logged out meanwhile: follow the server to the login modal
+
         window.location.href = res.url;
         return false;
       }
@@ -35,9 +33,9 @@
     }
   }
 
-  // ---- View
+
   function openView(btn) {
-    // Reset header to loading state
+
     const avatar   = viewEl.querySelector('[data-role="avatar"]');
     const title    = viewEl.querySelector('[data-role="title"]');
     const regDate  = viewEl.querySelector('[data-role="registered"]');
@@ -61,24 +59,24 @@
         tabsSlot.innerHTML = '';
         return;
       }
-      // Pull profile metadata from the JSON script tag emitted by _details.php
+
       const metaEl = bodyEl.querySelector('#view-modal-profile-meta');
       if (metaEl) {
         try {
           const meta = JSON.parse(metaEl.textContent);
           title.textContent = meta.name;
           regDate.textContent = meta.registered ? 'Registered on ' + meta.registered : '';
-          // Avatar
+
           if (meta.photoUrl) {
             avatar.innerHTML = '<img src="' + escHtml(meta.photoUrl) + '" alt="" loading="lazy">';
             avatar.disabled = false;
             avatar.setAttribute("aria-label", "View profile photo of " + meta.name);
           }
-        } catch (e) { /* ignore parse errors */ }
+        } catch (e) {                           }
         metaEl.remove();
       }
 
-      // Hoist the tab nav into the tabs slot
+
       const tabsNav = bodyEl.querySelector('[data-role="tabs-nav"]');
       if (tabsNav) {
         tabsSlot.innerHTML = '';
@@ -93,7 +91,7 @@
     return String(str).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  // "Edit profile" inside the View modal: swap to the Edit modal
+
   viewEl.addEventListener("click", (e) => {
     if (!e.target.closest('[data-role="edit"]')) return;
     viewEl.addEventListener(
@@ -164,20 +162,23 @@
     finishClosePhotoPreview(false);
   });
 
-  // ---- Edit
+
   function openEdit(editUrl, updateUrl) {
     const form = editEl.querySelector("form");
     const submit = form.querySelector('[type="submit"]');
     form.action = updateUrl;
-    submit.disabled = true; // until the form has loaded
+    submit.disabled = true;
     modal(editEl).show();
     load(editUrl, editEl.querySelector('[data-role="body"]')).then((ok) => {
       submit.disabled = !ok;
       if (ok && window.initProfileAddressForm) window.initProfileAddressForm(form);
+      if (ok && window.setModalSaveChangesTracking) {
+        window.setModalSaveChangesTracking(form, true);
+      }
     });
   }
 
-  // ---- Delete
+
   function openDelete(btn) {
     if (!deleteEl) return;
     deleteEl.querySelector('[data-role="name"]').textContent = btn.dataset.name;
@@ -194,7 +195,7 @@
     else if (action === "delete") openDelete(btn);
   });
 
-  // ---- Reopen after a failed save (?register=1 / ?edit={id})
+
   const params = new URLSearchParams(location.search);
   if (params.has("register") || params.has("edit")) {
     params.delete("register");
@@ -202,16 +203,21 @@
     const qs = params.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
-  // With a duplicate warning, duplicate-guard.js shows it first and returns
-  // to the form on "Back to form"
+
+
+  if (editEl.dataset.openOnLoad && window.setModalSaveChangesTracking) {
+    window.setModalSaveChangesTracking(editEl.querySelector("form"), true);
+  }
   if (!window.__duplicatePayload) {
     [registerEl, editEl].forEach((el) => {
-      if (el && el.dataset.openOnLoad) modal(el).show();
+      if (el && el.dataset.openOnLoad) {
+        modal(el).show();
+      }
     });
   }
 })();
 
-// Profile photo previews are delegated so they also work in AJAX-loaded forms.
+
 (function () {
   document.addEventListener("change", (event) => {
     if (!(event.target instanceof Element)) return;
@@ -310,7 +316,7 @@
   });
 })();
 
-// Bulk profile import: CSV or Excel, with preview and duplicate-safe server insertion.
+
 (function () {
   const fileInput = document.getElementById("profileImportFile");
   const submit = document.getElementById("profileImportSubmit");

@@ -1,6 +1,5 @@
-// System page: Add / Edit User modal and the deactivate / reactivate confirmation.
 
-// Deactivate/reactivate confirmation
+
 document.addEventListener("submit", (e) => {
   if (!e.target.matches("[data-confirm-restore]") || e.target.dataset.confirmed) return;
   e.preventDefault();
@@ -13,7 +12,7 @@ document.addEventListener("submit", (e) => {
   );
 });
 
-// Confirm before deactivating or reactivating (app.js confirm() shows a modal)
+
 document.addEventListener("submit", (e) => {
   const btn = e.submitter || e.target.querySelector("[data-confirm]");
   if (!btn || !btn.dataset.confirm || e.target.dataset.confirmed) return;
@@ -24,18 +23,18 @@ document.addEventListener("submit", (e) => {
   });
 });
 
-// User modal - initialize when DOM is ready
+
 (function () {
-  // Wait for DOM and bootstrap to be available
+
   function initUserModal() {
     const modalEl = document.getElementById("userModal");
     const dataEl = document.getElementById("userRecords");
-    
+
     if (!modalEl || !dataEl) {
       console.warn("User modal elements not found");
       return;
     }
-    
+
     if (!window.bootstrap) {
       console.warn("Bootstrap not available yet");
       return;
@@ -57,7 +56,7 @@ document.addEventListener("submit", (e) => {
 
     console.log("User modal initialized successfully");
 
-    // Show/hide and manage sectors field based on role
+
     function syncSectors() {
       if (role.value === "technician") {
         sectorsWrapper.style.display = "block";
@@ -72,10 +71,10 @@ document.addEventListener("submit", (e) => {
       });
       sectorsError.style.display = "none";
     }
-    
+
     role.addEventListener("change", syncSectors);
-    
-    // Validate at least one sector is selected for technicians
+
+
     form.addEventListener("submit", (e) => {
       if (role.value === "technician") {
         const anyChecked = Array.from(sectorsCheckboxes).some(cb => cb.checked);
@@ -99,22 +98,22 @@ document.addEventListener("submit", (e) => {
     function open(id) {
       console.log("Opening modal with id:", id);
       clearErrors();
-      // Convert id to string to match JSON keys
+
       const userId = id ? String(id) : null;
       activeUserId = userId;
       console.log("Looking up user with userId:", userId, "in users:", users);
       const u = userId ? users[userId] : null;
       console.log("User data found:", u);
-      
+
       field("full_name").value = u ? u.full_name : "";
       field("username").value = u ? u.username : "";
       field("email").value = u && u.email ? u.email : "";
       role.value = u ? u.role : "";
-      
-      // Clear all sector selections first
+
+
       sectorsCheckboxes.forEach(cb => cb.checked = false);
-      
-      // Re-check assigned sectors if editing
+
+
       if (u && u.sectors && Array.isArray(u.sectors)) {
         u.sectors.forEach(sectorId => {
           const checkbox = form.querySelector(`[name="sectors[]"][value="${sectorId}"]`);
@@ -123,7 +122,7 @@ document.addEventListener("submit", (e) => {
           }
         });
       }
-      
+
       field("password").value = "";
       field("password_confirm").value = "";
       form.action = u ? modalEl.dataset.updateBase + userId : modalEl.dataset.storeUrl;
@@ -132,14 +131,17 @@ document.addEventListener("submit", (e) => {
         ? "Leave the password blank to keep the current one."
         : "The user logs in with this username and password.";
       submit.textContent = u ? "Save changes" : "Create account";
-      
+
       syncSectors();
+      if (window.setModalSaveChangesTracking) {
+        window.setModalSaveChangesTracking(form, Boolean(u));
+      }
       modal.show();
     }
 
     clear?.addEventListener("click", () => open(activeUserId));
 
-    // Handle Add User and Edit buttons
+
     document.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-user-action]");
       if (!btn) return;
@@ -148,9 +150,12 @@ document.addEventListener("submit", (e) => {
       open(id);
     });
 
-    // Check if should open on page load
+
     if (modalEl.dataset.openOnLoad) {
       syncSectors();
+      if (window.setModalSaveChangesTracking) {
+        window.setModalSaveChangesTracking(form, Boolean(activeUserId));
+      }
       modal.show();
       const params = new URLSearchParams(location.search);
       params.delete("form");
@@ -159,7 +164,7 @@ document.addEventListener("submit", (e) => {
     }
   }
 
-  // Run initialization when DOM is ready
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initUserModal);
   } else {

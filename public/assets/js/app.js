@@ -1,6 +1,5 @@
-// shared JS helpers
 
-// Animate top-bar dropdowns out before Bootstrap completes the hide action.
+
 (function () {
   const dropdowns = document.querySelectorAll(".app-header-right .dropdown");
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -45,8 +44,7 @@
   });
 })();
 
-// Send the CSRF token with every fetch() POST:
-//   fetch(url, { method: 'POST', headers: csrfHeaders(), body: formData })
+
 function csrfHeaders(extra = {}) {
   const token =
     document.querySelector('meta[name="csrf-token"]')?.content ?? "";
@@ -57,7 +55,88 @@ function csrfHeaders(extra = {}) {
   };
 }
 
-// Global slow-operation indicator for AJAX fetches.
+
+(function () {
+  const trackers = new WeakMap();
+
+  function snapshot(form) {
+    return JSON.stringify(
+      Array.from(form.elements)
+        .filter(
+          (field) =>
+            (field instanceof HTMLInputElement ||
+              field instanceof HTMLSelectElement ||
+              field instanceof HTMLTextAreaElement) &&
+            field.name &&
+            field.name !== "_csrf" &&
+            !["button", "reset", "submit"].includes(field.type),
+        )
+        .map((field) => {
+          if (field.type === "file") {
+            return [
+              field.name,
+              Array.from(field.files || []).map((file) => [
+                file.name,
+                file.size,
+                file.type,
+                file.lastModified,
+              ]),
+            ];
+          }
+          if (field.type === "checkbox" || field.type === "radio") {
+            return [field.name, field.type, field.value, field.checked];
+          }
+          if (field instanceof HTMLSelectElement && field.multiple) {
+            return [field.name, Array.from(field.selectedOptions, (option) => option.value)];
+          }
+          return [field.name, field.value];
+        }),
+    );
+  }
+
+  window.setModalSaveChangesTracking = (form, enabled) => {
+    if (!(form instanceof HTMLFormElement)) return;
+
+    let tracker = trackers.get(form);
+    if (!tracker) {
+      const submit = form.querySelector(
+        '[data-role="submit"], button[type="submit"], input[type="submit"]',
+      );
+      if (!submit) return;
+
+      tracker = {
+        submit,
+        active: false,
+        baseline: "",
+        update() {
+          if (!this.active) return;
+          this.submit.disabled = snapshot(form) === this.baseline;
+        },
+      };
+      trackers.set(form, tracker);
+      form.addEventListener("input", () => tracker.update());
+      form.addEventListener("change", () => tracker.update());
+      form.addEventListener("click", (event) => {
+        const control =
+          event.target instanceof Element ? event.target.closest("button, input") : null;
+        if (control?.type === "submit") return;
+        requestAnimationFrame(() => tracker.update());
+      });
+      form.addEventListener("reset", () => requestAnimationFrame(() => tracker.update()));
+    }
+
+    tracker.active = Boolean(enabled);
+    if (!tracker.active) {
+      tracker.submit.disabled = false;
+      return;
+    }
+
+    tracker.baseline = snapshot(form);
+    tracker.update();
+  };
+})();
+
+
 const systemLoadingBar = document.createElement("div");
 systemLoadingBar.className = "system-loading-bar";
 systemLoadingBar.setAttribute("aria-hidden", "true");
@@ -88,7 +167,7 @@ window.fetch = async (...args) => {
   }
 };
 
-// Allow outside clicks to close modals that were configured with a static backdrop.
+
 (function () {
   document.addEventListener("click", (event) => {
     const modalEl = event.target;
@@ -108,15 +187,12 @@ window.fetch = async (...args) => {
   }, true);
 })();
 
-// Custom confirmation dialog
-// Can be used two ways:
-// 1. confirm('message', callback) - shows modal and calls callback on confirm
-// 2. onsubmit="return confirm('message')" - shows modal and submits form if confirmed
+
 function confirm(message, onConfirm, onCancel = null) {
-  // Handle onsubmit usage - when called without callback
+
   const isFormSubmit = typeof onConfirm !== "function";
   const form = isFormSubmit ? event?.target : null;
-  
+
   const modal = document.createElement("div");
   modal.className = "modal fade confirmation-modal";
   modal.setAttribute("role", "dialog");
@@ -163,14 +239,10 @@ function confirm(message, onConfirm, onCancel = null) {
   });
 
   bsModal.show();
-  return false; // Prevent default form submission
+  return false;
 }
 
-// Sidebar menu button (top bar, left).
-// Desktop: switch between the full sidebar and the icon-only rail, remembered
-// in localStorage. Clicking a group icon in the rail expands the sidebar and
-// opens that group.
-// Below 1200px: slide the sidebar in over the content (same breakpoint as style.css).
+
 (function () {
   const toggle = document.getElementById("sidebarToggle");
   const backdrop = document.getElementById("sidebarBackdrop");
@@ -197,21 +269,20 @@ function confirm(message, onConfirm, onCancel = null) {
     syncAria();
   });
 
-  // The content area changes width with the sidebar; tell width-dependent
-  // widgets (charts, map) once the slide has finished
+
   document.getElementById("appSidebar")?.addEventListener("transitionend", (e) => {
-    // Rows animate their width too; only react to the sidebar itself
+
     if (e.propertyName === "width" && e.target === e.currentTarget) window.dispatchEvent(new Event("resize"));
   });
 
-  // Rail: a group's links are hidden, so expand the sidebar and open the group
+
   document.querySelectorAll(".sidebar .nav-group-toggle").forEach((btn) => {
     btn.addEventListener(
       "click",
       (e) => {
         if (mobile.matches || !body.classList.contains("sidebar-collapsed")) return;
         e.preventDefault();
-        e.stopPropagation(); // keep Bootstrap from toggling it closed
+        e.stopPropagation();
         body.classList.remove("sidebar-collapsed");
         try {
           localStorage.setItem("mao_sidebar", "open");
@@ -222,7 +293,7 @@ function confirm(message, onConfirm, onCancel = null) {
           bootstrap.Collapse.getOrCreateInstance(target, { toggle: false }).show();
         }
       },
-      true, // capture: run before Bootstrap's own click handler
+      true,
     );
   });
 
@@ -244,39 +315,164 @@ function confirm(message, onConfirm, onCancel = null) {
     syncAria();
   });
 
-  // Animate the desktop hide/show only after the first paint, so restoring a
-  // collapsed sidebar on page load doesn't slide
+
   requestAnimationFrame(() =>
     requestAnimationFrame(() => body.classList.add("sidebar-anim")),
   );
   syncAria();
 })();
 
-// Page slide-up (see .page-anim in style.css): once the content has finished
-// sliding, drop the class so the temporary clip/transform don't affect
-// sticky elements, dropdowns or modals inside the page
+
 (function () {
   const content = document.querySelector(".app-content");
-  const done = () => document.body.classList.remove("page-anim");
+  const done = () => document.body.classList.remove("page-anim", "page-sidebar-nav");
   if (!content || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     done();
     return;
   }
-  content.addEventListener("animationend", (e) => {
-    if (e.target === content) done();
-  });
-  setTimeout(done, 1500); // fallback if animationend never fires
+  const animations = content
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation.animationName === "pageContentUp");
+  if (animations.length === 0) {
+    done();
+    return;
+  }
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(done);
+  setTimeout(done, 1500);
 })();
 
-// Escape HTML to prevent XSS
+
+(function () {
+  const updates = new WeakMap();
+  const sizeObserver =
+    "ResizeObserver" in window
+      ? new ResizeObserver((entries) => {
+          entries.forEach((entry) => {
+            const nav =
+              entry.target instanceof Element && entry.target.matches(".nav-tabs")
+                ? entry.target
+                : entry.target.closest(".nav-tabs");
+            const update = nav && updates.get(nav);
+            if (update) update();
+          });
+        })
+      : null;
+
+  function initializeTabList(nav) {
+    if (updates.has(nav)) return;
+
+    nav.classList.add("has-tab-indicator");
+
+    const update = (selectedLink) => {
+      const activeLink =
+        selectedLink instanceof Element && selectedLink.matches(".nav-link")
+          ? selectedLink
+          : nav.querySelector(".nav-link.active");
+      if (!activeLink) return;
+
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      nav.style.setProperty("--tab-indicator-width", `${linkRect.width}px`);
+      nav.style.setProperty(
+        "--tab-indicator-x",
+        `${linkRect.left - navRect.left + nav.scrollLeft}px`,
+      );
+    };
+
+    updates.set(nav, update);
+    update();
+    void nav.offsetWidth;
+    requestAnimationFrame(() => nav.classList.add("tab-indicator-ready"));
+    if (sizeObserver) {
+      sizeObserver.observe(nav);
+      nav.querySelectorAll(".nav-link").forEach((link) => sizeObserver.observe(link));
+    }
+
+    nav.addEventListener("click", (event) => {
+      const link =
+        event.target instanceof Element ? event.target.closest(".nav-link") : null;
+      if (link && nav.contains(link)) update(link);
+    });
+
+    nav.addEventListener("shown.bs.tab", (event) => {
+      if (event.target instanceof Element && nav.contains(event.target)) {
+        update(event.target);
+      }
+    });
+  }
+
+  function initializeWithin(node) {
+    if (!(node instanceof Element)) return;
+    if (node.matches(".nav-tabs")) initializeTabList(node);
+    node.querySelectorAll(".nav-tabs").forEach(initializeTabList);
+  }
+
+  document.querySelectorAll(".nav-tabs").forEach(initializeTabList);
+
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach(initializeWithin);
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  window.addEventListener("resize", () => {
+    document.querySelectorAll(".nav-tabs.has-tab-indicator").forEach((nav) => {
+      const update = updates.get(nav);
+      if (update) update();
+    });
+  });
+})();
+
+
+(function () {
+  const accountLayout = document.querySelector(".account-settings-layout");
+  if (!accountLayout) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const cleanups = new WeakMap();
+
+  accountLayout.addEventListener("shown.bs.tab", (event) => {
+    const tab = event.target;
+    if (!(tab instanceof Element) || !tab.matches('[data-bs-toggle="tab"]')) return;
+
+    const selector = tab.getAttribute("data-bs-target");
+    if (!selector || !selector.startsWith("#")) return;
+
+    const pane = accountLayout.querySelector(selector);
+    if (!pane) return;
+
+    const previousCleanup = cleanups.get(pane);
+    if (previousCleanup) {
+      pane.removeEventListener("animationend", previousCleanup);
+      cleanups.delete(pane);
+    }
+
+    pane.classList.remove("account-tab-slide");
+    if (reduceMotion.matches) return;
+
+    void pane.offsetWidth;
+    pane.classList.add("account-tab-slide");
+
+    const finish = (animationEvent) => {
+      if (animationEvent.target !== pane || animationEvent.animationName !== "pageContentUp") return;
+      pane.classList.remove("account-tab-slide");
+      pane.removeEventListener("animationend", finish);
+      cleanups.delete(pane);
+    };
+    cleanups.set(pane, finish);
+    pane.addEventListener("animationend", finish);
+  });
+})();
+
+
 function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
 }
 
-// Filter bars: dropdowns submit immediately; the search box submits on Enter.
-// Empty fields are left out of the URL so shared links stay short (?status=active).
+
 document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
   form.addEventListener("submit", () => {
     form.querySelectorAll("input[name], select[name]").forEach((el) => {
@@ -292,12 +488,7 @@ document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
     );
 });
 
-// Submit buttons: while a form is on its way, disable the button that sent it
-// and show a small spinner in place of its contents (.is-loading in style.css;
-// the button keeps its width, so nothing nearby moves). Runs after every other
-// submit handler, and only if none of them cancelled the submit (e.g. a
-// confirmation modal), so a cancelled form never gets stuck.
-// Opt out with data-no-loading; duplicate-guard forms handle this themselves.
+
 document.addEventListener("submit", (e) => {
   const form = e.target;
   if (!(form instanceof HTMLFormElement) || form.matches("[data-no-loading], [data-duplicate-check]")) return;
@@ -315,13 +506,13 @@ function setButtonLoading(btn, loading) {
   else btn.removeAttribute("aria-busy");
 }
 
-// Back button can restore a page from memory with buttons still loading
+
 window.addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   document.querySelectorAll(".is-loading").forEach((btn) => setButtonLoading(btn, false));
 });
 
-// Successful feedback is visible long enough to notice, then closes cleanly.
+
 document.querySelectorAll(".app-content > .alert").forEach((alert) => {
   if (alert.classList.contains("alert-danger")) return;
   window.setTimeout(() => {
@@ -329,7 +520,7 @@ document.querySelectorAll(".app-content > .alert").forEach((alert) => {
   }, 5000);
 });
 
-// Close the mobile navigation after a destination is selected.
+
 document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
   link.addEventListener("click", () => {
     if (window.matchMedia("(max-width: 1199px)").matches) {
@@ -338,10 +529,7 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
   });
 });
 
-// Sliding page highlight: clicking a sidebar link slides the highlight from
-// the current row up or down to the clicked one while the page opens. The
-// slide is a transform-only transition, so the browser keeps animating it
-// while the next page loads; that page then shows its highlight on the row.
+
 (function () {
   const nav = document.querySelector(".sidebar .sidebar-nav");
   if (!nav) return;
@@ -359,7 +547,7 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
     current?.classList.remove("is-arriving");
     current?.classList.add("active");
   }
-  // Back button may restore this page from memory mid-slide
+
   window.addEventListener("pageshow", (e) => {
     if (e.persisted) reset();
   });
@@ -367,12 +555,15 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
   nav.querySelectorAll("a.nav-link-item").forEach((link) => {
     link.addEventListener("click", (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      if (!current || link === current || ghost || reduce.matches || drawer.matches) return;
-      if (!current.offsetParent || !link.offsetParent) return; // hidden row (closed group)
+      if (link === current) return;
+      try {
+        sessionStorage.setItem("mao_page_navigation", "sidebar");
+      } catch (e) {}
+      if (!current || ghost || reduce.matches || drawer.matches) return;
+      if (!current.offsetParent || !link.offsetParent) return;
       e.preventDefault();
 
-      // The highlight is the row's ::after, which reaches past the row to the
-      // sidebar edges; copy its size and colour
+
       const look = getComputedStyle(current, "::after");
       const inset = parseFloat(look.left) || 0;
       ghost = document.createElement("span");
@@ -388,19 +579,17 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
       });
       nav.prepend(ghost);
 
-      // Text and icon colours cross-fade from the old row to the new one;
-      // the moving copy draws the background and marker meanwhile
+
       target = link;
       current.classList.remove("active");
-      current.classList.add("is-arriving"); // its background leaves with the copy
+      current.classList.add("is-arriving");
       link.classList.add("active", "is-arriving");
 
       const dy = link.offsetTop - current.offsetTop;
-      void ghost.offsetWidth; // start from the current row
+      void ghost.offsetWidth;
       ghost.style.transform = "translate3d(0, " + dy + "px, 0)";
 
-      // Open the page right away: wait only until the slide's first frame is
-      // drawn, so it keeps running while the next page loads
+
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           if (ghost) window.location.href = link.href;
@@ -410,7 +599,7 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
   });
 })();
 
-// Slide the active report highlight between directory entries.
+
 (function () {
   const directory = document.querySelector(".reports-sidebar");
   if (!directory) return;

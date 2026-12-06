@@ -1,5 +1,5 @@
 <?php
-/** Shared by create.php and edit.php. Var: $program (stored values or defaults) */
+
 $v = fn (string $k) => $program[$k] ?? '';
 $allocations = $program['allocations'] ?? [];
 $assistanceTypes = $assistanceTypes ?? [];
@@ -26,7 +26,7 @@ for ($year = (int) date('Y') + 1; $year >= (int) date('Y') - 10; $year--) {
 ) ?>
 
 <?php
-// Build assistance selector with dropdown
+
 $assistanceInputs = '<div class="col-md-4">'
     . '<label class="form-label">Assistance Item</label>'
     . '<select class="form-select" id="assistance_type_select">'
@@ -64,6 +64,6 @@ if (empty($assistanceTypes)) {
 
 <?= Ui::section('Assistance items', $assistanceInputs) ?>
 
-<?php /* JSON data blobs read by program-allocations.js; type="application/json" is never executed. */ ?>
+<?php                                                                                                  ?>
 <script type="application/json" id="program_allocations_data"><?= json_encode($allocations, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script type="application/json" id="program_assistance_types"><?= json_encode($assistanceTypes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>

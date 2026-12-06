@@ -1,5 +1,5 @@
 <?php
-/** Process 5.0 Administer Agricultural Programs - programs and projects (functional). */
+
 class ProgramController extends Controller
 {
     private const LABELS = [
@@ -21,18 +21,18 @@ class ProgramController extends Controller
             'source_agency' => (string) $this->input('source_agency', ''),
         ];
 
-        // Reopen the Edit modal after a failed save (?edit={id}), like the Registry.
+
         $editId      = (string) $this->input('edit', '');
         $editProgram = ctype_digit($editId) ? Program::withStats((int) $editId) : null;
         if ($editProgram && Auth::isAgriculturist()) {
-            // Stored values + failed-submit values (old input lives one page load;
-            // Controller::render moves it into old_now while the page renders).
+
+
             $editProgram = $this->formValues($editProgram);
         } else {
             $editProgram = null;
         }
 
-        // Create modal: open on ?create=1, or after a failed store (errors present).
+
         $old = $_SESSION['old'] ?? [];
         $createProgram = [
             'start_date' => date('Y-m-d'),
@@ -56,7 +56,7 @@ class ProgramController extends Controller
         ]);
     }
 
-    /** No separate page: open the create modal on the list. */
+
     public function create(): void
     {
         $this->redirect('/programs?create=1');
@@ -71,7 +71,7 @@ class ProgramController extends Controller
             $row = $clean + ['program_no' => IdGenerator::programId()];
             $id = Program::insert($row);
 
-            // Save unit allocations from assistance_allocations
+
             $this->saveAllocations((int) $id);
 
             AuditService::log('create', 'programs', $id, null, $row);
@@ -86,7 +86,7 @@ class ProgramController extends Controller
 
     public function delete(string $id): void
     {
-        // Only agriculturists can delete
+
         if (!Auth::isAgriculturist()) {
             abort(403, 'Unauthorized. Only agriculturists can delete programs.');
         }
@@ -94,8 +94,7 @@ class ProgramController extends Controller
         $program = $this->findOr404($id);
         $programNo = $program['program_no'];
 
-        // Refuse deletion when assistance has already been distributed under this
-        // program: program_beneficiaries rows are FK targets of assistance_records.
+
         $distributed = (int) Model::query(
             'SELECT COUNT(*) FROM assistance_records ar
              JOIN program_beneficiaries pb ON pb.id = ar.program_beneficiary_id
@@ -110,11 +109,11 @@ class ProgramController extends Controller
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
-            // Delete related records (not soft-deleted since they're just linking records)
+
             Model::query('DELETE FROM program_beneficiaries WHERE program_id = ?', [(int) $program['id']]);
             Model::query('DELETE FROM program_unit_allocations WHERE program_id = ?', [(int) $program['id']]);
 
-            // Archive program (soft delete)
+
             Program::archive((int) $program['id']);
 
             AuditService::log('archive', 'programs', (int) $program['id'], null, ['program_no' => $programNo], 'Program deleted by user');
@@ -132,7 +131,7 @@ class ProgramController extends Controller
     {
         $program = $this->findOr404($id);
 
-        if ($this->isAjax()) {   // View modal on the Programs list
+        if ($this->isAjax()) {
             $this->view('programs/_view_body', [
                 'program'       => $program,
                 'distributions' => AssistanceRecord::forProgram((int) $program['id']),
@@ -156,7 +155,7 @@ class ProgramController extends Controller
     {
         $program = $this->findOr404($id);
 
-        if ($this->isAjax()) {   // Edit modal on the Programs list
+        if ($this->isAjax()) {
             $this->view('programs/_edit_body', [
                 'program'          => $this->formValues($program),
                 'assistanceTypes'  => $this->assistanceTypes(),
@@ -170,7 +169,7 @@ class ProgramController extends Controller
     public function update(string $id): void
     {
         $program = $this->findOr404($id);
-        // The Edit modal on the list posts back=list; the full edit page posts back=show.
+
         $fromList  = $this->input('back') === 'list';
         $backTo    = $fromList ? '/programs?edit=' . (int) $program['id'] : '/programs/' . $program['id'] . '/edit';
         $clean = $this->check($this->formData(), $backTo);
@@ -179,7 +178,7 @@ class ProgramController extends Controller
         try {
             Program::update((int) $program['id'], $clean);
 
-            // Update unit allocations from assistance_allocations
+
             Model::query('DELETE FROM program_unit_allocations WHERE program_id = ?', [(int) $program['id']]);
             $this->saveAllocations((int) $program['id']);
 
@@ -196,9 +195,7 @@ class ProgramController extends Controller
         $this->redirect($fromList ? '/programs' : '/programs/' . $program['id']);
     }
 
-    // ------------------------------------------------------------------ helpers
 
-    /** Persist assistance_allocations (input) for a program. */
     private function saveAllocations(int $programId): void
     {
         $allocationData = $this->input('assistance_allocations', []);
@@ -213,7 +210,7 @@ class ProgramController extends Controller
         }
     }
 
-    /** Aggregate assistance_allocations rows into [unit => ['amount', 'unit_value']]. */
+
     private function rowsToAllocations(array $allocationData): array
     {
         $unitMap = [];
@@ -240,7 +237,7 @@ class ProgramController extends Controller
         return $assistanceTypes;
     }
 
-    /** Stored allocations keyed by unit: [unit => ['amount', 'unit_value']]. */
+
     private function editData(int $programId): array
     {
         $allocations = [];
@@ -254,14 +251,11 @@ class ProgramController extends Controller
         return ['allocations' => $allocations];
     }
 
-    /**
-     * Values for the edit form: stored values, with old input layered on top
-     * when a failed save reopens the modal.
-     */
+
     private function formValues(array $program): array
     {
         $values = $program + $this->editData((int) $program['id']);
-        $old = $_SESSION['old'] ?? [];   // raw failed submission (flash_old)
+        $old = $_SESSION['old'] ?? [];
         if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {
             $values['allocations'] = $this->rowsToAllocations($old['assistance_allocations']);
         }
@@ -305,7 +299,7 @@ class ProgramController extends Controller
         return $data;
     }
 
-    /** Validate; on failure flash errors + old input and go back. Returns clean values. */
+
     private function check(array $data, string $backTo): array
     {
         $v = Validator::make($data, [

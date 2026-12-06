@@ -1,8 +1,6 @@
 <?php
-/**
- * Tabbed record module page (Resources, Monitoring). One tab per record type,
- * Add / View / Edit / Delete in modals. Vars from ModuleController::index().
- */
+
+
 $path = $module['path'];
 $tabUrl = fn (string $key) => url($path . '?tab=' . $key);
 $isOverview = $tabKey === 'overview';
@@ -29,7 +27,7 @@ if (!$isOverview && $ready && $canWrite) {
 </ul>
 
 <?php if ($isOverview): ?>
-    <?php // ----------------------------------------------------------------- Overview ?>
+    <?php                                                                               ?>
     <?php if ($overview['missing']): ?>
         <div class="alert alert-warning"><?= $schemaHint ?></div>
     <?php endif; ?>
@@ -77,7 +75,7 @@ if (!$isOverview && $ready && $canWrite) {
 
 <?php else: ?>
     <?php
-    // ----------------------------------------------------------------- Record list
+
     $fields = $tab['fields'];
     $filterFields = [['type' => 'search', 'name' => 'q', 'placeholder' => 'Search ' . strtolower($tab['label'])]];
     foreach ($tab['filters'] ?? [] as $fname) {
@@ -104,7 +102,7 @@ if (!$isOverview && $ready && $canWrite) {
             },
         ];
     }
-    // First column opens the View modal
+
     $firstRender = $columns[0]['render'];
     $columns[0]['render'] = fn ($r) => '<button type="button" class="link-button fw-semibold" data-module-action="view" data-id="' . (int) $r['id'] . '">'
         . $firstRender($r) . '</button>';
@@ -122,7 +120,7 @@ if (!$isOverview && $ready && $canWrite) {
         return $html . '</div>';
     }];
 
-    // Data for the modals: raw values (edit), readable pairs (view), a name (delete)
+
     $records = [];
     foreach ($result['data'] as $r) {
         $records[(int) $r['id']] = [
@@ -145,8 +143,7 @@ if (!$isOverview && $ready && $canWrite) {
             '<a class="btn btn-outline-secondary btn-sm" href="' . e($tabUrl($tabKey)) . '">Clear filters</a>')
         : Ui::emptyState('No ' . strtolower($tab['label']) . ' records yet', 'Records you add will be listed here.', $addBtn);
 
-    // GET forms drop the action's query string, so ?tab= also goes in a hidden field;
-    // keeping it in the action makes the "Clear" link stay on this tab
+
     $filterAction = $path . '?tab=' . $tabKey;
     ?>
     <?php if (!$canWrite): ?>
@@ -162,7 +159,7 @@ if (!$isOverview && $ready && $canWrite) {
     <?= Ui::pagination($result, $path, array_filter($filters, fn ($v) => $v !== '') + ['tab' => $tabKey]) ?>
 
     <?php
-    // ----------------------------------------------------------------- Form modal (add + edit)
+
     $editing   = $editRow !== null;
     $formUrl   = url($path . '/' . $tabKey . ($editing ? '/' . (int) $editRow['id'] : ''));
     $fieldHtml = '';
@@ -180,7 +177,7 @@ if (!$isOverview && $ready && $canWrite) {
         $req = !empty($f['required']);
         $isSelect = in_array($f['type'], ['select', 'barangay', 'profile', 'farm', 'organization', 'user', 'members'], true);
         $value = $editing ? RecordModule::formValues($tab, $editRow)[$name] : ($isSelect ? '' : ($f['default'] ?? ''));
-        // "+ Add" from a profile page: ?form=add&profile_id=N picks that person
+
         if (!$editing && $name === 'profile_id' && ctype_digit((string) ($_GET['profile_id'] ?? ''))) {
             $value = (string) $_GET['profile_id'];
         }
@@ -294,7 +291,7 @@ if (!$isOverview && $ready && $canWrite) {
         </div>
     </div>
 
-    <!-- View -->
+
     <div class="modal fade register-modal view-profile-modal" id="recordViewModal" tabindex="-1" aria-labelledby="recordViewTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
@@ -313,7 +310,7 @@ if (!$isOverview && $ready && $canWrite) {
     </div>
 
     <?php if ($canDelete): ?>
-    <!-- Delete -->
+
     <div class="modal fade logout-modal" id="recordDeleteModal" tabindex="-1" aria-labelledby="recordDeleteTitle" aria-hidden="true"
          data-delete-base="<?= e(url($path . '/' . $tabKey . '/')) ?>">
         <div class="modal-dialog modal-dialog-centered">

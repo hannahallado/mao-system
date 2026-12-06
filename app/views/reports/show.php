@@ -1,9 +1,6 @@
 <?php
-/**
- * Reusable report view (all 12 reports): filters -> printable document with
- * header, applied filters, table with totals and signature lines.
- * Vars from ReportController::show().
- */
+
+
 $fmt = function ($value, string $type): string {
     if ($value === null || $value === '') {
         return '';
@@ -17,7 +14,7 @@ $fmt = function ($value, string $type): string {
     };
 };
 
-// Totals for columns flagged as totalled
+
 $totals = [];
 foreach ($columns as $c) {
     if (!empty($c[3])) {
@@ -25,7 +22,7 @@ foreach ($columns as $c) {
     }
 }
 
-// Applied filters, as text for the document header
+
 $applied = [];
 foreach ($filters as $name => $value) {
     if ($value === '' || in_array($name, ['date_from', 'date_to'], true)) {
@@ -64,7 +61,7 @@ $exportName = $slug . '-' . date('Y-m-d');
     <?php return; ?>
 <?php endif; ?>
 
-<!-- Filters -->
+
 <form method="get" action="<?= url('/reports/' . $slug) ?>" class="report-filters no-print">
     <?php foreach ($filters as $name => $value): ?>
         <?php if (in_array($name, ['date_from', 'date_to'], true)): ?>
@@ -97,7 +94,7 @@ $exportName = $slug . '-' . date('Y-m-d');
     </div>
 </form>
 
-<!-- Printable document -->
+
 <section class="report-doc">
     <header class="report-doc-head">
         <div class="report-doc-org">
@@ -171,5 +168,5 @@ $exportName = $slug . '-' . date('Y-m-d');
     </footer>
 </section>
 
-<!-- SheetJS builds the .xlsx in the browser (needs internet the first time) -->
+
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>

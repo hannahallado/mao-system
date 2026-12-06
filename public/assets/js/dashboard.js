@@ -1,4 +1,4 @@
-// Dashboard charts (Chart.js, loaded on the page).
+
 window.addEventListener("load", () => {
   const dataEl = document.getElementById("dashboardCharts");
   if (!dataEl || !window.Chart) return;

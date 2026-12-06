@@ -1,5 +1,5 @@
 <?php
-/** Process 5.0 - assistance distribution, duplicate-assistance warning and history (functional). */
+
 class AssistanceController extends Controller
 {
     private const LABELS = [
@@ -11,7 +11,6 @@ class AssistanceController extends Controller
         'unit_value', 'date_distributed', 'ack_receipt_no', 'released_by',
     ];
 
-    // ------------------------------------------------------------------ distribution list
 
     public function index(): void
     {
@@ -22,10 +21,10 @@ class AssistanceController extends Controller
             'flagged'     => (string) $this->input('flagged', ''),
         ];
 
-        // Create modal data (Record Distribution happens in a modal on this page)
+
         $createData = $this->createData('', '');
 
-        // Reopen the Edit modal after a failed save (?edit={id}), like the Registry
+
         $editId    = (string) $this->input('edit', '');
         $editRecord = ctype_digit($editId) ? AssistanceRecord::findFull((int) $editId) : null;
         $editBody = '';
@@ -54,7 +53,6 @@ class AssistanceController extends Controller
         ]);
     }
 
-    // ------------------------------------------------------------------ record details (View modal)
 
     public function show(string $id): void
     {
@@ -70,7 +68,6 @@ class AssistanceController extends Controller
         $this->view('assistance/_record_body', ['r' => $record], null);
     }
 
-    // ------------------------------------------------------------------ record a distribution
 
     public function create(): void
     {
@@ -81,7 +78,7 @@ class AssistanceController extends Controller
     public function store(): void
     {
         $data = $this->formData();
-        // The Create modal on the list posts back=list; the full page posts back=create.
+
         $back = $this->input('back') === 'list'
             ? '/assistance?create=1'
             : '/assistance/create' . (ctype_digit((string) ($data['program_id'] ?? '')) ? '?program_id=' . (int) $data['program_id'] : '');
@@ -108,7 +105,7 @@ class AssistanceController extends Controller
             $errors['unit_value'][] = 'Unit value cannot be negative.';
         }
 
-        // The beneficiary must be on the chosen program's list, and active.
+
         $row = null;
         if (!isset($errors['program_beneficiary_id']) && !isset($errors['program_id'])) {
             $row = ProgramBeneficiary::detail((int) $clean['program_beneficiary_id']);
@@ -126,7 +123,7 @@ class AssistanceController extends Controller
             $this->redirect($back);
         }
 
-        // Server-side duplicate guard (the JS modal normally resolves this before we get here)
+
         $reason = trim((string) $this->input('override_reason', ''));
         $result = DuplicateAssistanceService::check((int) $row['profile_id'], (int) $clean['assistance_type_id'], (int) $clean['program_id'], $clean['date_distributed']);
         if ($result['level'] !== 'clear' && mb_strlen($reason) < 5) {
@@ -157,15 +154,15 @@ class AssistanceController extends Controller
             $record['assistance_no'] = IdGenerator::assistanceId();
             $id = AssistanceRecord::insert($record);
             ProgramBeneficiary::update((int) $row['id'], ['status' => 'served']);
-            
-            // Update program unit allocation tracking
+
+
             if ($clean['unit']) {
                 Model::query(
                     'UPDATE program_unit_allocations SET distributed_amount = distributed_amount + ?, distributed_value = distributed_value + ? WHERE program_id = ? AND unit = ?',
                     [(float) $clean['quantity'], $total ?? 0, (int) $row['program_id'], $clean['unit']]
                 );
             }
-            
+
             AuditService::log('create', 'assistance_records', $id, null, $record);
             if ($result['level'] !== 'clear') {
                 AuditService::log('override', 'assistance_records', $id, null,
@@ -182,7 +179,6 @@ class AssistanceController extends Controller
         $this->redirect('/programs/' . (int) $row['program_id'] . '?tab=beneficiaries');
     }
 
-    // ------------------------------------------------------------------ edit / update / delete
 
     public function edit(string $id): void
     {
@@ -205,7 +201,7 @@ class AssistanceController extends Controller
         $fromList = $this->input('back') === 'list';
         $backTo   = '/assistance?edit=' . (int) $record['id'];
         $data     = $this->only(['assistance_type_id', 'quantity', 'unit', 'unit_value', 'date_distributed', 'ack_receipt_no', 'released_by']);
-        // Sanitise
+
         foreach ($data as $k => $v) {
             $data[$k] = is_string($v) ? preg_replace('/\s+/', ' ', $v) : $v;
         }
@@ -250,7 +246,7 @@ class AssistanceController extends Controller
     {
         $record = $this->findOr404($id);
 
-        // Only agriculturists can delete
+
         if (!Auth::isAgriculturist()) {
             abort(403, 'Only the Municipal Agriculturist can delete distributions.');
         }
@@ -258,7 +254,7 @@ class AssistanceController extends Controller
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
-            // If this was the only distribution for that beneficiary, revert their status
+
             $others = (int) Model::query(
                 'SELECT COUNT(*) FROM assistance_records WHERE program_beneficiary_id = ? AND id <> ?',
                 [(int) $record['program_beneficiary_id'], (int) $record['id']]
@@ -267,7 +263,7 @@ class AssistanceController extends Controller
                 ProgramBeneficiary::update((int) $record['program_beneficiary_id'], ['status' => 'approved']);
             }
 
-            // Reverse the distributed-amount tracking
+
             if ($record['unit']) {
                 Model::query(
                     'UPDATE program_unit_allocations SET distributed_amount = GREATEST(0, distributed_amount - ?), distributed_value = GREATEST(0, distributed_value - ?) WHERE program_id = ? AND unit = ?',
@@ -287,7 +283,7 @@ class AssistanceController extends Controller
         $this->redirect('/assistance');
     }
 
-    /** JSON endpoint used by the warning modal. Shape: see DuplicateAssistanceService::toPayload(). */
+
     public function checkDuplicate(): void
     {
         $bid  = (int) $this->input('program_beneficiary_id', 0);
@@ -295,15 +291,13 @@ class AssistanceController extends Controller
         $date = (string) $this->input('date_distributed', '') ?: date('Y-m-d');
         $row  = $bid ? ProgramBeneficiary::detail($bid) : null;
         if (!$row || !$type || DateTime::createFromFormat('Y-m-d', $date) === false) {
-            $this->json(['level' => 'clear']);      // incomplete form: the server validation will explain
+            $this->json(['level' => 'clear']);
         }
         $result = DuplicateAssistanceService::check((int) $row['profile_id'], $type, (int) $row['program_id'], $date);
         $this->json($result['level'] === 'clear' ? ['level' => 'clear'] : DuplicateAssistanceService::toPayload($result));
     }
 
-    // ------------------------------------------------------------------ history
 
-    /** Search a farmer (or pick a program) to see assistance history. */
     public function history(): void
     {
         $by = $this->input('by') === 'program' ? 'program' : 'farmer';
@@ -329,7 +323,7 @@ class AssistanceController extends Controller
         ]);
     }
 
-    /** One person's timeline, newest first. Also opened from the Farmer Profile's Assistance tab. */
+
     public function profileHistory(string $id): void
     {
         $profile = ctype_digit($id) ? Profile::withBarangay((int) $id) : null;
@@ -348,7 +342,6 @@ class AssistanceController extends Controller
         ]);
     }
 
-    // ------------------------------------------------------------------ helpers
 
     private function findOr404(string $id): array
     {
@@ -359,7 +352,7 @@ class AssistanceController extends Controller
         return $record;
     }
 
-    /** Assistance types available for one program (filtered by its allocated units), or all. */
+
     private function typesForProgram(int $programId): array
     {
         $types = [];
@@ -376,7 +369,7 @@ class AssistanceController extends Controller
         return [$types, $typeUnits];
     }
 
-    /** Everything the distribution form needs for a given program/beneficiary preselection. */
+
     private function createData(string $programId, string $beneficiaryId): array
     {
         $beneficiaries = [];

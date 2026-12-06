@@ -1,12 +1,9 @@
 <?php
-/**
- * Reports – two-panel split layout.
- * Left: directory sidebar.  Right: live report panel.
- */
-// Unpack reportData for the right panel
-extract($reportData); // → $report, $slug, $filters, $missing, $rows, $columns
 
-// Totals for columns flagged as totalled
+
+extract($reportData);
+
+
 $totals = [];
 foreach ($columns as $c) {
     if (!empty($c[3])) {
@@ -25,7 +22,7 @@ $fmt = function ($value, string $type): string {
     };
 };
 
-// Applied filters text for print header
+
 $applied = [];
 foreach ($filters as $name => $value) {
     if ($value === '' || in_array($name, ['date_from', 'date_to'], true)) continue;
@@ -46,7 +43,7 @@ $recordCount = count($rows);
 </div>
 
 <div class="reports-layout">
-    <!-- ── Left sidebar: report directory ─────────────────────────────── -->
+
     <aside class="reports-sidebar no-print">
         <?php foreach ($catalogue as $gkey => $group): ?>
             <div class="reports-sidebar-group">
@@ -64,7 +61,7 @@ $recordCount = count($rows);
         <?php endforeach; ?>
     </aside>
 
-    <!-- ── Right panel: report content ───────────────────────────────── -->
+
     <div class="reports-panel" id="reportPanel">
 
         <?php if (!$report): ?>
@@ -100,11 +97,11 @@ $recordCount = count($rows);
                 </div>
             </header>
 
-            <!-- Filters + actions -->
+
             <form method="get" action="<?= url('/reports') ?>" class="reports-filter-bar no-print" id="reportFilterForm">
                 <input type="hidden" name="report" value="<?= e($slug) ?>">
 
-                <!-- Search: client-side filter on the rendered table rows -->
+
                 <label class="reports-filter-search">
                     <span class="reports-filter-label">Search records</span>
                     <span class="reports-filter-search-control">
@@ -120,7 +117,7 @@ $recordCount = count($rows);
                             <input type="date" class="form-control form-control-sm" name="<?= e($name) ?>" value="<?= e($value) ?>">
                         </label>
                     <?php elseif ($name === 'q'): ?>
-                        <?php /* skip — replaced by the search bar above */ ?>
+                        <?php                                                 ?>
                     <?php else: ?>
                         <?php
                         $filterOptions = ReportService::filterOptions($name);
@@ -149,7 +146,7 @@ $recordCount = count($rows);
 
             </form>
 
-            <!-- Printable document -->
+
             <div class="report-doc">
             <header class="report-doc-head">
                 <div class="report-doc-office">Republic of the Philippines &middot; Municipal Agriculture Office</div>
@@ -223,23 +220,23 @@ $recordCount = count($rows);
             </div>
         </section>
 
-        <?php endif; // missing ?>
-        <?php endif; // report ?>
-    </div><!-- /reports-panel -->
-</div><!-- /reports-layout -->
+        <?php endif;            ?>
+        <?php endif;           ?>
+    </div>
+</div>
 
-<!-- SheetJS for Excel export -->
+
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 
 <script>
-// Auto-submit filters on change — no Generate button needed
+
 (function () {
     const form = document.getElementById('reportFilterForm');
     if (!form) return;
 
     let debounceTimer;
 
-    // Selects and date inputs submit immediately (selects) or after a short pause (dates/text)
+
     form.querySelectorAll('select').forEach(function (el) {
         el.addEventListener('change', function () { form.submit(); });
     });
@@ -253,7 +250,7 @@ $recordCount = count($rows);
     });
 })();
 
-// Client-side search — filters visible table rows instantly
+
 (function () {
     const searchInput = document.getElementById('reportSearch');
     if (!searchInput) return;
@@ -268,7 +265,7 @@ $recordCount = count($rows);
             tr.style.display = match ? '' : 'none';
             if (match) visible++;
         });
-        // Show/hide "no results" row
+
         let noResult = tbody.querySelector('.report-search-empty');
         if (!match && visible === 0) {
             if (!noResult) {
@@ -293,15 +290,4 @@ $recordCount = count($rows);
     searchInput.addEventListener('search', function () { filterRows(searchInput.value); });
 })();
 
-// Sidebar navigation
-(function () {
-    document.querySelectorAll('[data-report]').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            document.querySelectorAll('[data-report]').forEach(function (l) { l.classList.remove('is-active'); });
-            this.classList.add('is-active');
-            window.location.href = this.href;
-        });
-    });
-})();
 </script>

@@ -1,5 +1,5 @@
 <?php
-/** Dev-only style guide at /ui-kit: every component in the theme. Remove the route before final submission if you like. */
+
 class StyleGuideController extends Controller
 {
     public function index(): void

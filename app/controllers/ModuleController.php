@@ -1,13 +1,9 @@
 <?php
-/**
- * Tabbed record modules (config/modules.php):
- *   /resources   2.0 Record Agricultural Resources (D2 + D3 locations)
- *   /monitoring  4.0 Monitor Agricultural Activities (D4)
- * Add / View / Edit / Delete happen in modals on the list, like the Registry.
- */
+
+
 class ModuleController extends Controller
 {
-    // ------------------------------------------------------------------ routes
+
 
     public function resources(): void            { $this->index('resources'); }
     public function resourcesStore(string $tab): void                { $this->save('resources', $tab, null); }
@@ -19,7 +15,7 @@ class ModuleController extends Controller
     public function monitoringUpdate(string $tab, string $id): void  { $this->save('monitoring', $tab, (int) $id); }
     public function monitoringDelete(string $tab, string $id): void  { $this->delete('monitoring', $tab, (int) $id); }
 
-    /** Old one-page-per-record URLs (/farms, /monitoring/production, ...) open the matching tab. */
+
     public function legacy(string ...$ignored): void
     {
         $map = [
@@ -38,7 +34,6 @@ class ModuleController extends Controller
         $this->redirect('/home');
     }
 
-    // ------------------------------------------------------------------ list page
 
     private function index(string $moduleKey): void
     {
@@ -72,7 +67,7 @@ class ModuleController extends Controller
             $filters[$f] = (string) $this->input($f, '');
         }
 
-        // Reopen the form after a failed save (?form=add | ?form=edit&id=)
+
         $form   = (string) $this->input('form', '');
         $editId = $form === 'edit' ? (int) $this->input('id', 0) : 0;
         $editRow = ($ready && $editId) ? RecordModule::find($tab, $editId) : null;
@@ -91,7 +86,7 @@ class ModuleController extends Controller
         ]);
     }
 
-    /** Monitoring overview: counts, this year's damage, recent entries across the three record types. */
+
     private function overview(array $module): array
     {
         $year = date('Y');
@@ -118,7 +113,7 @@ class ModuleController extends Controller
         }
 
         if (!$out['missing']) {
-            // Codes (rice, pest, 2026-11) are turned into labels below
+
             $rows = Model::raw(
                 "SELECT * FROM (
                     SELECT 'production' tab, pr.date_monitored d, pr.commodity a, pr.period_month b, pr.period_half c, bg.name barangay
@@ -146,7 +141,6 @@ class ModuleController extends Controller
         return $out;
     }
 
-    // ------------------------------------------------------------------ save / delete
 
     private function save(string $moduleKey, string $tabKey, ?int $id): void
     {
@@ -201,7 +195,6 @@ class ModuleController extends Controller
         $this->redirect($module['path'] . '?tab=' . $tabKey);
     }
 
-    // ------------------------------------------------------------------ helpers
 
     private function resolve(string $moduleKey, string $tabKey): array
     {

@@ -10,13 +10,13 @@ class AssistanceType extends Model
         'livelihood' => 'Livelihood', 'training' => 'Training', 'other' => 'Other',
     ];
 
-    /** Active types, ordered by name. */
+
     public static function active(): array
     {
         return self::raw('SELECT * FROM assistance_types WHERE is_active = 1 ORDER BY name');
     }
 
-    /** [id => name] for dropdowns. */
+
     public static function options(): array
     {
         return array_column(self::active(), 'name', 'id');

@@ -1,7 +1,7 @@
 <?php
 $kindLabels = ['farms' => 'Farms', 'fishery' => 'Fishery', 'livestock' => 'Livestock', 'equipment' => 'Equipment'];
 
-// Count mapped features per kind
+
 $counts = ['farms' => 0, 'fishery' => 0, 'livestock' => 0, 'equipment' => 0];
 $mappedFeatures = [];
 foreach ($features as $f) {
@@ -24,29 +24,34 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 
 <div class="map-layout">
 
-    <!-- ── Left sidebar: location list ───────────────────────────────── -->
+
     <aside class="map-sidebar no-print">
 
-        <!-- Selected location detail -->
-        <div class="map-selected-detail" id="mapSelectedDetail" hidden>
-            <div class="map-selected-detail-head">
-                <span class="map-selected-detail-title">Selected location</span>
-                <button type="button" class="map-selected-close" id="mapSelectedClose" aria-label="Clear selection">×</button>
+
+        <div class="map-selected-detail" id="mapSelectedDetail" aria-hidden="true" inert>
+            <div class="map-selected-detail-inner">
+                <div class="map-selected-detail-head">
+                    <span class="map-selected-detail-title">Selected location</span>
+                    <button type="button" class="x-close-btn map-selected-close" id="mapSelectedClose" aria-label="Close location details">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </button>
+                </div>
+                <dl class="map-selected-body" id="mapSelectedBody">
+                    <div class="map-selected-row"><dt id="mapSelKindLabel">Farm / parcel</dt><dd id="mapSelName">—</dd></div>
+                    <div class="map-selected-row"><dt>Owner / operator</dt><dd id="mapSelOwner">—</dd></div>
+                    <div class="map-selected-row"><dt>Barangay</dt><dd id="mapSelBarangay">—</dd></div>
+                    <div class="map-selected-row" id="mapSelCategoryRow"><dt>Category</dt><dd id="mapSelCategory">—</dd></div>
+                    <div class="map-selected-row" id="mapSelAreaRow"><dt>Area (ha)</dt><dd id="mapSelArea">—</dd></div>
+                    <div class="map-selected-row" id="mapSelCommodityRow"><dt>Commodity</dt><dd id="mapSelCommodity">—</dd></div>
+                    <div class="map-selected-row" id="mapSelStatusRow"><dt>Status</dt><dd id="mapSelStatus">—</dd></div>
+                    <div class="map-selected-row" id="mapSelDescriptionRow"><dt>Additional details</dt><dd id="mapSelDescription">—</dd></div>
+                    <div class="map-selected-row" id="mapSelCoordinatesRow"><dt>Coordinates</dt><dd id="mapSelCoordinates">—</dd></div>
+                </dl>
             </div>
-            <dl class="map-selected-body" id="mapSelectedBody">
-                <div class="map-selected-row"><dt id="mapSelKindLabel">Farm / parcel</dt><dd id="mapSelName">—</dd></div>
-                <div class="map-selected-row"><dt>Owner / operator</dt><dd id="mapSelOwner">—</dd></div>
-                <div class="map-selected-row"><dt>Barangay</dt><dd id="mapSelBarangay">—</dd></div>
-                <div class="map-selected-row" id="mapSelCategoryRow"><dt>Category</dt><dd id="mapSelCategory">—</dd></div>
-                <div class="map-selected-row" id="mapSelAreaRow"><dt>Area (ha)</dt><dd id="mapSelArea">—</dd></div>
-                <div class="map-selected-row" id="mapSelCommodityRow"><dt>Commodity</dt><dd id="mapSelCommodity">—</dd></div>
-                <div class="map-selected-row" id="mapSelStatusRow"><dt>Status</dt><dd id="mapSelStatus">—</dd></div>
-                <div class="map-selected-row" id="mapSelDescriptionRow"><dt>Additional details</dt><dd id="mapSelDescription">—</dd></div>
-                <div class="map-selected-row" id="mapSelCoordinatesRow"><dt>Coordinates</dt><dd id="mapSelCoordinates">—</dd></div>
-            </dl>
         </div>
 
-        <!-- Count + list -->
+
         <div class="map-sidebar-head">
             <h2 class="map-sidebar-title">Locations</h2>
             <span class="map-sidebar-count" id="mapSidebarCount"
@@ -74,15 +79,15 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
         </ul>
     </aside>
 
-    <!-- ── Right panel: toolbar + map ───────────────────────────────── -->
+
     <div class="map-panel">
 
-        <!-- Panel header -->
+
         <header class="report-card-head">
             <h2 class="report-card-title">Agricultural Resource Map</h2>
         </header>
 
-        <!-- Toolbar -->
+
         <div class="reports-filter-bar no-print">
             <label class="reports-filter-search">
                 <span class="reports-filter-label">Search locations</span>
@@ -119,7 +124,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             </button>
         </div>
 
-        <!-- Map canvas -->
+
         <div class="map-canvas-wrap">
             <div id="location-map" class="location-map"
                  role="application" aria-label="Interactive map of agricultural resource locations"></div>
@@ -132,7 +137,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             <?php endif; ?>
         </div>
 
-        <!-- Legend -->
+
         <div class="map-legend no-print">
             <span class="map-legend-item" data-kind="farms">
                 <span class="map-legend-dot" style="background:#26864a;"></span> Farms
@@ -148,8 +153,8 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             </span>
         </div>
 
-    </div><!-- /map-panel -->
-</div><!-- /map-layout -->
+    </div>
+</div>
 
 <script type="application/json" id="map-features"><?= json_encode($features, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -157,7 +162,6 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 
 <script>
 (function () {
-    const body      = document.getElementById('mapSelectedBody');
     const selectedDetail = document.getElementById('mapSelectedDetail');
     const closeBtn  = document.getElementById('mapSelectedClose');
     const kindLabel = document.getElementById('mapSelKindLabel');
@@ -213,20 +217,22 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             ? latitude.toFixed(5) + ', ' + longitude.toFixed(5)
             : '—';
 
-        selectedDetail.hidden = false;
-        body.classList.add('is-visible');
+        selectedDetail.removeAttribute('inert');
+        selectedDetail.setAttribute('aria-hidden', 'false');
+        selectedDetail.classList.add('is-open');
     }
 
     function clearDetail() {
-        selectedDetail.hidden = true;
-        body.classList.remove('is-visible');
+        selectedDetail.classList.remove('is-open');
+        selectedDetail.setAttribute('aria-hidden', 'true');
+        selectedDetail.setAttribute('inert', '');
         document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.classList.remove('is-active'); });
         document.dispatchEvent(new CustomEvent('map:deselect'));
     }
 
     closeBtn?.addEventListener('click', clearDetail);
 
-    // Sidebar item click
+
     document.getElementById('mapSidebarList')?.addEventListener('click', function (e) {
         const item = e.target.closest('.map-sidebar-item');
         if (!item) return;
@@ -264,7 +270,7 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
     layerSelect.addEventListener('change', applyFilters);
     barangaySelect.addEventListener('change', applyFilters);
 
-    // Search
+
     let searchTimer;
     searchInput.addEventListener('input', function () {
         clearTimeout(searchTimer);

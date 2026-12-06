@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Bootstrap (grid + modal/collapse JS). Copy to public/assets/vendor for offline demos. -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <?php if (!empty($needsLeaflet)): ?>
@@ -18,7 +18,7 @@
     <link href="<?= asset('css/style.css') ?>" rel="stylesheet">
 </head>
 <?php
-// Play the entry animation once, on the first page after logging in
+
 $pageEnter = !empty($_SESSION['just_logged_in']);
 unset($_SESSION['just_logged_in']);
 ?>
@@ -26,10 +26,16 @@ unset($_SESSION['just_logged_in']);
       data-logout-url="<?= e(url('/logout')) ?>">
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script>
-    // Restore a collapsed sidebar before the first paint (no flash)
+
     try {
         if (localStorage.getItem('mao_sidebar') === 'collapsed') {
             document.body.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {}
+    try {
+        if (sessionStorage.getItem('mao_page_navigation') === 'sidebar') {
+            document.body.classList.add('page-sidebar-nav');
+            sessionStorage.removeItem('mao_page_navigation');
         }
     } catch (e) {}
 </script>
