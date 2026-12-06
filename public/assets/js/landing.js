@@ -174,21 +174,6 @@ setTimeout(() => {
 
 const modallogin = document.getElementById("loginModal");
 
-document.querySelectorAll(".login-toast").forEach((toast) => {
-  let dismissTimeout;
-  const dismiss = () => {
-    window.clearTimeout(dismissTimeout);
-    if (toast.classList.contains("is-leaving")) return;
-    toast.classList.add("is-leaving");
-    window.setTimeout(() => toast.remove(), 220);
-  };
-
-  toast
-    .querySelector(".login-toast-close")
-    ?.addEventListener("click", dismiss);
-  dismissTimeout = window.setTimeout(dismiss, 6000);
-});
-
 document.querySelector("#loginModal .login-logo")?.decode?.().catch(() => {});
 
 const LOGIN_FADE_MS = 450;
@@ -343,11 +328,12 @@ if (!autoOpenLogin) {
     requestAnimationFrame(() => document.body.classList.remove("is-instant"))
   );
 
-  const LOGIN_OPEN_DELAY_MS =
-    modallogin.querySelector(".login-alert") ||
-    document.querySelector(".login-toast")
-      ? 300
-      : 900;
+  const toastData = document.getElementById("flashToasts");
+  let hasLoginMessages = false;
+  try {
+    hasLoginMessages = JSON.parse(toastData?.textContent || "[]").length > 0;
+  } catch (e) {}
+  const LOGIN_OPEN_DELAY_MS = hasLoginMessages ? 300 : 900;
   const heroBg = document.querySelector("#Hero .hero-bg");
   const heroReady =
     heroBg && heroBg.decode ? heroBg.decode().catch(() => {}) : Promise.resolve();

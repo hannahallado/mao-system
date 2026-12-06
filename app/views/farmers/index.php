@@ -94,8 +94,10 @@ $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
     ['name' => 'status', 'all' => 'All statuses', 'options' => Profile::STATUSES],
 ], $filters) ?>
 
-<?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
-<?= Ui::pagination($result, '/farmers', array_filter($filters, fn ($v) => $v !== '')) ?>
+<div class="filter-results" data-filter-results aria-live="polite" aria-busy="false">
+    <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
+    <?= Ui::pagination($result, '/farmers', array_filter($filters, fn ($v) => $v !== '')) ?>
+</div>
 
 
 <div class="modal fade register-modal" id="importModal" tabindex="-1" aria-labelledby="importModalTitle" aria-hidden="true" data-bs-backdrop="static" data-import-url="<?= e(url('/farmers/import')) ?>">

@@ -1,20 +1,15 @@
 <?php
-$loginMessages = [];
-$loginToasts = [];
-
-foreach (pull_flashes() as $flashMessage) {
-    if (($flashMessage['message'] ?? '') === 'Please log in to continue.') {
-        $loginToasts[] = $flashMessage;
-    } else {
-        $loginMessages[] = $flashMessage;
-    }
-}
-
+$loginToasts = pull_flashes();
 foreach (errors() as $fieldErrors) {
     foreach ((array) $fieldErrors as $message) {
-        $loginMessages[] = ['type' => 'danger', 'message' => $message];
+        $loginToasts[] = ['type' => 'danger', 'message' => $message];
     }
 }
+$loginToastData = array_map(fn ($f) => [
+    'type' => (string) $f['type'],
+    'title' => isset($f['title']) ? (string) $f['title'] : null,
+    'message' => (string) $f['message'],
+], $loginToasts);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,22 +19,16 @@ foreach (errors() as $fieldErrors) {
   <title>MAO</title>
   <link rel="icon" type="image/png" href="<?= asset('img/logo.png') ?>">
   <link rel="stylesheet" href="<?= asset('css/landing.css') ?>">
+  <link rel="stylesheet" href="<?= asset('css/toast.css') ?>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body<?= ($showSplash ?? true) ? '' : ' class="no-splash is-instant"' ?>>
-  <?php foreach ($loginToasts as $toast): ?>
-    <div class="login-toast" role="alert" aria-live="assertive">
-      <span class="login-toast-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
-      <p class="login-toast-message"><?= e($toast['message']) ?></p>
-      <button type="button" class="login-toast-close" aria-label="Dismiss notification">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </div>
-  <?php endforeach; ?>
+<body class="landing-page<?= ($showSplash ?? true) ? '' : ' no-splash is-instant' ?>">
+  <script type="application/json" id="flashToasts"><?= json_encode($loginToastData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
   <?php if ($showSplash ?? true): ?>
   <div class="loading-screen">
     <div class="loading-content">
@@ -167,10 +156,6 @@ foreach (errors() as $fieldErrors) {
             <h2 class="modal-title">Municipal Agriculture Office</h2>
             <p class="login-subtitle">Municipality of Pulupandan</p>
           </div>
-
-          <?php foreach ($loginMessages as $m): ?>
-            <div class="login-alert login-alert-<?= e($m['type']) ?>" role="alert"><?= e($m['message']) ?></div>
-          <?php endforeach; ?>
 
           <label for="loginIdentifier">Email/Username</label>
           <input type="text" id="loginIdentifier" name="identifier" autocomplete="username" placeholder="Enter email/username" value="<?= e(old('identifier', old('email', old('username')))) ?>" required />
@@ -561,6 +546,7 @@ foreach (errors() as $fieldErrors) {
     });
 })();
 </script>
+<script src="<?= asset('js/toast.js') ?>"></script>
 <script src="<?= asset('js/landing.js') ?>"></script>
 </body>
 </html>

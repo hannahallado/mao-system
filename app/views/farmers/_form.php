@@ -10,6 +10,19 @@ $photoRemoved       = $mode === 'edit' && (string) old('remove_photo', '0') === 
 $hasPhoto           = $mode === 'edit' && !empty($profile['photo_url']) && !$photoRemoved;
 ?>
 
+<?php if (errors()): ?>
+    <div class="alert alert-danger" role="alert">
+        <strong>Please correct the following before saving:</strong>
+        <ul class="mb-0">
+            <?php foreach (errors() as $fieldErrors): ?>
+                <?php foreach ((array) $fieldErrors as $message): ?>
+                    <li><?= e($message) ?></li>
+                <?php endforeach; ?>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
 <?php                                                             ?>
 <div class="reg-top-row">
 

@@ -8,25 +8,27 @@ $seg = fn (string $key, string $label) => '<li class="nav-item"><a class="nav-li
 </div>
 
 <?php if ($by === 'farmer'): ?>
-    <form method="get" action="<?= url('/assistance/history') ?>" class="filter-bar">
+    <form method="get" action="<?= url('/assistance/history') ?>" class="filter-bar" data-auto-submit>
         <input type="hidden" name="by" value="farmer">
         <input type="search" class="form-control filter-search" name="q" value="<?= e($q) ?>" placeholder="Search a name, RSBSA/FishR number or contact" autofocus>
         <button class="btn btn-outline-secondary btn-sm" type="submit">Search</button>
     </form>
 
-    <?php if ($q === ''): ?>
-        <div class="table-wrap"><?= Ui::emptyState('Search for a farmer or fisherfolk', 'Their full assistance timeline opens from the results.') ?></div>
-    <?php else: ?>
-        <?= Ui::dataTable([
-            ['label' => 'Name', 'render' => fn ($r) => '<span class="fw-semibold">' . e(Profile::fullName($r)) . '</span>'],
-            ['label' => 'Barangay', 'key' => 'barangay_name'],
-            ['label' => 'Status', 'render' => fn ($r) => Ui::statusBadge($r['status'], Profile::STATUSES[$r['status']] ?? null)],
-            ['label' => 'Assistance received', 'class' => 'num', 'render' => fn ($r) => e($counts[$r['id']] ?? 0)],
-            ['label' => 'Actions', 'class' => 'table-actions', 'render' => fn ($r) => Ui::actions(
-                Ui::action('History', 'clock-history', ['href' => url('/profiles/' . $r['id'] . '/assistance-history'), 'aria' => 'View assistance history of ' . Profile::fullName($r)])
-            )],
-        ], $people, ['empty' => Ui::emptyState('No matching profiles', 'Check the spelling, or search by RSBSA/FishR number.')]) ?>
-    <?php endif; ?>
+    <div class="filter-results" data-filter-results aria-live="polite" aria-busy="false">
+        <?php if ($q === ''): ?>
+            <div class="table-wrap"><?= Ui::emptyState('Search for a farmer or fisherfolk', 'Their full assistance timeline opens from the results.') ?></div>
+        <?php else: ?>
+            <?= Ui::dataTable([
+                ['label' => 'Name', 'render' => fn ($r) => '<span class="fw-semibold">' . e(Profile::fullName($r)) . '</span>'],
+                ['label' => 'Barangay', 'key' => 'barangay_name'],
+                ['label' => 'Status', 'render' => fn ($r) => Ui::statusBadge($r['status'], Profile::STATUSES[$r['status']] ?? null)],
+                ['label' => 'Assistance received', 'class' => 'num', 'render' => fn ($r) => e($counts[$r['id']] ?? 0)],
+                ['label' => 'Actions', 'class' => 'table-actions', 'render' => fn ($r) => Ui::actions(
+                    Ui::action('History', 'clock-history', ['href' => url('/profiles/' . $r['id'] . '/assistance-history'), 'aria' => 'View assistance history of ' . Profile::fullName($r)])
+                )],
+            ], $people, ['empty' => Ui::emptyState('No matching profiles', 'Check the spelling, or search by RSBSA/FishR number.')]) ?>
+        <?php endif; ?>
+    </div>
 
 <?php else: ?>
     <form method="get" action="<?= url('/assistance/history') ?>" class="filter-bar" data-auto-submit>

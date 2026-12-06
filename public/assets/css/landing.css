@@ -625,132 +625,6 @@ body.is-logging-in #loginModal .modal-box {
 }
 
 
-.login-alert {
-  margin: 0 0 1.25rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-size: 0.95rem;
-  line-height: 1.4;
-  text-align: center;
-}
-
-.login-alert-danger {
-  background: #fdecec;
-  color: #b42318;
-}
-
-.login-alert-warning {
-  background: #fff3e3;
-  color: #a64b00;
-}
-
-.login-alert-success,
-.login-alert-info {
-  background: #e8f3ee;
-  color: #0b3b2c;
-}
-
-.login-toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 100001;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(390px, calc(100vw - 40px));
-  padding: 14px 12px 14px 14px;
-  border: 1px solid #eadbc1;
-  border-left: 4px solid #b56b10;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(2, 47, 42, 0.16);
-  color: #243629;
-  animation: loginToastEnter 0.28s ease-out both;
-}
-
-.login-toast.is-leaving {
-  animation: loginToastLeave 0.2s ease-in both;
-}
-
-.login-toast-icon {
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff3e3;
-  color: #a64b00;
-  font-size: 15px;
-}
-
-.login-toast-message {
-  flex: 1;
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.4;
-}
-
-.login-toast-close {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #718078;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.login-toast-close:hover {
-  background: #f1f3f2;
-  color: #243629;
-}
-
-.login-toast-close:focus-visible {
-  outline: 2px solid #b56b10;
-  outline-offset: 1px;
-}
-
-@keyframes loginToastEnter {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes loginToastLeave {
-  to {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-}
-
-@media (max-width: 575px) {
-  .login-toast {
-    top: 12px;
-    right: 12px;
-    width: calc(100vw - 24px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-toast,
-  .login-toast.is-leaving {
-    animation: none;
-    opacity: 1;
-  }
-}
-
 #loginModal #sweeshForm input[type="text"],
 #loginModal #sweeshForm input[type="password"] {
   padding: 0.6rem 0;
@@ -980,6 +854,11 @@ body.is-logging-in #loginModal .modal-box {
 #loginModal #sweeshForm input[type="password"]:focus {
   border-color: var(--secondary);
   box-shadow: 0 0 0 2px rgba(34, 134, 87, 0.12);
+}
+
+#loginModal #adminPassword::-ms-reveal,
+#loginModal #adminPassword::-ms-clear {
+  display: none;
 }
 
 #loginModal .pw-toggle-btn {

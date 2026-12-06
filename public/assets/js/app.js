@@ -473,14 +473,95 @@ function escapeHtml(text) {
 }
 
 
-document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
-  form.addEventListener("submit", () => {
-    form.querySelectorAll("input[name], select[name]").forEach((el) => {
-      if (el.value === "") {
-        el.disabled = true;
-      }
-    });
+const filterRequests = new WeakMap();
+
+async function updateFilterResults(form, results) {
+  filterRequests.get(form)?.abort();
+  const controller = new AbortController();
+  filterRequests.set(form, controller);
+
+  const url = new URL(form.action, window.location.href);
+  const params = new URLSearchParams();
+  new FormData(form).forEach((value, name) => {
+    if (typeof value === "string" && value !== "") params.append(name, value);
   });
+  url.search = params.toString();
+
+  results.setAttribute("aria-busy", "true");
+  results.classList.add("is-loading");
+  try {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+      signal: controller.signal,
+    });
+    if (response.redirected) {
+      window.location.assign(response.url);
+      return;
+    }
+    if (!response.ok) throw new Error("Search request failed with HTTP " + response.status);
+
+    const page = new DOMParser().parseFromString(await response.text(), "text/html");
+    const updatedResults = page.querySelector("[data-filter-results]");
+    if (!updatedResults) throw new Error("Search response did not contain filter results.");
+
+    const updatedState = {};
+    const moduleRecords = page.querySelector("#moduleRecords");
+    const userRecords = page.querySelector("#userRecords");
+    if (moduleRecords) updatedState.moduleRecords = JSON.parse(moduleRecords.textContent || "{}");
+    if (userRecords) updatedState.userRecords = JSON.parse(userRecords.textContent || "{}");
+
+    results.innerHTML = updatedResults.innerHTML;
+    if (Object.keys(updatedState).length > 0) {
+      document.dispatchEvent(new CustomEvent("filterresultsupdated", { detail: updatedState }));
+    }
+    window.history.replaceState(
+      window.history.state,
+      "",
+      url.pathname + url.search + window.location.hash,
+    );
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      Toast.error("Could not refresh the search results. Please try again.");
+    }
+  } finally {
+    if (filterRequests.get(form) === controller) {
+      filterRequests.delete(form);
+      results.setAttribute("aria-busy", "false");
+      results.classList.remove("is-loading");
+    }
+  }
+}
+
+document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
+  let searchTimer;
+  const results = form.nextElementSibling?.matches("[data-filter-results]")
+    ? form.nextElementSibling
+    : null;
+
+  form.addEventListener("submit", (event) => {
+    window.clearTimeout(searchTimer);
+    if (!results) {
+      form.querySelectorAll("input[name], select[name]").forEach((el) => {
+        if (el.value === "") el.disabled = true;
+      });
+      return;
+    }
+    event.preventDefault();
+    updateFilterResults(form, results);
+  });
+
+  form.querySelectorAll('input[type="search"]').forEach((input) => {
+    const scheduleSearch = () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => form.requestSubmit(), 400);
+    };
+    input.addEventListener("input", (event) => {
+      if (!event.isComposing) scheduleSearch();
+    });
+    input.addEventListener("compositionend", scheduleSearch);
+  });
+
   form
     .querySelectorAll("select")
     .forEach((sel) =>
