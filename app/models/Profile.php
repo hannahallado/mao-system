@@ -84,9 +84,9 @@ class Profile extends Model
 
         $livelyhoodType = trim((string) ($filters['livelihood_type'] ?? ''));
         if ($livelyhoodType !== '') {
-            if ($livelyhoodType === 'farming') {
+            if (in_array($livelyhoodType, ['farmer', 'farming'], true)) {
                 $where[] = 'fp.id IS NOT NULL';
-            } elseif ($livelyhoodType === 'fishery') {
+            } elseif (in_array($livelyhoodType, ['fisherfolk', 'fishery'], true)) {
                 $where[] = 'fsp.id IS NOT NULL';
             } elseif ($livelyhoodType === 'both') {
                 $where[] = 'fp.id IS NOT NULL AND fsp.id IS NOT NULL';
