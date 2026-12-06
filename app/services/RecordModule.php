@@ -1,22 +1,19 @@
 <?php
-/**
- * Generic list / save / archive for the tabbed record modules in config/modules.php
- * (Resources and Monitoring). Table and column names only ever come from that
- * config, never from the request; all values are bound parameters.
- */
+
+
 class RecordModule
 {
-    /** Lookup field types: [table, label SQL using {a} as the joined alias]. */
+
     private const LOOKUPS = [
         'barangay'     => ['barangays', '{a}.name'],
         'profile'      => ['profiles', "CONCAT({a}.last_name, ', ', {a}.first_name)"],
         'farm'         => ['farms', '{a}.farm_name'],
+        'fishery_asset' => ['fishery_assets', "CONCAT({a}.name, ' (', {a}.asset_type, ')')"],
         'organization' => ['organizations', '{a}.name'],
     ];
 
     private static array $tableCache = [];
 
-    // ------------------------------------------------------------------ config
 
     public static function module(string $key): array
     {
@@ -28,7 +25,7 @@ class RecordModule
         return $modules[$key];
     }
 
-    /** Does the table exist yet? (The SQL in database/schema_modules.sql may not have been run.) */
+
     public static function tableReady(string $table): bool
     {
         if (!array_key_exists($table, self::$tableCache)) {
@@ -41,7 +38,7 @@ class RecordModule
         return self::$tableCache[$table];
     }
 
-    /** Tab is ready when its table and any pivot tables exist. */
+
     public static function tabReady(array $tab): bool
     {
         if (!self::tableReady($tab['table'])) {
@@ -63,15 +60,13 @@ class RecordModule
         return '`' . $name . '`';
     }
 
-    /** Table columns only (drops 'members' fields, which live in pivot tables). */
+
     private static function columns(array $tab): array
     {
         return array_keys(array_filter($tab['fields'], fn ($f) => $f['type'] !== 'members'));
     }
 
-    // ------------------------------------------------------------------ reading
 
-    /** SELECT list + JOINs adding "<field>__label" for lookups and "<field>__ids/__count" for members. */
     private static function selectParts(array $tab): array
     {
         $select = ['t.*'];
@@ -96,7 +91,7 @@ class RecordModule
         return [implode(', ', $select), implode(' ', $joins)];
     }
 
-    /** Paginated, searched, filtered rows. */
+
     public static function list(array $tab, array $filters, int $page = 1): array
     {
         [$select, $joins] = self::selectParts($tab);
@@ -149,9 +144,7 @@ class RecordModule
             . ' WHERE t.id = ? AND t.deleted_at IS NULL', [$id]);
     }
 
-    // ------------------------------------------------------------------ options
 
-    /** [value => label] for a field (select options or a lookup table). */
     public static function options(array $f): array
     {
         static $cache = [];
@@ -173,6 +166,13 @@ class RecordModule
                     "SELECT f.id, CONCAT(f.farm_name, ' (', p.last_name, ', ', p.first_name, ')') AS label
                      FROM farms f JOIN profiles p ON p.id = f.profile_id
                      WHERE f.deleted_at IS NULL ORDER BY f.farm_name LIMIT 2000"), 'label', 'id');
+            case 'fishery_asset':
+                if (!self::tableReady('fishery_assets')) {
+                    return [];
+                }
+                return $cache['fishery_asset'] ??= array_column(Model::raw(
+                    "SELECT id, CONCAT(name, ' (', asset_type, ')') AS label
+                     FROM fishery_assets WHERE deleted_at IS NULL ORDER BY name LIMIT 2000"), 'label', 'id');
             case 'organization':
                 if (!self::tableReady('organizations')) {
                     return [];
@@ -191,12 +191,10 @@ class RecordModule
         return [];
     }
 
-    // ------------------------------------------------------------------ saving
 
-    /** Validator rules + extra checks. Returns [clean data, members => [field => ids], errors]. */
     public static function validate(array $tab, array $input, ?int $id = null): array
     {
-        // Collapse repeated spaces in text answers ("Juan   Dela  Cruz" -> "Juan Dela Cruz")
+
         foreach ($tab['fields'] as $name => $f) {
             if ($f['type'] === 'text' && is_string($input[$name] ?? null)) {
                 $input[$name] = trim((string) preg_replace('/\s+/u', ' ', $input[$name]));
@@ -244,7 +242,7 @@ class RecordModule
         $errors = $v->errors();
         $clean  = $v->validated();
 
-        // Checks the Validator doesn't have: number ranges and YYYY-MM months
+
         foreach ($tab['fields'] as $name => $f) {
             $val = $clean[$name] ?? null;
             if ($val === null || isset($errors[$name])) {
@@ -269,7 +267,7 @@ class RecordModule
 
         self::checkRules($tab, $clean, $errors, $id);
 
-        // Many-to-many members: only existing, active profiles
+
         $members = [];
         foreach ($tab['fields'] as $name => $f) {
             if ($f['type'] !== 'members') {
@@ -290,18 +288,12 @@ class RecordModule
         return [$clean, $members, $errors];
     }
 
-    /**
-     * Cross-field rules from a tab's 'rules' entry in config/modules.php:
-     *   pair         [[a, b], ...]            fill both or neither (e.g. latitude + longitude)
-     *   required_if  [field => [other, [values]]]  field is required when other is one of values
-     *   blank_unless [field => [other, [values]]]  field must be empty unless other is one of values
-     *   unique       [field, ...]             no other active record may use the same value
-     */
+
     private static function checkRules(array $tab, array $clean, array &$errors, ?int $id): void
     {
         $r = $tab['rules'] ?? [];
         $filled = fn (string $k) => isset($clean[$k]) && $clean[$k] !== '';
-        // "Farmer (if individual)" -> "Farmer"; "Registration no." -> "Registration no"
+
         $f = array_map(fn ($def) => ['label' => rtrim((string) preg_replace('/\s*\(.*\)$/', '', $def['label']), '.')] + $def, $tab['fields']);
         $choice = fn (string $other) => $f[$other]['options'][(string) ($clean[$other] ?? '')] ?? (string) ($clean[$other] ?? '');
 
@@ -406,9 +398,7 @@ class RecordModule
         return array_map(fn ($ids) => implode(',', $ids), $members);
     }
 
-    // ------------------------------------------------------------------ display
 
-    /** Human-readable value of one field of a row. */
     public static function display(array $f, string $name, array $row): string
     {
         if ($f['type'] === 'members') {
@@ -443,7 +433,7 @@ class RecordModule
                 'yield' => 'Yield', 'loss' => 'Est. loss'][$key] ?? ucfirst($key);
     }
 
-    /** Calculated list columns ('computed:<key>' in config): [heading, escaped HTML]. */
+
     public static function computed(string $key, array $row, array $tab): array
     {
         $num = fn ($v, int $d = 2) => rtrim(rtrim(number_format((float) $v, $d, '.', ','), '0'), '.');
@@ -472,7 +462,7 @@ class RecordModule
         return [$key, ''];
     }
 
-    /** Raw values for the edit form (members as id arrays). */
+
     public static function formValues(array $tab, array $row): array
     {
         $out = ['id' => (int) $row['id']];
@@ -484,23 +474,40 @@ class RecordModule
         return $out;
     }
 
-    /** [[label, value], ...] for the View modal. */
+
     public static function viewPairs(array $tab, array $row): array
     {
         $pairs = [];
         foreach ($tab['fields'] as $name => $f) {
             if (isset($tab['sections'][$name])) {
-                $pairs[] = ['__section', $tab['sections'][$name]];   // heading row in the View modal
+                $pairs[] = ['__section', $tab['sections'][$name]];
             }
             if ($f['type'] === 'members') {
                 $ids    = array_filter(explode(',', (string) ($row[$name . '__ids'] ?? '')));
-                $people = array_intersect_key(self::options($f), array_flip($ids));
-                $pairs[] = [$f['label'], $people ? implode('; ', $people) : ''];
+                $people = array_intersect_key(self::memberViewOptions(), array_flip($ids));
+                $pairs[] = [$f['label'], $people ? implode("\n", $people) : ''];
                 continue;
             }
             $pairs[] = [$f['label'], self::display($f, $name, $row)];
         }
         $pairs[] = ['Recorded', format_date((string) $row['created_at'])];
         return $pairs;
+    }
+
+
+    private static function memberViewOptions(): array
+    {
+        static $options = null;
+        if ($options === null) {
+            $options = [];
+            $profiles = Model::raw(
+                'SELECT id, first_name, middle_name, last_name, suffix
+                 FROM profiles WHERE deleted_at IS NULL ORDER BY last_name, first_name LIMIT 2000'
+            );
+            foreach ($profiles as $profile) {
+                $options[(string) $profile['id']] = Profile::fullName($profile);
+            }
+        }
+        return $options;
     }
 }

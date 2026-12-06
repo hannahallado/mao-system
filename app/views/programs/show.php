@@ -26,7 +26,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
 </ul>
 
 <div class="tab-content">
-    <!-- Overview -->
+
     <div class="tab-pane fade <?= $tab === 'overview' ? 'show active' : '' ?>" id="tab-overview" role="tabpanel">
         <div class="row g-3">
             <div class="col-lg-5">
@@ -56,7 +56,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
         </div>
     </div>
 
-    <!-- Beneficiaries: master list + "add from registered profiles" picker -->
+
     <div class="tab-pane fade <?= $tab === 'beneficiaries' ? 'show active' : '' ?>" id="tab-beneficiaries" role="tabpanel">
         <?php if ($program['status'] !== 'completed'): ?>
         <div class="card mb-3" data-beneficiary-picker
@@ -65,7 +65,6 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
             <div class="card-body">
                 <h6 class="card-title">Add from registered profiles</h6>
                 <input type="search" class="form-control" data-picker="input" placeholder="Type at least 2 letters of a name, RSBSA or FishR number" autocomplete="off">
-                <div class="form-text">Only active profiles from the Farmer/Fisherfolk Registry can be added. To register someone new, use the registry.</div>
                 <div class="match-list mt-2" data-picker="results"></div>
             </div>
         </div>
@@ -95,7 +94,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
                 $give = Ui::action('Give aid', 'box-seam', ['href' => url('/assistance/create?program_id=' . $id . '&beneficiary=' . $r['id']),
                                                             'aria' => 'Give assistance to ' . $name]);
                 if ($r['assistance_count'] > 0) {
-                    return Ui::actions($give);   // people who already received something stay on the list
+                    return Ui::actions($give);
                 }
                 return Ui::actions($give, '<form method="post" class="d-inline" action="' . e(url('/programs/' . $id . '/beneficiaries/' . $r['id'] . '/remove')) . '" onsubmit="return confirm(\'Remove this beneficiary from the program?\')">'
                     . Csrf::field() . Ui::action('Remove', 'person-dash', ['type' => 'submit', 'danger' => true, 'aria' => 'Remove ' . $name . ' from the program']) . '</form>');
@@ -106,7 +105,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
         <?= Ui::dataTable($cols, $beneficiaries, ['empty' => $emptyB]) ?>
     </div>
 
-    <!-- Distributions -->
+
     <div class="tab-pane fade <?= $tab === 'distributions' ? 'show active' : '' ?>" id="tab-distributions" role="tabpanel">
         <?php
         $dcols = [
@@ -124,7 +123,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
 </div>
 
 <?php if (Auth::isAgriculturist()): ?>
-<!-- Delete confirmation (same style as the registry delete modal) -->
+
 <div class="modal fade logout-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

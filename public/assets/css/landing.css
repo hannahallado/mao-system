@@ -36,10 +36,10 @@ body {
 }
 
 body::-webkit-scrollbar {
-  width: 0; /* Chrome, Safari, Opera */
+  width: 0;
 }
 
-/* LOADING SCREEN */
+
 .loading-screen {
   position: fixed;
   top: 0;
@@ -67,8 +67,8 @@ body::-webkit-scrollbar {
 }
 .loading-logo img {
   display: block;
-  width: 220px; /* adjust size here */
-  max-width: 60vw; /* keeps it inside small phone screens */
+  width: 220px;
+  max-width: 60vw;
   height: auto;
   margin: 0 auto;
 }
@@ -81,8 +81,7 @@ body::-webkit-scrollbar {
   margin-top: 1rem;
 }
 
-/* No splash (e.g. after logout): show hero content right away instead of
-   waiting for the splash-timed fade-ins */
+
 body.no-splash .nav,
 body.no-splash .hero-top,
 body.no-splash .hero-title,
@@ -92,9 +91,7 @@ body.no-splash .marquee {
   animation-duration: 0.01s;
 }
 
-/* Right after load with no splash: no transitions either, so the nav doesn't
-   slide/fade in when landing.js adds .scroll-show. landing.js removes
-   .is-instant after the first frames so scroll hide/show works as usual. */
+
 body.no-splash.is-instant .nav,
 body.no-splash.is-instant .hero-top,
 body.no-splash.is-instant .hero-title,
@@ -134,7 +131,7 @@ body.no-splash.is-instant .marquee {
   }
 }
 
-/* HERO */
+
 .hero {
   height: 100%;
   position: relative;
@@ -161,7 +158,7 @@ body.no-splash.is-instant .marquee {
   z-index: 1;
 }
 
-/* NAVIGATION */
+
 .nav {
   position: fixed;
   top: 0;
@@ -207,8 +204,10 @@ body.no-splash.is-instant .marquee {
   padding-top: 7px;
 }
 
-.logo:hover {
-  color: #1a7a4a;
+.logo:hover,
+.logo:focus-within {
+  color: var(--accent);
+  text-shadow: 0 2px 6px rgba(2, 47, 42, 0.95);
 }
 
 .logo-link {
@@ -290,7 +289,7 @@ body.no-splash.is-instant .marquee {
   color: #fff;
 }
 
-/* Modal Styles */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -379,7 +378,7 @@ body.no-splash.is-instant .marquee {
   border-bottom: 2px solid #0b3b2c;
 }
 
-/* CHECKBOX - SIDE BY SIDE FIX */
+
 .checkbox-row {
   display: flex;
   flex-direction: row;
@@ -434,6 +433,7 @@ body.no-splash.is-instant .marquee {
   background: var(--primary);
   color: #fff;
   padding: 0.9rem 0;
+  font-family: inherit;
   font-size: 1.1rem;
   border-radius: 2rem;
   border: none;
@@ -495,9 +495,8 @@ body.no-splash.is-instant .marquee {
 }
 
 #loginModal {
-  /* Above the fixed nav (99998), otherwise the nav covers the top of the
-     overlay: it stays undimmed, swallows "click outside" and, on shorter
-     screens, sits on top of the X. Below the login curtain (100000). */
+
+
   z-index: 99999;
   flex-direction: column;
   padding: 2rem 3rem;
@@ -510,14 +509,12 @@ body.no-splash.is-instant .marquee {
   opacity: 1;
 }
 
-/* While invisible (waiting to open after logout, or fading out) don't block
-   clicks on the page underneath */
+
 #loginModal:not(.is-open) {
   pointer-events: none;
 }
 
-/* Login -> dashboard: the box fades out, then a curtain in the dashboard
-   sidebar's green (#022f2a) covers the screen before the form submits */
+
 .login-curtain {
   position: fixed;
   inset: 0;
@@ -525,7 +522,7 @@ body.no-splash.is-instant .marquee {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  z-index: 100000; /* above the nav (99998) and the splash (99999) */
+  z-index: 100000;
   transition:
     opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
     visibility 0s linear 0.5s;
@@ -555,8 +552,7 @@ body.is-logging-in #loginModal .modal-box {
   }
 }
 
-/* After logout: in the page from the first paint (still opacity 0) so only
-   the overlay + modal fade in, not the page */
+
 #loginModal.is-autoopen {
   display: flex;
 }
@@ -564,8 +560,8 @@ body.is-logging-in #loginModal .modal-box {
 #loginModal .modal-box {
   transform: translateY(16px) scale(0.98);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  /* no will-change here: it keeps the box rasterized at the 0.98 scale,
-     which made the logo look blurry/glitchy after opening */
+
+
 }
 
 #loginModal.is-open .modal-box {
@@ -628,7 +624,7 @@ body.is-logging-in #loginModal .modal-box {
   margin-top: 0;
 }
 
-/* Login messages (wrong password, please log in, etc.) */
+
 .login-alert {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
@@ -654,6 +650,107 @@ body.is-logging-in #loginModal .modal-box {
   color: #0b3b2c;
 }
 
+.login-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(390px, calc(100vw - 40px));
+  padding: 14px 12px 14px 14px;
+  border: 1px solid #eadbc1;
+  border-left: 4px solid #b56b10;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(2, 47, 42, 0.16);
+  color: #243629;
+  animation: loginToastEnter 0.28s ease-out both;
+}
+
+.login-toast.is-leaving {
+  animation: loginToastLeave 0.2s ease-in both;
+}
+
+.login-toast-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff3e3;
+  color: #a64b00;
+  font-size: 15px;
+}
+
+.login-toast-message {
+  flex: 1;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.login-toast-close {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #718078;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.login-toast-close:hover {
+  background: #f1f3f2;
+  color: #243629;
+}
+
+.login-toast-close:focus-visible {
+  outline: 2px solid #b56b10;
+  outline-offset: 1px;
+}
+
+@keyframes loginToastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loginToastLeave {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (max-width: 575px) {
+  .login-toast {
+    top: 12px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-toast,
+  .login-toast.is-leaving {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 #loginModal #sweeshForm input[type="text"],
 #loginModal #sweeshForm input[type="password"] {
   padding: 0.6rem 0;
@@ -671,7 +768,7 @@ body.is-logging-in #loginModal .modal-box {
   opacity: 1;
 }
 
-/* Same border width on focus so nothing shifts; shadow adds the thicker line */
+
 #loginModal #sweeshForm input[type="text"]:focus,
 #loginModal #sweeshForm input[type="password"]:focus {
   border-bottom: 1.5px solid #0b3b2c;
@@ -687,6 +784,7 @@ body.is-logging-in #loginModal .modal-box {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
+  accent-color: var(--primary);
 }
 
 #loginModal #sweeshForm .checkbox-row label {
@@ -705,7 +803,7 @@ body.is-logging-in #loginModal .modal-box {
   letter-spacing: 0.02em;
 }
 
-/* Login modal close (X) - same bars as the menu button */
+
 .login-close-btn {
   position: absolute;
   top: 1.5rem;
@@ -725,7 +823,7 @@ body.is-logging-in #loginModal .modal-box {
 
 .login-close-btn .bar {
   position: absolute;
-  width: 24px; /* same bars as the menu X (.menu-icon .bar) */
+  width: 24px;
   height: 2px;
   background: var(--primary);
   transition:
@@ -764,6 +862,206 @@ body.is-logging-in #loginModal .modal-box {
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+
+#loginModal {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(34, 134, 87, 0.42) 0%,
+    rgba(3, 78, 70, 0.82) 38%,
+    rgba(2, 47, 42, 0.96) 100%
+  );
+  backdrop-filter: blur(2px);
+}
+
+#loginModal .modal-box {
+  max-width: 560px;
+  padding: 0;
+  border: 1px solid var(--c-border, #e2e9e4);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+#loginModal #sweeshForm {
+  min-height: 520px;
+}
+
+#loginModal .login-form-fields {
+  padding: 16px 22px 20px;
+}
+
+#loginModal .login-heading {
+  margin: 0 -22px 0;
+  padding: 14px 22px 24px;
+  background: #fff;
+}
+
+#loginModal .login-logo {
+  width: 68px;
+  height: 68px;
+  margin: 0 0 12px;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.22));
+}
+
+#loginModal .login-republic {
+  margin: 0 0 3px;
+  color: #315546;
+  font-size: 0.88rem;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+#loginModal .modal-title {
+  color: var(--primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  line-height: 1.25;
+}
+
+#loginModal .login-subtitle {
+  color: #6b7c74;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+#loginModal #sweeshForm label {
+  color: var(--primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-top: 16px;
+  margin-bottom: 7px;
+}
+
+#loginModal #sweeshForm label:first-of-type {
+  margin-top: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 7px;
+}
+
+#loginModal .login-signin-heading {
+  color: var(--primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+#loginModal .login-access-note {
+  color: #6b7c74;
+  font-size: 0.78rem;
+  margin: 0 0 2px;
+}
+
+#loginModal #sweeshForm input[type="text"],
+#loginModal #sweeshForm input[type="password"] {
+  height: 48px;
+  padding: 0 44px 0 14px;
+  border: 1px solid #cfdad2;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+#loginModal #sweeshForm input[type="text"] {
+  padding-right: 14px;
+}
+
+#loginModal #sweeshForm input::placeholder {
+  color: #8a9992;
+}
+
+#loginModal #sweeshForm input[type="text"]:focus,
+#loginModal #sweeshForm input[type="password"]:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px rgba(34, 134, 87, 0.12);
+}
+
+#loginModal .pw-toggle-btn {
+  color: var(--primary) !important;
+  opacity: 0.65 !important;
+  width: 36px;
+  height: 36px;
+}
+
+#loginModal .login-support {
+  margin: 18px 0 0;
+  color: #6b7c74;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+#loginModal .modal-btn {
+  width: calc(100% - 44px);
+  margin: 0 22px;
+  border: 0;
+  border-radius: 7px;
+  background: #228657;
+  color: #fff;
+  min-height: 48px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+#loginModal .modal-btn:hover {
+  background: #2a9870;
+}
+
+#loginModal .modal-btn.is-loading {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+#loginModal .modal-btn.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  border: 2px solid #fff;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: login-button-spin 0.7s linear infinite;
+}
+
+@keyframes login-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#loginModal .login-restricted {
+  margin: 18px 22px 0;
+  padding: 14px 0 18px;
+  border-top: 1px solid #edf1ee;
+  color: #6b7c74;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+#loginModal .login-restricted i {
+  margin-right: 5px;
+  font-size: 0.72rem;
+}
+
+#loginModal .login-close-btn {
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+}
+
+#loginModal .login-close-btn .bar {
+  background: var(--primary);
+  width: 18px;
 }
 
 #loginModal.is-terms #sweeshForm {
@@ -864,15 +1162,15 @@ body.is-logging-in #loginModal .modal-box {
   position: absolute;
   top: 0;
   right: 0;
-  width: 65px; /* Matches original circle size */
+  width: 65px;
   height: 65px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px; /* Slight gap adjustment for cleaner look */
+  gap: 4px;
   z-index: 201;
-  pointer-events: all; /* Lets clicks pass through to parent if needed */
+  pointer-events: all;
 }
 
 .menu-icon .bar {
@@ -897,6 +1195,11 @@ body.is-logging-in #loginModal .modal-box {
   transition: ease-in-out 0.5s;
 }
 
+.menu-icon:not(.active):hover .bar,
+.menu-icon:not(.active):focus-within .bar {
+  background: var(--primary);
+}
+
 .menu-icon.active .bar.top {
   transform: rotate(45deg) translateY(4px);
 }
@@ -908,6 +1211,8 @@ body.is-logging-in #loginModal .modal-box {
   width: 320px;
   height: 380px;
   border-radius: 32.5px;
+  border: 1px solid rgba(3, 78, 70, 0.22);
+  background: #fff;
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
@@ -963,9 +1268,13 @@ body.is-logging-in #loginModal .modal-box {
   opacity: 0;
   transform: translateY(10px);
   overflow: hidden;
+  border-left: 4px solid transparent;
   transition:
     opacity 1s ease,
-    transform 1s ease;
+    transform 1s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .menu-links .menu-label {
@@ -999,7 +1308,21 @@ body.is-logging-in #loginModal .modal-box {
 }
 
 .menu-links a:hover {
-  color: #1a7a4a;
+  color: var(--primary);
+}
+
+#menuButton.active .menu-links a:is(:hover, :focus-visible, :active, [aria-current="location"]) {
+  color: #14532d;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--secondary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+#menuButton.active .menu-links a:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: -2px;
 }
 
 .menu-links a .inline-preview {
@@ -1029,7 +1352,7 @@ body.is-logging-in #loginModal .modal-box {
   transform: scale(1);
 }
 
-/* HERO CONTENT */
+
 .hero-content {
   position: relative;
   z-index: 10;
@@ -1070,7 +1393,7 @@ body.is-logging-in #loginModal .modal-box {
   margin-bottom: 200px;
 }
 
-/* BOTTOM CARD */
+
 .bottom-card {
   position: absolute;
   bottom: 8.2rem;
@@ -1168,7 +1491,7 @@ body.is-logging-in #loginModal .modal-box {
   transform: scale(1.04);
 }
 
-/* MARQUEE */
+
 .marquee {
   position: absolute;
   bottom: 8.2rem;
@@ -1247,9 +1570,6 @@ body.is-logging-in #loginModal .modal-box {
   color: var(--accent);
 }
 
-/* ==========================================================================
-   FAQ PANEL
-   ========================================================================== */
 
 button.access-btn {
   font-family: inherit;
@@ -1367,12 +1687,12 @@ button.access-btn {
   transform: translateY(-10%);
   transform: var(--image-y, translateY(-10%));
   will-change: transform;
-  transition: transform 0.1s ease-out; /* Adds slight smoothness */
+  transition: transform 0.1s ease-out;
 }
 
 .immersive-extension {
   position: absolute;
-  top: 107vh; /* starts EXACTLY after immersive */
+  top: 107vh;
   left: 0;
   width: 100%;
   height: 110vh;
@@ -1383,7 +1703,7 @@ button.access-btn {
   box-sizing: border-box;
 }
 
-/* PORTRAIT PHOTO */
+
 .portrait {
   position: relative;
   overflow: hidden;
@@ -1428,12 +1748,12 @@ button.access-btn {
   max-width: 350px;
 }
 
-/* LANDSCAPE PHOTO */
+
 .landscape {
   position: relative;
   overflow: hidden;
   width: 45vw;
-  height: 55vh; /* landscape feel */
+  height: 55vh;
   background: var(--secondary);
   border-radius: 1.2vw;
   transform: translate(8.3vw, 50vh);
@@ -1479,7 +1799,7 @@ button.access-btn {
   align-items: center;
   justify-content: center;
   text-align: center;
-  top: 250vh; /* MODIFIED: Set the top position exactly after the previous section's content */
+  top: 250vh;
   left: 0;
   width: 100%;
   height: 100vh;
@@ -1493,10 +1813,10 @@ button.access-btn {
 .immersive-full-view::after {
   content: "";
   position: absolute;
-  bottom: -1px; /* -1px overlap prevents a tiny line gap */
+  bottom: -1px;
   left: 0;
   width: 100%;
-  height: 50%; /* Covers the bottom 40% of the image */
+  height: 50%;
   background: linear-gradient(to bottom, transparent 0%, var(--beige) 100%);
   pointer-events: none;
   z-index: 2;
@@ -1540,12 +1860,12 @@ button.access-btn {
   font-size: 2rem;
 }
 
-/* whole 100vh container */
+
 .beige-content-100vh {
   height: 100vh;
 }
 
-/* top 50vh text */
+
 .top-text {
   position: absolute;
   top: 10vh;
@@ -1562,9 +1882,6 @@ button.access-btn {
   text-align: center;
 }
 
-/* ==========================================================================
-   EXPERIENCE CAROUSEL
-   ========================================================================== */
 
 .exp-carousel {
   position: absolute;
@@ -1573,7 +1890,7 @@ button.access-btn {
   top: var(--exp-top, 34vh);
   height: var(--exp-h, 500px);
   z-index: 5;
-  overflow-x: clip; /* hidden off-screen slots can never widen the page */
+  overflow-x: clip;
   outline: none;
   min-height: var(--exp-ch);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1613,7 +1930,7 @@ button.access-btn {
   -webkit-user-drag: none;
 }
 
-/* ---- entry ripple (plays once, centre card first) ---- */
+
 .exp-carousel.is-intro .exp-card {
   animation: expRipple 1.1s var(--ease) calc(var(--d, 0) * 240ms) both;
 }
@@ -1629,9 +1946,6 @@ button.access-btn {
   }
 }
 
-/* ==========================================================================
-   MAO SHOWCASE
-   ========================================================================== */
 
 .mao-showcase {
   position: absolute;
@@ -1675,7 +1989,7 @@ button.access-btn {
   -webkit-text-stroke: 5px var(--primary);
 }
 
-/* --- WRAPPER --- */
+
 .interactive-block-wrapper {
   position: absolute;
   top: 150vh;
@@ -1686,7 +2000,7 @@ button.access-btn {
   box-sizing: border-box;
 }
 
-/* --- HEADER --- */
+
 .ib-header {
   position: relative;
   overflow: hidden;
@@ -1774,7 +2088,7 @@ button.access-btn {
   }
 }
 
-/* --- ROWS --- */
+
 .ib-list-container {
   position: relative;
 }
@@ -1817,7 +2131,7 @@ button.access-btn {
   transition: color 0.4s ease;
 }
 
-/* Hover Green Gradient Logic */
+
 .ib-row::before {
   content: "";
   position: absolute;
@@ -1861,9 +2175,9 @@ button.access-btn {
   opacity: 1;
 }
 
-/* --- CURSOR IMAGE FOLLOWER --- */
+
 .ib-cursor-follower {
-  position: fixed; /* Fixed to viewport so it floats smoothly */
+  position: fixed;
   top: 0;
   left: 0;
   width: 250px;
@@ -1871,8 +2185,8 @@ button.access-btn {
   border-radius: 20px;
   border: 4px solid white;
   overflow: hidden;
-  pointer-events: none; /* Crucial: lets mouse click through it */
-  z-index: 999; /* High z-index to float over everything */
+  pointer-events: none;
+  z-index: 999;
   opacity: 0;
   transform: scale(0.8);
   transition:
@@ -1897,7 +2211,7 @@ button.access-btn {
 .split-section {
   position: absolute;
   width: 100%;
-  height: 105vh; /* Per request */
+  height: 105vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1910,13 +2224,13 @@ button.access-btn {
   top: 130vh;
 }
 
-/* Positioning Part 2 (Starts after Part 1) */
+
 .part-2 {
   top: 235vh;
   padding: 0;
 }
 
-/* The Image Side */
+
 .split-image-box {
   position: relative;
   width: 50%;
@@ -1938,7 +2252,7 @@ button.access-btn {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transform: var(--frame-y, translateY(0)); /* <-- Parallax frame movement */
+  transform: var(--frame-y, translateY(0));
   transition: transform 0.1s ease-out;
   filter: brightness(0.9);
 }
@@ -1955,7 +2269,7 @@ button.access-btn {
   transform: scale(1.2);
 }
 
-/* The Text Side */
+
 .split-content-box {
   width: 50%;
   flex-shrink: 1;
@@ -1993,7 +2307,7 @@ button.access-btn {
   max-width: 600px;
 }
 
-/* The Icon List (Imitating the image design) */
+
 .split-features {
   display: flex;
   flex-direction: column;
@@ -2047,9 +2361,6 @@ button.access-btn {
   border-bottom-color: rgba(255, 255, 255, 0.2);
 }
 
-/* ==========================================================================
-   FAQ PREVIEW SECTION (100VH)
-   ========================================================================== */
 
 .faq-preview-section {
   position: relative;
@@ -2089,9 +2400,9 @@ button.access-btn {
 
 .faq-preview-list {
   position: relative;
-  --faq-row-h: 5rem; /* <-- ADJUST ROW HEIGHT HERE */
+  --faq-row-h: 5rem;
   width: 100%;
-  max-width: 1100px;     /* <-- ADJUST ROW LENGTH (WIDTH) HERE */
+  max-width: 1100px;
   height: calc(5 * var(--faq-row-h) + 4 * 0.80rem);
   overflow-y: auto;
   overflow-x: hidden;
@@ -2139,7 +2450,7 @@ button.access-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 3.5rem; /* Room so text never overlaps the button */
+  padding: 0 3.5rem;
   box-sizing: border-box;
 }
 
@@ -2307,9 +2618,6 @@ button.access-btn {
   }
 }
 
-/* ==========================================================================
-   CURVED FOOTER SECTION
-   ========================================================================== */
 
 .footer-cta-wrapper {
   position: relative;
@@ -2401,9 +2709,6 @@ button.access-btn {
   opacity: 1;
 }
 
-/* ==========================================================================
-   INFINITE PAGE LOOP CLONE
-   ========================================================================== */
 
 .hero-loop-clone {
   position: relative;
@@ -2426,7 +2731,7 @@ button.access-btn {
   opacity: 1;
 }
 
-/* ===== LARGE SCREENS: hero always fills the screen ===== */
+
 @media (min-width: 1200px) {
   .hero,
   .hero-content {
@@ -2439,7 +2744,7 @@ button.access-btn {
   }
 }
 
-/* ===== TABLET (any size up to 1199px) ===== */
+
 @media (max-width: 1199px) {
   .hero,
   .hero-content {
@@ -2463,7 +2768,7 @@ button.access-btn {
 
   .access-btn {
     right: auto;
-    margin-right: calc(65px + 1rem); /* menu circle + gap */
+    margin-right: calc(65px + 1rem);
   }
 
   .hero-content {
@@ -2502,7 +2807,7 @@ button.access-btn {
   }
 }
 
-/* ===== SMALL + TOUCH: Personnel button stays expanded ===== */
+
 @media (max-width: 1199px), (hover: none) {
   .login-btn {
     width: 130px;
@@ -2736,7 +3041,7 @@ button.access-btn {
   }
 }
 
-/* ===== PHONE ===== */
+
 @media (max-width: 767px) {
   .loading-tagline {
     font-size: clamp(0.8rem, 4.2vw, 1.5rem);
@@ -2851,7 +3156,7 @@ button.access-btn {
     width: 28px;
     height: 28px;
   }
-  
+
   .faq-answer-inner p {
     padding-right: 0;
     font-size: 1rem;
@@ -3101,7 +3406,7 @@ button.access-btn {
   }
 }
 
-/* ===== SMALL PHONE (down to 320px) ===== */
+
 @media (max-width: 479px) {
   .logo {
     font-size: 1.4rem;
@@ -3114,7 +3419,7 @@ button.access-btn {
   }
 }
 
-/* ===== TOUCH SCREENS: no hover effects ===== */
+
 @media (hover: none) {
   .logo:hover {
     color: #fff;

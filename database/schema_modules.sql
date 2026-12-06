@@ -1,31 +1,15 @@
--- ============================================================================
--- MAO Information System: Resources (D2), GIS (D3) and Monitoring (D4) tables
--- ----------------------------------------------------------------------------
--- Run this once on db_mao_system (phpMyAdmin > db_mao_system > SQL > paste > Go).
--- Safe to re-run: tables use IF NOT EXISTS, and the sample rows are only added
--- when their table is empty.
--- Requires the existing tables: profiles, barangays, users.
---
--- D2 Agricultural Resource Records: farms, fishery_assets, livestock_records,
---                                   equipment, organizations (+ organization_members)
--- D3 Farm/Fishery Location (GIS):   latitude / longitude / boundary_geojson on
---                                   farms and fishery_assets
--- D4 Agricultural Activity Records: production_records, damage_reports,
---                                   trainings (+ training_participants)
--- ============================================================================
+
 
 SET NAMES utf8mb4;
 
--- ---------------------------------------------------------------------------
--- D2: Organizations (first, because equipment can belong to one)
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `organizations` (
   `id`                 int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `name`               varchar(150) NOT NULL,
-  `org_type`           varchar(40)  NOT NULL,            -- association, cooperative, irrigators, fisherfolk, rural_women, youth
+  `org_type`           varchar(40)  NOT NULL,
   `barangay_id`        int(10) UNSIGNED DEFAULT NULL,
   `registration_no`    varchar(60)  DEFAULT NULL,
-  `registering_agency` varchar(40)  DEFAULT NULL,        -- CDA, DOLE, SEC, LGU, DA
+  `registering_agency` varchar(40)  DEFAULT NULL,
   `date_established`   date         DEFAULT NULL,
   `contact_no`         varchar(20)  DEFAULT NULL,
   `status`             varchar(20)  NOT NULL DEFAULT 'active',
@@ -54,18 +38,16 @@ CREATE TABLE IF NOT EXISTS `organization_members` (
   CONSTRAINT `fk_orgmem_profile` FOREIGN KEY (`profile_id`)      REFERENCES `profiles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D2 + D3: Farms / parcels (with map location)
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `farms` (
   `id`               int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `profile_id`       int(10) UNSIGNED NOT NULL,          -- owner/operator (shared Farmer ID, D1)
+  `profile_id`       int(10) UNSIGNED NOT NULL,
   `farm_name`        varchar(120) NOT NULL,
   `barangay_id`      int(10) UNSIGNED NOT NULL,
   `area_ha`          decimal(10,4) NOT NULL,
-  `commodity`        varchar(40)  NOT NULL,              -- rice, corn, sugarcane, vegetables, ...
-  `water_source`     varchar(20)  DEFAULT NULL,          -- irrigated, rainfed, upland
-  `tenure`           varchar(20)  DEFAULT NULL,          -- owner, tenant, lessee, others
+  `commodity`        varchar(40)  NOT NULL,
+  `water_source`     varchar(20)  DEFAULT NULL,
+  `tenure`           varchar(20)  DEFAULT NULL,
   `latitude`         decimal(10,7) DEFAULT NULL,
   `longitude`        decimal(10,7) DEFAULT NULL,
   `boundary_geojson` longtext     DEFAULT NULL,
@@ -83,19 +65,17 @@ CREATE TABLE IF NOT EXISTS `farms` (
   CONSTRAINT `fk_farm_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D2 + D3: Fishery assets (boat, gear, fishpond, aquaculture unit)
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `fishery_assets` (
   `id`              int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `profile_id`      int(10) UNSIGNED NOT NULL,
-  `asset_type`      varchar(20)  NOT NULL,               -- boat, gear, fishpond, aquaculture
-  `name`            varchar(120) NOT NULL,               -- boat name / gear / pond name
-  `registration_no` varchar(40)  DEFAULT NULL,           -- boat/BFAR registration
+  `asset_type`      varchar(20)  NOT NULL,
+  `name`            varchar(120) NOT NULL,
+  `registration_no` varchar(40)  DEFAULT NULL,
   `barangay_id`     int(10) UNSIGNED NOT NULL,
-  `size_capacity`   varchar(60)  DEFAULT NULL,           -- e.g. 3 GT, 25 ft, 1.5 ha
-  `area_ha`         decimal(10,4) DEFAULT NULL,          -- fishponds / aquaculture
-  `species`         varchar(60)  DEFAULT NULL,           -- bangus, tilapia, shrimp, ...
+  `size_capacity`   varchar(60)  DEFAULT NULL,
+  `area_ha`         decimal(10,4) DEFAULT NULL,
+  `species`         varchar(60)  DEFAULT NULL,
   `status`          varchar(20)  NOT NULL DEFAULT 'operational',
   `latitude`        decimal(10,7) DEFAULT NULL,
   `longitude`       decimal(10,7) DEFAULT NULL,
@@ -113,17 +93,15 @@ CREATE TABLE IF NOT EXISTS `fishery_assets` (
   CONSTRAINT `fk_fa_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D2: Livestock and poultry
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `livestock_records` (
   `id`          int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `profile_id`  int(10) UNSIGNED NOT NULL,               -- raiser
+  `profile_id`  int(10) UNSIGNED NOT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
-  `category`    varchar(20) NOT NULL,                    -- livestock, poultry
-  `species`     varchar(30) NOT NULL,                    -- carabao, cattle, goat, swine, chicken, duck, ...
+  `category`    varchar(20) NOT NULL,
+  `species`     varchar(30) NOT NULL,
   `head_count`  int(10) UNSIGNED NOT NULL,
-  `purpose`     varchar(30) DEFAULT NULL,                -- breeding, fattening, draft, layer, broiler, ...
+  `purpose`     varchar(30) DEFAULT NULL,
   `remarks`     text DEFAULT NULL,
   `created_by`  int(10) UNSIGNED DEFAULT NULL,
   `created_at`  datetime DEFAULT NULL,
@@ -138,21 +116,19 @@ CREATE TABLE IF NOT EXISTS `livestock_records` (
   CONSTRAINT `fk_ls_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D2: Machinery and equipment inventory (recipient: farmer OR organization)
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `equipment` (
   `id`              int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `equipment_type`  varchar(40)  NOT NULL,               -- hand_tractor, four_wheel_tractor, thresher, ...
-  `description`     varchar(150) DEFAULT NULL,           -- brand / model / serial
+  `equipment_type`  varchar(40)  NOT NULL,
+  `description`     varchar(150) DEFAULT NULL,
   `quantity`        int(10) UNSIGNED NOT NULL DEFAULT 1,
-  `item_condition`  varchar(20)  NOT NULL DEFAULT 'good',-- good, fair, needs_repair, unserviceable
-  `ownership`       varchar(20)  NOT NULL,               -- individual, organization, lgu
+  `item_condition`  varchar(20)  NOT NULL DEFAULT 'good',
+  `ownership`       varchar(20)  NOT NULL,
   `profile_id`      int(10) UNSIGNED DEFAULT NULL,
   `organization_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id`     int(10) UNSIGNED NOT NULL,
   `date_acquired`   date         DEFAULT NULL,
-  `source`          varchar(120) DEFAULT NULL,           -- program / agency that provided it
+  `source`          varchar(120) DEFAULT NULL,
   `remarks`         text         DEFAULT NULL,
   `created_by`      int(10) UNSIGNED DEFAULT NULL,
   `created_at`      datetime DEFAULT NULL,
@@ -169,23 +145,21 @@ CREATE TABLE IF NOT EXISTS `equipment` (
   CONSTRAINT `fk_eq_created_by` FOREIGN KEY (`created_by`)      REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D4: Production monitoring (twice-monthly reporting period)
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `production_records` (
   `id`                int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `profile_id`        int(10) UNSIGNED NOT NULL,
   `farm_id`           int(10) UNSIGNED DEFAULT NULL,
   `barangay_id`       int(10) UNSIGNED NOT NULL,
   `commodity`         varchar(40) NOT NULL,
-  `season`            varchar(10) NOT NULL,              -- wet, dry
-  `period_month`      char(7)     NOT NULL,              -- YYYY-MM
-  `period_half`       tinyint(1) UNSIGNED NOT NULL,      -- 1 = 1st half, 2 = 2nd half
+  `season`            varchar(10) NOT NULL,
+  `period_month`      char(7)     NOT NULL,
+  `period_half`       tinyint(1) UNSIGNED NOT NULL,
   `area_planted_ha`   decimal(10,4) DEFAULT NULL,
   `area_harvested_ha` decimal(10,4) DEFAULT NULL,
   `volume`            decimal(12,2) DEFAULT NULL,
-  `unit`              varchar(20)  DEFAULT NULL,         -- kg, mt, cavans, sacks
-  `farm_gate_price`   decimal(10,2) DEFAULT NULL,        -- PHP per unit
+  `unit`              varchar(20)  DEFAULT NULL,
+  `farm_gate_price`   decimal(10,2) DEFAULT NULL,
   `date_monitored`    date NOT NULL,
   `monitored_by`      varchar(120) DEFAULT NULL,
   `remarks`           text DEFAULT NULL,
@@ -205,21 +179,20 @@ CREATE TABLE IF NOT EXISTS `production_records` (
   CONSTRAINT `fk_pr_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D4: Damage and pest monitoring
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `damage_reports` (
   `id`               int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
-  `profile_id`       int(10) UNSIGNED DEFAULT NULL,      -- affected farmer (optional for area-wide events)
+  `profile_id`       int(10) UNSIGNED DEFAULT NULL,
   `farm_id`          int(10) UNSIGNED DEFAULT NULL,
+  `fishery_asset_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id`      int(10) UNSIGNED NOT NULL,
   `date_occurred`    date NOT NULL,
-  `cause_type`       varchar(20) NOT NULL,               -- pest, disease, typhoon, flood, drought, other
-  `calamity_name`    varchar(120) DEFAULT NULL,          -- e.g. Typhoon name, pest name
+  `cause_type`       varchar(20) NOT NULL,
+  `calamity_name`    varchar(120) DEFAULT NULL,
   `commodity`        varchar(40) NOT NULL,
   `affected_area_ha` decimal(10,4) DEFAULT NULL,
-  `estimated_loss`   decimal(14,2) DEFAULT NULL,         -- PHP
-  `severity`         varchar(10) NOT NULL,               -- low, moderate, high, total
+  `estimated_loss`   decimal(14,2) DEFAULT NULL,
+  `severity`         varchar(10) NOT NULL,
   `action_taken`     text DEFAULT NULL,
   `remarks`          text DEFAULT NULL,
   `created_by`       int(10) UNSIGNED DEFAULT NULL,
@@ -229,21 +202,21 @@ CREATE TABLE IF NOT EXISTS `damage_reports` (
   PRIMARY KEY (`id`),
   KEY `idx_dm_profile` (`profile_id`),
   KEY `idx_dm_farm` (`farm_id`),
+  KEY `idx_dm_fishery_asset` (`fishery_asset_id`),
   KEY `idx_dm_barangay` (`barangay_id`),
   KEY `idx_dm_date` (`date_occurred`),
   CONSTRAINT `fk_dm_profile`    FOREIGN KEY (`profile_id`)  REFERENCES `profiles` (`id`),
   CONSTRAINT `fk_dm_farm`       FOREIGN KEY (`farm_id`)     REFERENCES `farms` (`id`),
+  CONSTRAINT `fk_dm_fishery_asset` FOREIGN KEY (`fishery_asset_id`) REFERENCES `fishery_assets` (`id`),
   CONSTRAINT `fk_dm_barangay`   FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   CONSTRAINT `fk_dm_created_by` FOREIGN KEY (`created_by`)  REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- D4: Trainings and activities (+ participants linked to D1 profiles)
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `trainings` (
   `id`              int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `title`           varchar(150) NOT NULL,
-  `activity_type`   varchar(30)  NOT NULL,               -- training, seminar, technical_assistance, field_day, meeting
+  `activity_type`   varchar(30)  NOT NULL,
   `date_held`       date NOT NULL,
   `venue`           varchar(150) DEFAULT NULL,
   `barangay_id`     int(10) UNSIGNED DEFAULT NULL,
@@ -273,9 +246,7 @@ CREATE TABLE IF NOT EXISTS `training_participants` (
   CONSTRAINT `fk_tp_profile`  FOREIGN KEY (`profile_id`)  REFERENCES `profiles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ---------------------------------------------------------------------------
--- System settings (System > Settings): report header, signatories, office info
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `settings` (
   `setting_key`   varchar(60)  NOT NULL,
   `setting_value` varchar(255) DEFAULT NULL,
@@ -295,11 +266,7 @@ INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`, `updated_at`) VAL
   ('approved_by',      NULL, NOW()),
   ('approved_title',   'Municipal Agriculturist', NOW());
 
--- ---------------------------------------------------------------------------
--- Notifications (top bar bell): which notifications each user has read.
--- The notifications themselves are built from the records, so only the
--- "read" marks are stored.
--- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `notification_reads` (
   `user_id`   int(10) UNSIGNED NOT NULL,
   `notif_key` varchar(100) NOT NULL,
@@ -308,10 +275,6 @@ CREATE TABLE IF NOT EXISTS `notification_reads` (
   CONSTRAINT `fk_nr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================================
--- Sample data (clearly labeled "Sample"), linked to your existing profiles and
--- barangays. Each block only runs when the table is still empty.
--- ============================================================================
 
 SET @p1 := (SELECT id FROM profiles WHERE deleted_at IS NULL ORDER BY id LIMIT 1);
 SET @p2 := COALESCE((SELECT id FROM profiles WHERE deleted_at IS NULL ORDER BY id LIMIT 1 OFFSET 1), @p1);

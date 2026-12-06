@@ -1,5 +1,5 @@
 <?php
-// Cell helpers (guarded so the view can be rendered more than once per request)
+
 if (!function_exists('livelihoodBadges')) {
 function livelihoodBadges($r) {
     $badges = [];
@@ -33,9 +33,9 @@ function fishrNumber($r) {
 }
 
 $hasFilters = array_filter($filters, fn ($v) => $v !== '') !== [];
-$canDelete  = Auth::isAgriculturist();   // role matrix: archive is hidden for technicians
+$canDelete  = Auth::isAgriculturist();
 
-// Icon-only row actions; data-* tell registry.js which record to open
+
 $actions = function (array $r) use ($canDelete): string {
     $id   = (int) $r['id'];
     $name = e(Farmer::fullName($r));
@@ -80,8 +80,7 @@ $empty = $hasFilters
         '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/farmers')) . '">Clear filters</a>')
     : Ui::emptyState('No profiles registered yet', 'Registered profiles will appear here.', $registerBtn);
 
-// Which form a failed save belongs to: the Edit modal (?edit={id}) or Register.
-// Old input and field errors are shared, so only the form they belong to uses them.
+
 $editing      = !empty($editProfile);
 $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
 ?>
@@ -98,7 +97,7 @@ $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
 <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
 <?= Ui::pagination($result, '/farmers', array_filter($filters, fn ($v) => $v !== '')) ?>
 
-<!-- Import Profiles -->
+
 <div class="modal fade register-modal" id="importModal" tabindex="-1" aria-labelledby="importModalTitle" aria-hidden="true" data-bs-backdrop="static" data-import-url="<?= e(url('/farmers/import')) ?>">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
@@ -126,7 +125,6 @@ $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
                 </div>
                 <label class="form-label" for="profileImportFile">CSV or Excel file</label>
                 <input class="form-control" type="file" id="profileImportFile" accept=".csv,.xlsx,.xls">
-                <div class="form-text">Files with more than 1,000 rows will only import the first 1,000 rows.</div>
                 <div class="mt-3" id="profileImportPreview" hidden>
                     <strong>Preview</strong>
                     <div class="table-scroll mt-2"><table class="table table-sm mb-0"><thead><tr id="profileImportPreviewHead"></tr></thead><tbody id="profileImportPreviewBody"></tbody></table></div>
@@ -144,19 +142,19 @@ $openRegister = !$editing && (($openRegister ?? false) || errors() !== []);
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 
 <?php
-// Edit modal body when coming back from a failed save (uses old input + errors)
+
 $editBody = $editing ? partial('farmers/_edit_body', ['profile' => $editProfile, 'barangays' => $barangays]) : '';
 if ($editing) {
-    // Keep the Register form clean: the old input/errors belong to the edit
+
     $_SESSION['old_now'] = [];
     $_SESSION['errors_now'] = [];
 }
 ?>
 
-<!-- Register Profile -->
+
 <div class="modal fade register-modal" id="registerModal" tabindex="-1" aria-labelledby="registerModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $openRegister ? ' data-open-on-load="1"' : '' ?>>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form class="modal-content" method="post" action="<?= url('/farmers') ?>" enctype="multipart/form-data"
               data-duplicate-check="<?= url('/farmers/check-duplicate') ?>" data-duplicate-key="register" novalidate>
             <div class="modal-header">
@@ -172,23 +170,24 @@ if ($editing) {
                 <?= partial('farmers/_form', ['profile' => [], 'mode' => 'create', 'barangays' => $barangays]) ?>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
                 <button type="submit" class="btn btn-primary">Register</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- View Profile (body loaded from /farmers/{id}) -->
+
 <div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
-            <!-- Profile header (populated by registry.js after load) -->
+
             <div class="view-modal-header">
                 <div class="view-modal-profile">
-                    <div class="view-modal-avatar" data-role="avatar" aria-hidden="true">
+                    <button type="button" class="view-modal-avatar" data-role="avatar"
+                            aria-label="No profile photo" disabled>
                         <i class="bi bi-person"></i>
-                    </div>
+                    </button>
                     <div class="view-modal-meta">
                         <h5 class="view-modal-name" id="viewModalTitle" data-role="title">Profile</h5>
                         <div class="view-modal-registered" data-role="registered"></div>
@@ -198,25 +197,31 @@ if ($editing) {
                     <span class="bar"></span><span class="bar"></span>
                 </button>
             </div>
-            <!-- Tab nav (hoisted from loaded body by registry.js) -->
+
             <div class="view-modal-tabs" data-role="tabs">
                 <div class="modal-loading-tabs"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span></div>
             </div>
             <div class="modal-body" data-role="body"></div>
+            <div class="view-photo-lightbox" data-role="photo-lightbox" role="dialog"
+                 aria-modal="true" aria-label="Profile photo preview" tabindex="-1" hidden>
+                <button type="button" class="x-close-btn reg-photo-remove" data-role="close-photo-preview" aria-label="Close photo preview">
+                    <span class="bar"></span><span class="bar"></span>
+                </button>
+                <img data-role="photo-preview-image" alt="">
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Edit Profile (body loaded from /farmers/{id}/edit, or rendered here after a failed save) -->
-<div class="modal fade register-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
+
+<div class="modal fade register-modal registry-edit-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form class="modal-content" method="post" action="<?= $editing ? e(url('/farmers/' . $editProfile['id'])) : '' ?>" enctype="multipart/form-data"
               data-duplicate-check="<?= url('/farmers/check-duplicate') ?>" data-duplicate-key="edit" novalidate>
             <div class="modal-header">
                 <div>
                     <h5 class="modal-title" id="editModalTitle">Edit Profile</h5>
-                    <p class="register-modal-sub" data-role="title"><?= $editing ? e(Profile::fullName($editProfile)) : '' ?></p>
                 </div>
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span><span class="bar"></span>
@@ -224,7 +229,7 @@ if ($editing) {
             </div>
             <div class="modal-body" data-role="body"><?= $editBody ?></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
                 <button type="submit" class="btn btn-primary">Save changes</button>
             </div>
         </form>
@@ -232,7 +237,7 @@ if ($editing) {
 </div>
 
 <?php if ($canDelete): ?>
-<!-- Delete confirmation (same style as the logout modal) -->
+
 <div class="modal fade logout-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

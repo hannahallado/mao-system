@@ -1,9 +1,8 @@
 <?php
-/** Tab bar shared by the Programs pages. Var: $active = 'programs' | 'distribution' | 'history' */
+
 $tabs = [
     'programs'     => ['Programs', '/programs', 'clipboard-data'],
     'distribution' => ['Distribution', '/assistance', 'box-seam'],
-    'history'      => ['History', '/assistance/history', 'clock-history'],
 ];
 ?>
 <ul class="nav nav-tabs module-tabs">

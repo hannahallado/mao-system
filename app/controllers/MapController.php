@@ -1,8 +1,8 @@
 <?php
-/** Process 3.0 Map Farm and Fishery Locations (GIS). */
+
 class MapController extends Controller
 {
-    /** One map page: farm and fishery layers are toggled on the page itself. */
+
     public function index(): void
     {
         $this->view('map/index', [
@@ -14,7 +14,7 @@ class MapController extends Controller
         ]);
     }
 
-    /** Old links (/map/farms, /map/fishery) now open the single map page. */
+
     public function farms(): void
     {
         $this->redirect('/map');
@@ -25,10 +25,7 @@ class MapController extends Controller
         $this->redirect('/map');
     }
 
-    /**
-     * Farms and fishery assets with their location (D2 + D3). Records without
-     * coordinates are still counted so the page can say how many are unmapped.
-     */
+
     private function mapFeatures(): array
     {
         $resources = RecordModule::module('resources')['tabs'];
@@ -47,7 +44,7 @@ class MapController extends Controller
                 $features[] = [
                     'id'         => 'farm-' . $r['id'],
                     'kind'       => 'farms',
-                    'label'      => $r['farm_name'] . ' (' . $r['owner'] . ')',
+                    'label'      => $r['farm_name'],
                     'barangay'   => $r['barangay'],
                     'commodity'  => $fields['commodity']['options'][$r['commodity']] ?? $r['commodity'],
                     'category'   => $fields['water_source']['options'][$r['water_source']] ?? 'Farm',
@@ -77,7 +74,7 @@ class MapController extends Controller
                 $features[] = [
                     'id'         => 'fishery-' . $r['id'],
                     'kind'       => 'fishery',
-                    'label'      => $r['name'] . ' (' . $r['owner'] . ')',
+                    'label'      => $r['name'],
                     'barangay'   => $r['barangay'],
                     'commodity'  => $r['species'] ?: 'Not specified',
                     'category'   => $fields['asset_type']['options'][$r['asset_type']] ?? 'Fishery',

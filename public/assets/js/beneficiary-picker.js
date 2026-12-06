@@ -1,9 +1,5 @@
-/**
- * Beneficiary picker: type to search the registry (JSON), click Add to POST the person to the program.
- *   <div data-beneficiary-picker data-search-url="..." data-add-url="...">
- *     <input data-picker="input"> <div data-picker="results"></div>
- *   </div>
- */
+
+
 (function () {
     'use strict';
 
@@ -68,7 +64,7 @@
                 const res = await fetch(root.dataset.searchUrl + '&q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                 if (!res.ok) { throw new Error('search failed'); }
                 const list = await res.json();
-                if (mine === seq) { render(list); }          // ignore out-of-date responses
+                if (mine === seq) { render(list); }
             } catch (e) {
                 if (mine === seq) { message('Could not search right now. Please try again.'); }
             }

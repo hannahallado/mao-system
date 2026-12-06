@@ -1,15 +1,12 @@
 <?php
 
-/**
- * User account management: password changes, profile updates, avatar upload.
- */
+
 class AccountController extends Controller
 {
     private const AVATAR_DIR  = BASE_PATH . '/storage/avatars';
-    private const AVATAR_MAX  = 2 * 1024 * 1024;   // 2 MB
+    private const AVATAR_MAX  = 2 * 1024 * 1024;
     private const AVATAR_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-    // ------------------------------------------------------------------ profile
 
     public function profile(): void
     {
@@ -22,16 +19,217 @@ class AccountController extends Controller
             'title'       => 'My Account',
             'user'        => $dbUser,
             'avatarUrl'   => self::avatarUrl((int) $user['id'], $dbUser['avatar'] ?? null),
+            'sectorOptions' => Sector::active(),
+            'userSectors'   => array_map('intval', array_column(UserSector::active((int) $user['id']), 'sector_id')),
             'breadcrumbs' => [['Home', '/home'], ['My Account', null]],
         ]);
     }
 
-    // ------------------------------------------------------------------ avatar
+    public function updateProfile(): void
+    {
+        $sessionUser = Auth::user();
+        if (!$sessionUser) {
+            abort(401, 'Not logged in');
+        }
 
-    /**
-     * Serve the avatar image from storage (keeps files outside web root).
-     * GET /account/avatar?id={userId}
-     */
+        $userId = (int) $sessionUser['id'];
+        $old = User::find($userId);
+        if (!$old) {
+            abort(404, 'User not found.');
+        }
+        if ($old['role'] !== 'agriculturist') {
+            abort(403, 'Only a Municipal Agriculturist can edit account profiles.');
+        }
+
+        $role = (string) $this->input('role', $old['role']);
+        $errors = [];
+
+        $sectorIds = [];
+        $rawSectors = $_POST['sectors'] ?? [];
+        if (!is_array($rawSectors)) {
+            $errors['sectors'][] = 'Select valid sectors.';
+        } else {
+            foreach ($rawSectors as $sectorId) {
+                $sectorId = (string) $sectorId;
+                if (!ctype_digit($sectorId)) {
+                    $errors['sectors'][] = 'Select valid sectors.';
+                    continue;
+                }
+                $sectorIds[] = (int) $sectorId;
+            }
+            $sectorIds = array_values(array_unique($sectorIds));
+        }
+
+        $data = [
+            'full_name' => $this->input('full_name'),
+            'username'  => strtolower((string) $this->input('username', '')),
+            'email'     => (string) $this->input('email', ''),
+            'role'      => $role,
+            'sectors'   => $sectorIds,
+            'remove_avatar' => (string) $this->input('remove_avatar', '0'),
+        ];
+        $validator = Validator::make($data, [
+            'full_name' => 'required|max:120',
+            'username'  => 'required|min:3|max:50|unique:users,username,' . $userId,
+            'email'     => 'nullable|email',
+            'role'      => 'required|in:technician,agriculturist',
+        ], [
+            'full_name' => 'Full name',
+            'username'  => 'Username',
+            'email'     => 'Email',
+            'role'      => 'Role',
+        ]);
+        foreach ($validator->errors() as $field => $messages) {
+            $errors[$field] = array_merge($errors[$field] ?? [], $messages);
+        }
+
+        if (!isset($errors['username']) && !preg_match('/^[a-z0-9._-]+$/', $data['username'])) {
+            $errors['username'][] = 'Username may only use letters, numbers, dots, dashes and underscores.';
+        }
+
+        if ($role === 'technician') {
+            if ($sectorIds === []) {
+                $errors['sectors'][] = 'At least one sector must be selected for technicians.';
+            }
+            $activeSectorIds = array_map('intval', array_column(Sector::active(), 'id'));
+            if (array_diff($sectorIds, $activeSectorIds)) {
+                $errors['sectors'][] = 'One or more selected sectors are unavailable.';
+            }
+        }
+
+        if ($old['role'] === 'agriculturist' && $role !== 'agriculturist') {
+            $otherActiveAgriculturists = (int) (Model::rawOne(
+                'SELECT COUNT(*) AS total FROM users WHERE role = ? AND is_active = 1 AND id <> ?',
+                ['agriculturist', $userId]
+            )['total'] ?? 0);
+            if ($otherActiveAgriculturists === 0) {
+                $errors['role'][] = 'At least one active Municipal Agriculturist account is required.';
+            }
+        }
+
+        if ($errors) {
+            flash_errors($errors);
+            flash_old($data);
+            $this->redirect('/account');
+        }
+
+        $avatarFile = $_FILES['avatar'] ?? null;
+        $hasAvatarUpload = is_array($avatarFile)
+            && ($avatarFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+        if ($hasAvatarUpload) {
+            $avatarError = $this->avatarUploadError($avatarFile);
+            if ($avatarError !== null) {
+                flash('danger', $avatarError);
+                flash_old($data);
+                $this->redirect('/account');
+            }
+        }
+
+        $clean = $validator->validated();
+        $oldAvatar = $old['avatar'] ?? null;
+        $avatar = $oldAvatar;
+        if ($hasAvatarUpload) {
+            $avatar = $this->storeAvatarUpload($userId, $avatarFile);
+            if ($avatar === null) {
+                flash('danger', 'Could not save the profile photo. Please try again.');
+                flash_old($data);
+                $this->redirect('/account');
+            }
+        } elseif ($data['remove_avatar'] === '1') {
+            $avatar = null;
+        }
+
+        $row = [
+            'full_name' => $clean['full_name'],
+            'username'  => $clean['username'],
+            'email'     => $clean['email'] ?: null,
+            'role'      => $clean['role'],
+            'sector'    => $clean['role'] === 'agriculturist' ? 'all' : $old['sector'],
+            'avatar'    => $avatar,
+        ];
+        if (!User::update($userId, $row)) {
+            if ($avatar !== $oldAvatar && $avatar !== null && !$this->deleteStoredAvatar($avatar)) {
+                error_log('[account-avatar] Could not delete uncommitted avatar for user ' . $userId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+            }
+            flash('danger', 'Could not save account changes. Please try again.');
+            flash_old($data);
+            $this->redirect('/account');
+        }
+
+        if ($clean['role'] === 'technician') {
+            $this->updateAccountSectors($userId, $sectorIds);
+            $rows = Model::raw(
+                'SELECT s.code FROM user_sectors us
+                 JOIN sectors s ON s.id = us.sector_id
+                 WHERE us.user_id = ? AND us.removed_at IS NULL',
+                [$userId]
+            );
+            $codes = array_values(array_unique(array_column($rows, 'code')));
+            $row['sector'] = count($codes) === 1 ? $codes[0] : 'all';
+            User::update($userId, ['sector' => $row['sector']]);
+        }
+
+        $avatarCleanupFailed = $oldAvatar !== null
+            && $oldAvatar !== $avatar
+            && !$this->deleteStoredAvatar($oldAvatar);
+        if ($avatarCleanupFailed) {
+            error_log('[account-avatar] Could not delete replaced avatar for user ' . $userId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+        }
+
+        [$before, $after] = AuditService::diff($old, $row, ['full_name', 'username', 'email', 'role']);
+        if ($after) {
+            AuditService::log('update', 'users', $userId, $before ?: null, $after);
+        }
+
+        $_SESSION['user'] = array_merge($_SESSION['user'] ?? [], $row);
+        if ($avatarCleanupFailed) {
+            flash('danger', 'Account details were saved, but the previous profile photo file could not be deleted.');
+        } else {
+            flash('success', 'Account details updated.');
+        }
+        $this->redirect('/account');
+    }
+
+    private function updateAccountSectors(int $userId, array $newSectorIds): void
+    {
+        $assignments = UserSector::active($userId);
+        $currentIds = array_map('intval', array_column($assignments, 'sector_id'));
+
+        foreach ($assignments as $assignment) {
+            $sectorId = (int) $assignment['sector_id'];
+            if (in_array($sectorId, $newSectorIds, true)) {
+                continue;
+            }
+            UserSector::update($assignment['id'], [
+                'removed_at' => date('Y-m-d H:i:s'),
+                'removal_reason' => 'Updated by account owner',
+            ]);
+            $sector = Sector::find($sectorId);
+            UserAudit::logAction($userId, 'sectors_removed', $userId, null, [
+                'sector_id' => $sectorId,
+                'sector_name' => $sector['name'] ?? 'Unknown',
+            ]);
+        }
+
+        foreach ($newSectorIds as $sectorId) {
+            if (in_array($sectorId, $currentIds, true)) {
+                continue;
+            }
+            UserSector::insert([
+                'user_id' => $userId,
+                'sector_id' => $sectorId,
+                'assigned_by' => $userId,
+                'assigned_at' => date('Y-m-d H:i:s'),
+            ]);
+            $sector = Sector::find($sectorId);
+            UserAudit::logAction($userId, 'sectors_assigned', $userId, null, [
+                'sector_id' => $sectorId,
+                'sector_name' => $sector['name'] ?? 'Unknown',
+            ]);
+        }
+    }
+
+
     public function serveAvatar(): void
     {
         $userId = (int) ($_GET['id'] ?? Auth::id());
@@ -40,7 +238,7 @@ class AccountController extends Controller
         $path   = $file ? self::AVATAR_DIR . '/' . basename($file) : null;
 
         if (!$path || !is_file($path)) {
-            // Return the default SVG placeholder
+
             header('Content-Type: image/svg+xml');
             header('Cache-Control: public, max-age=3600');
             echo self::defaultAvatarSvg();
@@ -55,10 +253,7 @@ class AccountController extends Controller
         exit;
     }
 
-    /**
-     * Handle avatar upload.
-     * POST /account/avatar
-     */
+
     public function uploadAvatar(): void
     {
         $user = Auth::user();
@@ -67,7 +262,31 @@ class AccountController extends Controller
         }
 
         $userId = (int) $user['id'];
+        $account = User::find($userId);
+        if (!$account) {
+            abort(404, 'User not found.');
+        }
+        if ($account['role'] !== 'agriculturist') {
+            abort(403, 'Only a Municipal Agriculturist can change a profile avatar.');
+        }
         $back   = '/account';
+
+        if ((string) $this->input('remove_avatar', '0') === '1') {
+            if (!User::update($userId, ['avatar' => null])) {
+                flash('danger', 'Could not remove the profile avatar. Please try again.');
+                $this->redirect($back);
+            }
+
+            $_SESSION['user']['avatar'] = null;
+            if (!$this->deleteStoredAvatar($account['avatar'] ?? null)) {
+                error_log('[account-avatar] Could not delete stored avatar for user ' . $userId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+                flash('danger', 'The profile avatar was removed, but its image file could not be deleted.');
+                $this->redirect($back);
+            }
+
+            flash('success', 'Profile avatar removed.');
+            $this->redirect($back);
+        }
 
         $file = $_FILES['avatar'] ?? null;
         if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
@@ -75,65 +294,99 @@ class AccountController extends Controller
             $this->redirect($back);
         }
 
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            flash('danger', 'Upload failed (error code ' . $file['error'] . ').');
+        $avatarError = $this->avatarUploadError($file);
+        if ($avatarError !== null) {
+            flash('danger', $avatarError);
             $this->redirect($back);
         }
 
-        if ($file['size'] > self::AVATAR_MAX) {
-            flash('danger', 'File is too large. Maximum size is 2 MB.');
-            $this->redirect($back);
-        }
-
-        // Verify the actual MIME type from the file contents, not the browser header
-        $mime = mime_content_type($file['tmp_name']);
-        if (!in_array($mime, self::AVATAR_MIME, true)) {
-            flash('danger', 'Only JPEG, PNG, WebP and GIF images are accepted.');
-            $this->redirect($back);
-        }
-
-        $ext      = match ($mime) {
-            'image/jpeg' => 'jpg',
-            'image/png'  => 'png',
-            'image/webp' => 'webp',
-            'image/gif'  => 'gif',
-            default      => 'jpg',
-        };
-        $filename = 'avatar_' . $userId . '_' . bin2hex(random_bytes(6)) . '.' . $ext;
-        $dest     = self::AVATAR_DIR . '/' . $filename;
-
-        if (!is_dir(self::AVATAR_DIR)) {
-            mkdir(self::AVATAR_DIR, 0755, true);
-        }
-
-        if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        $filename = $this->storeAvatarUpload($userId, $file);
+        if ($filename === null) {
             flash('danger', 'Could not save the file. Please try again.');
             $this->redirect($back);
         }
 
-        // Delete the previous avatar file if one exists
-        $dbUser = User::find($userId);
-        if (!empty($dbUser['avatar'])) {
-            $old = self::AVATAR_DIR . '/' . basename($dbUser['avatar']);
-            if (is_file($old)) {
-                @unlink($old);
+        $oldAvatar = $account['avatar'] ?? null;
+        if (!User::update($userId, ['avatar' => $filename])) {
+            if (!$this->deleteStoredAvatar($filename)) {
+                error_log('[account-avatar] Could not delete uncommitted avatar for user ' . $userId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
             }
+            flash('danger', 'Could not save the profile avatar. Please try again.');
+            $this->redirect($back);
         }
 
-        User::update($userId, ['avatar' => $filename]);
 
-        // Keep session in sync so the topbar updates immediately
         $_SESSION['user']['avatar'] = $filename;
 
-        flash('success', 'Profile photo updated.');
+        if (!$this->deleteStoredAvatar($oldAvatar)) {
+            error_log('[account-avatar] Could not delete replaced avatar for user ' . $userId . PHP_EOL, 3, BASE_PATH . '/storage/logs/app.log');
+            flash('danger', 'The profile avatar was updated, but its previous image file could not be deleted.');
+            $this->redirect($back);
+        }
+
+        flash('success', 'Profile avatar updated.');
         $this->redirect($back);
     }
 
-    // ------------------------------------------------------------------ helpers
+    private function avatarUploadError(array $file): ?string
+    {
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($error !== UPLOAD_ERR_OK) {
+            return $error === UPLOAD_ERR_NO_FILE
+                ? 'No file was uploaded.'
+                : 'Upload failed (error code ' . $error . ').';
+        }
 
-    /**
-     * Returns the URL to serve a user's avatar (or the default placeholder URL).
-     */
+        if ((int) ($file['size'] ?? 0) > self::AVATAR_MAX) {
+            return 'File is too large. Maximum size is 2 MB.';
+        }
+
+        $temporaryPath = (string) ($file['tmp_name'] ?? '');
+        if ($temporaryPath === '' || !is_file($temporaryPath)) {
+            return 'The uploaded file could not be read. Please try again.';
+        }
+
+        $mime = mime_content_type($temporaryPath);
+        if (!in_array($mime, self::AVATAR_MIME, true)) {
+            return 'Only JPEG, PNG, WebP and GIF images are accepted.';
+        }
+
+        return null;
+    }
+
+    private function storeAvatarUpload(int $userId, array $file): ?string
+    {
+        $mime = mime_content_type($file['tmp_name']);
+        $extension = match ($mime) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/gif' => 'gif',
+        };
+
+        if (!is_dir(self::AVATAR_DIR) && !mkdir(self::AVATAR_DIR, 0755, true) && !is_dir(self::AVATAR_DIR)) {
+            return null;
+        }
+        if (!is_writable(self::AVATAR_DIR)) {
+            return null;
+        }
+
+        $filename = 'avatar_' . $userId . '_' . bin2hex(random_bytes(6)) . '.' . $extension;
+        $destination = self::AVATAR_DIR . '/' . $filename;
+        return move_uploaded_file($file['tmp_name'], $destination) ? $filename : null;
+    }
+
+    private function deleteStoredAvatar(?string $filename): bool
+    {
+        if (!$filename) {
+            return true;
+        }
+
+        $path = self::AVATAR_DIR . '/' . basename($filename);
+        return !is_file($path) || @unlink($path);
+    }
+
+
     public static function avatarUrl(int $userId, ?string $filename): string
     {
         return url('/account/avatar?id=' . $userId . ($filename ? '&v=' . substr(md5($filename), 0, 8) : ''));
@@ -148,7 +401,6 @@ class AccountController extends Controller
              . '</svg>';
     }
 
-    // ------------------------------------------------------------------ password
 
     public function showChangePassword(): void
     {
@@ -172,7 +424,7 @@ class AccountController extends Controller
         $newPassword     = (string) ($_POST['password'] ?? '');
         $confirmPassword = (string) ($_POST['password_confirm'] ?? '');
 
-        // Determine where to redirect back on error
+
         $back = !empty($_POST['from_account']) ? '/account' : '/home';
 
         $dbUser = User::find($userId);

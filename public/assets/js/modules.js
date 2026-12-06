@@ -1,6 +1,5 @@
-// Tabbed record modules (Resources, Monitoring): Add / View / Edit / Delete modals.
-// Record data for the current page comes from <script id="moduleRecords">, so
-// View and Edit open instantly without another request.
+
+
 (function () {
   const dataEl = document.getElementById("moduleRecords");
   const formEl = document.getElementById("recordFormModal");
@@ -15,12 +14,199 @@
   const title = formEl.querySelector(".modal-title");
   const submit = form.querySelector('[data-role="submit"]');
   const singular = formEl.dataset.singular;
+  let clearValues = null;
 
-  // Defaults rendered by the server for "Add" (and the failed-save values)
+
   const initial = new Map();
   form.querySelectorAll("input[name], select[name], textarea[name]").forEach((el) => {
     if (el.name === "_csrf") return;
     initial.set(el, el.multiple ? [...el.selectedOptions].map((o) => o.value) : el.value);
+  });
+
+  function updateBulkRemoveState(field) {
+    const checkboxes = [...field.querySelectorAll("[data-member-bulk-remove]")];
+    const checkedCount = checkboxes.filter((checkbox) => checkbox.checked).length;
+    const selectAll = field.querySelector("[data-members-select-all]");
+    const removeButton = field.querySelector("[data-members-remove-selected]");
+
+    if (selectAll) {
+      selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+      selectAll.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+      selectAll.disabled = checkboxes.length === 0;
+    }
+    if (removeButton) removeButton.disabled = checkedCount === 0;
+  }
+
+  function renderMembersEditor(select) {
+    const field = select.closest("[data-members-editor]");
+    const list = field.querySelector("[data-members-list]");
+    const addList = field.querySelector("[data-members-add-list]");
+    const search = field.querySelector("[data-members-search]");
+    const addButton = field.querySelector("[data-members-add]");
+    const bulk = field.hasAttribute("data-members-bulk");
+    const singular = field.dataset.membersSingular;
+    const plural = field.dataset.membersPlural;
+    const selected = [...select.options].filter((option) => option.selected);
+    const available = [...select.options].filter((option) => !option.selected);
+
+    list.replaceChildren();
+    if (selected.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = bulk ? 3 : 2;
+      cell.className = "text-muted";
+      cell.textContent = `No ${plural} added yet.`;
+      row.append(cell);
+      list.append(row);
+    } else {
+      selected.forEach((option) => {
+        const row = document.createElement("tr");
+        if (bulk) {
+          const selection = document.createElement("td");
+          selection.className = "text-center";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "form-check-input";
+          checkbox.dataset.memberBulkRemove = option.value;
+          checkbox.setAttribute("aria-label", `Select ${option.textContent} for removal`);
+          selection.append(checkbox);
+          row.append(selection);
+        }
+        const name = document.createElement("td");
+        name.textContent = option.textContent;
+        const actions = document.createElement("td");
+        actions.className = "table-actions";
+        const actionGroup = document.createElement("div");
+        actionGroup.className = "row-actions";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn-icon-action is-danger";
+        remove.setAttribute("aria-label", `Remove ${singular}`);
+        remove.dataset.memberRemove = option.value;
+        const icon = document.createElement("i");
+        icon.className = "bi bi-trash3";
+        icon.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "btn-label";
+        label.textContent = "Remove";
+        remove.append(icon, label);
+        actionGroup.append(remove);
+        actions.append(actionGroup);
+        row.append(name, actions);
+        list.append(row);
+      });
+    }
+    updateBulkRemoveState(field);
+
+    const query = search.value.trim().toLowerCase();
+    const matches = available.filter((option) => option.textContent.toLowerCase().includes(query));
+    addList.replaceChildren();
+    if (matches.length === 0) {
+      const empty = document.createElement("option");
+      empty.disabled = true;
+      empty.textContent = available.length ? `No matching ${plural}` : `All available ${plural} added`;
+      addList.append(empty);
+    } else {
+      matches.forEach((option) => {
+        const choice = document.createElement("option");
+        choice.value = option.value;
+        choice.textContent = option.textContent;
+        addList.append(choice);
+      });
+    }
+    addList.selectedIndex = -1;
+    addList.disabled = available.length === 0;
+    search.disabled = available.length === 0;
+    addButton.disabled = true;
+  }
+
+  form.querySelectorAll("[data-members-selected]").forEach(renderMembersEditor);
+  form.addEventListener("input", (event) => {
+    if (event.target.matches("[data-members-search]")) {
+      const field = event.target.closest("[data-members-editor]");
+      field.querySelector("[data-members-clear]").hidden = !event.target.value;
+      const memberSelect = field.querySelector("[data-members-selected]");
+      renderMembersEditor(memberSelect);
+    }
+  });
+  form.addEventListener("change", (event) => {
+    if (event.target.matches("[data-members-selected]")) {
+      renderMembersEditor(event.target);
+    } else if (event.target.matches("[data-members-add-list]")) {
+      const field = event.target.closest("[data-members-editor]");
+      const selectedOptions = [...event.target.selectedOptions].filter((option) => !option.disabled);
+      if (event.target.multiple) {
+        field.querySelector("[data-members-add]").disabled = selectedOptions.length === 0;
+        return;
+      }
+      const selectedOption = selectedOptions[0];
+      if (selectedOption && !selectedOption.disabled) {
+        const search = field.querySelector("[data-members-search]");
+        search.value = selectedOption.textContent;
+        field.querySelector("[data-members-clear]").hidden = false;
+      }
+      field.querySelector("[data-members-add]").disabled = selectedOptions.length === 0;
+    } else if (event.target.matches("[data-members-select-all]")) {
+      const field = event.target.closest("[data-members-editor]");
+      field.querySelectorAll("[data-member-bulk-remove]").forEach((checkbox) => {
+        checkbox.checked = event.target.checked;
+      });
+      updateBulkRemoveState(field);
+    } else if (event.target.matches("[data-member-bulk-remove]")) {
+      updateBulkRemoveState(event.target.closest("[data-members-editor]"));
+    }
+  });
+  form.addEventListener("click", (event) => {
+    const removeButton = event.target.closest("[data-member-remove]");
+    const removeSelectedButton = event.target.closest("[data-members-remove-selected]");
+    const addButton = event.target.closest("[data-members-add]");
+    const clearButton = event.target.closest("[data-members-clear]");
+    const field = (removeButton || removeSelectedButton || addButton || clearButton)?.closest("[data-members-editor]");
+    if (!field) return;
+
+    if (clearButton) {
+      const search = field.querySelector("[data-members-search]");
+      search.value = "";
+      clearButton.hidden = true;
+      renderMembersEditor(field.querySelector("[data-members-selected]"));
+      search.focus();
+      return;
+    }
+
+    const memberSelect = field.querySelector("[data-members-selected]");
+    if (removeSelectedButton) {
+      const ids = new Set(
+        [...field.querySelectorAll("[data-member-bulk-remove]:checked")].map((checkbox) => checkbox.dataset.memberBulkRemove),
+      );
+      if (ids.size === 0) return;
+      [...memberSelect.options].forEach((option) => {
+        if (ids.has(option.value)) option.selected = false;
+      });
+      memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      return;
+    }
+
+    if (removeButton) {
+      const option = [...memberSelect.options].find((item) => item.value === removeButton.dataset.memberRemove);
+      if (option) {
+        option.selected = false;
+        memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return;
+    }
+
+    const addList = field.querySelector("[data-members-add-list]");
+    const ids = new Set(
+      [...addList.selectedOptions].filter((option) => !option.disabled).map((option) => option.value),
+    );
+    if (ids.size === 0) return;
+    [...memberSelect.options].forEach((option) => {
+      if (ids.has(option.value)) option.selected = true;
+    });
+    const search = field.querySelector("[data-members-search]");
+    search.value = "";
+    field.querySelector("[data-members-clear]").hidden = true;
+    memberSelect.dispatchEvent(new Event("change", { bubbles: true }));
   });
 
   function clearErrors() {
@@ -40,15 +226,22 @@
         el.value = v === null || v === undefined ? "" : String(v);
       }
     });
+    form.querySelectorAll("[data-members-selected]").forEach((el) => {
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
     updateYield();
   }
 
   function openAdd() {
     clearErrors();
+    clearValues = null;
     setValues(null);
     form.action = formEl.dataset.storeUrl;
     title.textContent = "Add " + singular;
     submit.textContent = "Save";
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, false);
+    }
     modal(formEl).show();
   }
 
@@ -56,10 +249,14 @@
     const rec = records[id];
     if (!rec) return;
     clearErrors();
+    clearValues = rec.values;
     setValues(rec.values);
     form.action = formEl.dataset.updateBase + id;
     title.textContent = "Edit " + singular;
     submit.textContent = "Save changes";
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, true);
+    }
     modal(formEl).show();
   }
 
@@ -69,13 +266,36 @@
     viewEl.querySelector('[data-role="title"]').textContent = rec.name;
     const body = viewEl.querySelector('[data-role="body"]');
     body.replaceChildren();
-    rec.view.forEach(([label, value]) => {
+    let detailList = null;
+    rec.view.forEach(([label, value, iconName]) => {
       if (label === "__section") {
-        const head = document.createElement("div");
-        head.className = "detail-subhead";
-        head.textContent = value;
-        body.append(head);
+        const section = document.createElement("section");
+        section.className = "view-detail-section";
+        section.dataset.sectionTitle = value;
+        const heading = document.createElement("h6");
+        heading.className = "view-detail-section-title";
+        const title = document.createElement("span");
+        title.className = "card-title-icon";
+        const icon = document.createElement("i");
+        icon.className = "bi bi-" + (iconName || "card-text");
+        icon.setAttribute("aria-hidden", "true");
+        const text = document.createElement("span");
+        text.textContent = value;
+        title.append(icon, text);
+        heading.append(title);
+        detailList = document.createElement("dl");
+        detailList.className = "detail-list";
+        section.append(heading, detailList);
+        body.append(section);
         return;
+      }
+      if (!detailList) {
+        const section = document.createElement("section");
+        section.className = "view-detail-section";
+        detailList = document.createElement("dl");
+        detailList.className = "detail-list";
+        section.append(detailList);
+        body.append(section);
       }
       const row = document.createElement("div");
       const dt = document.createElement("dt");
@@ -83,9 +303,36 @@
       dt.textContent = label;
       dd.textContent = value === "" || value === null ? "—" : value;
       row.append(dt, dd);
-      body.append(row);
+      detailList.append(row);
     });
-    viewEl.dataset.id = id;
+    if (
+      body.classList.contains("view-detail-sections-fishery")
+      || body.classList.contains("view-detail-sections-livestock")
+      || body.classList.contains("view-detail-sections-equipment")
+      || body.classList.contains("view-detail-sections-organizations")
+      || body.classList.contains("view-detail-sections-monitoring-training")
+    ) {
+      const left = document.createElement("div");
+      const right = document.createElement("div");
+      left.className = "view-detail-column";
+      right.className = "view-detail-column";
+      let leftSectionTitles;
+      if (body.classList.contains("view-detail-sections-monitoring-training")) {
+        leftSectionTitles = new Set(["Activity details", "Notes"]);
+      } else if (body.classList.contains("view-detail-sections-livestock")) {
+        leftSectionTitles = new Set(["Raiser", "Animals"]);
+      } else if (body.classList.contains("view-detail-sections-equipment")) {
+        leftSectionTitles = new Set(["Equipment", "Acquisition"]);
+      } else if (body.classList.contains("view-detail-sections-organizations")) {
+        leftSectionTitles = new Set(["Organization", "Registration and contact"]);
+      } else {
+        leftSectionTitles = new Set(["Asset details", "Specifications"]);
+      }
+      [...body.children].forEach((section) => {
+        (leftSectionTitles.has(section.dataset.sectionTitle) ? left : right).append(section);
+      });
+      body.replaceChildren(left, right);
+    }
     modal(viewEl).show();
   }
 
@@ -97,13 +344,6 @@
     modal(deleteEl).show();
   }
 
-  // "Edit" inside the View modal
-  viewEl?.querySelector('[data-role="edit"]')?.addEventListener("click", () => {
-    const id = viewEl.dataset.id;
-    viewEl.addEventListener("hidden.bs.modal", () => openEdit(id), { once: true });
-    modal(viewEl).hide();
-  });
-
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-module-action]");
     if (!btn) return;
@@ -114,7 +354,7 @@
     else if (moduleAction === "delete") openDelete(id);
   });
 
-  // Production: live yield preview (volume / area harvested)
+
   const yieldBox = form.querySelector("[data-yield-preview]");
   function updateYield() {
     if (!yieldBox) return;
@@ -131,17 +371,28 @@
   }
   form.addEventListener("input", updateYield);
   form.addEventListener("change", updateYield);
+  form.querySelector('[data-role="clear"]')?.addEventListener("click", () => {
+    clearErrors();
+    setValues(clearValues);
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, clearValues !== null);
+    }
+  });
 
-  // Disable Save while submitting (prevents double entries)
+
   form.addEventListener("submit", () => {
     submit.disabled = true;
   });
 
-  // Reopen after a failed save: server rendered the values + errors already
+
   if (formEl.dataset.openOnLoad) {
     const editingId = formEl.dataset.editingId;
+    clearValues = editingId && records[editingId] ? records[editingId].values : null;
     title.textContent = (editingId ? "Edit " : "Add ") + singular;
     updateYield();
+    if (window.setModalSaveChangesTracking) {
+      window.setModalSaveChangesTracking(form, Boolean(editingId));
+    }
     modal(formEl).show();
     const params = new URLSearchParams(location.search);
     params.delete("form");

@@ -1,8 +1,6 @@
 <?php
-/**
- * CSRF protection. Put <?= Csrf::field() ?> in every POST form.
- * For AJAX, send the token in the X-CSRF-TOKEN header (see <meta name="csrf-token"> in the layout).
- */
+
+
 class Csrf
 {
     public static function token(): string

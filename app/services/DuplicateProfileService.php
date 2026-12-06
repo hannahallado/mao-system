@@ -1,16 +1,6 @@
 <?php
-/**
- * Duplicate profile check for new schema (profiles + livelihood tables).
- *
- * check($data, $excludeId) returns:
- *   ['level' => 'clear' | 'warning' | 'blocked', 'matches' => [ match, ... ]]
- *
- * match = id, label, meta, reason, strength ('exact_id' | 'strong' | 'possible'), url
- *
- *   blocked  an RSBSA / FishR number is already registered (cannot be overridden)
- *   warning  same name + birthdate (strong) or same / near-identical name in the same barangay (possible)
- *   clear    nothing similar found
- */
+
+
 class DuplicateProfileService
 {
     private const MAX_MATCHES = 5;
@@ -21,14 +11,14 @@ class DuplicateProfileService
         $matches = [];
         $seen    = [];
 
-        // 1. Exact registry numbers -> blocked
+
         foreach (['rsbsa_no' => 'RSBSA number', 'fishr_no' => 'FishR number'] as $col => $label) {
             $val = trim((string) ($data[$col] ?? ''));
             if ($val === '') {
                 continue;
             }
 
-            // For RSBSA, check both farming_profiles and fishery_profiles
+
             if ($col === 'rsbsa_no') {
                 foreach (['farming_profiles', 'fishery_profiles'] as $table) {
                     $sql    = "SELECT p.id, p.last_name, p.first_name, p.middle_name, p.suffix, p.birthdate, p.deleted_at,
@@ -72,7 +62,7 @@ class DuplicateProfileService
             }
         }
 
-        // 2. Same / similar name
+
         $first = trim((string) ($data['first_name'] ?? ''));
         $last  = trim((string) ($data['last_name'] ?? ''));
         if ($first !== '' && $last !== '') {
@@ -122,7 +112,7 @@ class DuplicateProfileService
             }
         }
 
-        // order: blocking first, then strong, then possible
+
         $rank = ['exact_id' => 0, 'strong' => 1, 'possible' => 2];
         usort($matches, fn ($a, $b) => $rank[$a['strength']] <=> $rank[$b['strength']]);
         $matches = array_slice($matches, 0, self::MAX_MATCHES);
@@ -134,7 +124,7 @@ class DuplicateProfileService
         return ['level' => $level, 'matches' => $matches];
     }
 
-    /** For edits: only check when something that identifies the person actually changed. */
+
     public static function identityChanged(array $stored, array $data): bool
     {
         foreach (['last_name', 'first_name', 'birthdate', 'barangay_id', 'rsbsa_no', 'fishr_no'] as $col) {
@@ -145,7 +135,7 @@ class DuplicateProfileService
         return false;
     }
 
-    /** JSON the warning modal understands. */
+
     public static function toPayload(array $result): array
     {
         $blocked = $result['level'] === 'blocked';

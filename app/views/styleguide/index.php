@@ -9,7 +9,7 @@
     </div>
 </div>
 
-<!-- stat row -->
+
 <div class="card mb-3">
     <div class="card-body">
         <div class="row g-3">
@@ -24,12 +24,12 @@
     </div>
 </div>
 
-<!-- filter bar + table -->
+
 <div class="filter-bar">
     <input class="form-control" placeholder="Search name, ID or RSBSA no.">
-    <select class="form-select"><option>All barangays</option></select>
-    <select class="form-select"><option>All livelihood types</option></select>
-    <select class="form-select"><option>Active</option></select>
+    <select class="form-select"><option value=""></option><option value="1">Brgy. Alijis</option></select>
+    <select class="form-select"><option value=""></option><option value="farmer">Farmer</option></select>
+    <select class="form-select"><option value=""></option><option value="active">Active</option></select>
 </div>
 
 <div class="table-wrap mb-3">
@@ -58,7 +58,7 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card">
-            <div class="card-header">Farmer Profile
+            <div class="card-header"><?= Ui::sectionHeading('Farmer Profile') ?>
                 <ul class="nav nav-segmented"><li class="nav-item"><a class="nav-link active" href="#">Overview</a></li><li class="nav-item"><a class="nav-link" href="#">Assistance</a></li><li class="nav-item"><a class="nav-link" href="#">Training</a></li></ul>
             </div>
             <div class="card-body">
@@ -66,7 +66,7 @@
                     <div class="col-md-6"><label class="form-label">Last name</label><input class="form-control" value="Dela Cruz"></div>
                     <div class="col-md-6"><label class="form-label">First name</label><input class="form-control" value="Juan"></div>
                     <div class="col-md-6"><label class="form-label">RSBSA no.</label><input class="form-control is-invalid" value="06-45-12-001"><div class="invalid-feedback">RSBSA number already exists.</div></div>
-                    <div class="col-md-6"><label class="form-label">Barangay</label><select class="form-select"><option>Brgy. Alijis</option></select></div>
+                    <div class="col-md-6"><label class="form-label">Barangay</label><select class="form-select"><option value=""></option><option value="1">Brgy. Alijis</option></select></div>
                 </div>
             </div>
             <div class="card-footer d-flex justify-content-end gap-2">
@@ -88,14 +88,20 @@
     </div>
 </div>
 
-<!-- warning modal pattern -->
-<div class="modal fade" id="dupModal" tabindex="-1">
+
+<div class="modal fade confirmation-modal" id="dupModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
         <div class="modal-header"><h5 class="modal-title">Possible Duplicate Found</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
         <div class="modal-body">
-            <p class="mb-2">This farmer already received <strong>Seeds</strong> in March. An override reason is required.</p>
+            <div class="duplicate-modal-message">
+                <span class="duplicate-modal-icon" aria-hidden="true"><i class="bi bi-exclamation-circle"></i></span>
+                <p>This farmer already received <strong>Seeds</strong> in March. An override reason is required.</p>
+            </div>
             <label class="form-label">Override reason</label><textarea class="form-control"></textarea>
         </div>
-        <div class="modal-footer"><button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary btn-sm">Override and save</button></div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary btn-sm">Override and save</button>
+        </div>
     </div></div>
 </div>

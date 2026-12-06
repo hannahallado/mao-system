@@ -16,13 +16,12 @@ $readsReady    = NotificationService::readsReady();
         <a href="<?= url('/home') ?>" class="app-brand" title="<?= e(config('app_name')) ?>" aria-label="<?= e(config('app_name')) ?>, go to Dashboard">
             <span class="app-brand-text">
                 <span class="app-brand-name app-brand-logo" aria-hidden="true">MAO</span>
-                <span class="app-brand-subtitle"><?= e(config('app_name')) ?></span>
             </span>
         </a>
     </div>
 
     <div class="app-header-right">
-        <!-- Notifications: registrations, assistance, programs/activities, reports and reminders -->
+
         <div class="dropdown">
             <button type="button" class="notif-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
                     aria-label="Notifications<?= $unread ? ' (' . $unread . ' unread)' : '' ?>">
@@ -66,47 +65,26 @@ $readsReady    = NotificationService::readsReady();
 
         <span class="header-divider" aria-hidden="true"></span>
 
-        <!-- Profile dropdown -->
-        <div class="dropdown">
-            <button type="button" class="profile-btn" data-bs-toggle="dropdown" data-bs-auto-close="true"
-                    aria-expanded="false" aria-label="Account menu for <?= e($name) ?>">
-                <span class="profile-avatar" aria-hidden="true">
-                    <img src="<?= e($avatarUrl) ?>" alt="" class="profile-avatar-img">
-                </span>
-                <span class="profile-info">
-                    <span class="profile-name"><?= e($name) ?></span>
-                    <span class="profile-role"><?= e($roleName) ?></span>
-                </span>
-                <i class="bi bi-chevron-down profile-chevron" aria-hidden="true"></i>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end profile-menu">
-                <li class="profile-menu-header">
-                    <span class="profile-menu-avatar">
-                        <img src="<?= e($avatarUrl) ?>" alt="" class="profile-avatar-img">
-                    </span>
-                    <span class="profile-menu-info">
-                        <span class="profile-menu-name"><?= e($name) ?></span>
-                        <span class="profile-menu-role"><?= e($roleName) ?></span>
-                    </span>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                    <a class="dropdown-item" href="<?= url('/account') ?>">
-                        <i class="bi bi-person-circle" aria-hidden="true"></i> My Account
-                    </a>
-                </li>
-            </ul>
-        </div>
+        <a class="profile-link" href="<?= e(url('/account')) ?>"
+           aria-label="View account profile for <?= e($name) ?>">
+            <span class="profile-avatar" aria-hidden="true">
+                <img src="<?= e($avatarUrl) ?>" alt="" class="profile-avatar-img">
+            </span>
+            <span class="profile-info">
+                <span class="profile-name"><?= e($name) ?></span>
+                <span class="profile-role"><?= e($roleName) ?></span>
+            </span>
+        </a>
     </div>
 </header>
 
-<!-- Logout confirmation (opened from the sidebar) -->
+
 <div class="modal fade logout-modal" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="logoutModalTitle">Log Out</h5>
-                <!-- Same X as the landing page login modal -->
+
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span>
                     <span class="bar"></span>

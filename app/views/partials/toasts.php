@@ -1,8 +1,6 @@
 <?php
-/**
- * Flash messages for the main layout, shown as toasts by public/assets/js/toast.js.
- * Without JavaScript the same messages show as alerts (noscript).
- */
+
+
 $toasts = pull_flashes();
 if (!$toasts) {
     return;

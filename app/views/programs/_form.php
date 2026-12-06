@@ -1,5 +1,5 @@
 <?php
-/** Shared by create.php and edit.php. Var: $program (stored values or defaults) */
+
 $v = fn (string $k) => $program[$k] ?? '';
 $allocations = $program['allocations'] ?? [];
 $assistanceTypes = $assistanceTypes ?? [];
@@ -10,27 +10,27 @@ for ($year = (int) date('Y') + 1; $year >= (int) date('Y') - 10; $year--) {
 ?>
 <?= Ui::section('Program information',
     Ui::input('name', 'Program name', ['value' => $v('name'), 'required' => true, 'col' => 'col-md-8', 'maxlength' => 150, 'placeholder' => 'e.g. Rice Seed Distribution 2026'])
-  . Ui::select('source_agency', 'Source agency', Program::AGENCIES, ['value' => $v('source_agency'), 'required' => true, 'col' => 'col-md-4', 'placeholder' => 'Select agency'])
+  . Ui::select('source_agency', 'Source agency', Program::AGENCIES, ['value' => $v('source_agency'), 'required' => true, 'col' => 'col-md-4'])
   . Ui::textarea('description', 'Description', ['value' => $v('description'), 'col' => 'col-md-6', 'rows' => 3])
   . Ui::textarea('objectives', 'Objectives', ['value' => $v('objectives'), 'col' => 'col-md-6', 'rows' => 3])
 ) ?>
 
 <?= Ui::section('Schedule and targets',
-    Ui::select('year', 'Year', $years, ['value' => $v('year') ?: date('Y'), 'required' => true, 'col' => 'col-md-2'])
+    Ui::select('year', 'Year', $years, ['value' => $v('year'), 'required' => true, 'col' => 'col-md-2'])
   . Ui::input('start_date', 'Start date', ['value' => $v('start_date'), 'type' => 'date', 'col' => 'col-md-3'])
   . Ui::input('end_date', 'End date', ['value' => $v('end_date'), 'type' => 'date', 'col' => 'col-md-3'])
-  . Ui::select('status', 'Status', Program::STATUSES, ['value' => $v('status') ?: 'planned', 'required' => true, 'col' => 'col-md-4'])
+  . Ui::select('status', 'Status', Program::STATUSES, ['value' => $v('status'), 'required' => true, 'col' => 'col-md-4'])
   . Ui::input('allocation_amount', 'Total Budget (PHP)', ['value' => $v('allocation_amount'), 'col' => 'col-md-4', 'inputmode' => 'decimal', 'placeholder' => '0.00', 'help' => 'Total program budget or allocation amount'])
   . Ui::input('target_beneficiaries', 'Target beneficiaries', ['value' => $v('target_beneficiaries'), 'col' => 'col-md-4', 'inputmode' => 'numeric', 'help' => 'Optional. Used for the progress bar.'])
   . Ui::input('program_no_display', 'Program ID', ['value' => $v('program_no') ?: 'Assigned automatically on save', 'col' => 'col-md-4', 'readonly' => true])
 ) ?>
 
 <?php
-// Build assistance selector with dropdown
+
 $assistanceInputs = '<div class="col-md-4">'
     . '<label class="form-label">Assistance Item</label>'
     . '<select class="form-select" id="assistance_type_select">'
-    . '<option value="">Select an item...</option>';
+    . '<option value=""></option>';
 
 if (!empty($assistanceTypes)) {
     foreach ($assistanceTypes as $typeId => $typeData) {
@@ -64,6 +64,6 @@ if (empty($assistanceTypes)) {
 
 <?= Ui::section('Assistance items', $assistanceInputs) ?>
 
-<?php /* JSON data blobs read by program-allocations.js; type="application/json" is never executed. */ ?>
+<?php                                                                                                  ?>
 <script type="application/json" id="program_allocations_data"><?= json_encode($allocations, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script type="application/json" id="program_assistance_types"><?= json_encode($assistanceTypes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>

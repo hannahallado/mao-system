@@ -1,7 +1,6 @@
 <?php
-/**
- * PDO connection (singleton). Always use prepared statements.
- */
+
+
 class Database
 {
     private static ?PDO $pdo = null;

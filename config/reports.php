@@ -1,9 +1,6 @@
 <?php
-/**
- * Report catalogue for the Reports Center (process 6.0).
- * slug => [title, description]. Every report uses the one template
- * (views/reports/show.php); queries live in app/services/ReportService.php.
- */
+
+
 return [
     'farmer-resource' => ['title' => 'Farmer and Resource Reports', 'icon' => 'people', 'reports' => [
         'masterlist'      => ['Farmer/Fisherfolk Masterlist', 'Registered profiles with home, farm, and fishery addresses, livelihood, registry numbers and status.'],

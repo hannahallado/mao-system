@@ -1,11 +1,9 @@
-// Registry list: View / Edit / Delete modals (Register is a plain Bootstrap modal).
-// View and Edit load their content from the server (/farmers/{id} and
-// /farmers/{id}/edit return just the modal body for X-Requested-With requests),
-// so the details and form stay rendered in PHP like every other page.
+
+
 (function () {
   const viewEl = document.getElementById("viewModal");
   const editEl = document.getElementById("editModal");
-  const deleteEl = document.getElementById("deleteModal"); // agriculturists only
+  const deleteEl = document.getElementById("deleteModal");
   const registerEl = document.getElementById("registerModal");
   if (!viewEl || !editEl || !window.bootstrap) return;
 
@@ -21,7 +19,7 @@
         credentials: "same-origin",
       });
       if (res.redirected) {
-        // Logged out meanwhile: follow the server to the login modal
+
         window.location.href = res.url;
         return false;
       }
@@ -35,9 +33,9 @@
     }
   }
 
-  // ---- View
+
   function openView(btn) {
-    // Reset header to loading state
+
     const avatar   = viewEl.querySelector('[data-role="avatar"]');
     const title    = viewEl.querySelector('[data-role="title"]');
     const regDate  = viewEl.querySelector('[data-role="registered"]');
@@ -47,7 +45,8 @@
     regDate.textContent = '';
     tabsSlot.innerHTML  = '<div class="modal-loading-tabs"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span></div>';
     avatar.innerHTML    = '<i class="bi bi-person"></i>';
-    avatar.style.backgroundImage = '';
+    avatar.disabled = true;
+    avatar.setAttribute("aria-label", "No profile photo");
 
     viewEl.dataset.name      = btn.dataset.name;
     viewEl.dataset.editUrl   = btn.dataset.editUrl;
@@ -60,22 +59,24 @@
         tabsSlot.innerHTML = '';
         return;
       }
-      // Pull profile metadata from the JSON script tag emitted by _details.php
+
       const metaEl = bodyEl.querySelector('#view-modal-profile-meta');
       if (metaEl) {
         try {
           const meta = JSON.parse(metaEl.textContent);
           title.textContent = meta.name;
           regDate.textContent = meta.registered ? 'Registered on ' + meta.registered : '';
-          // Avatar
+
           if (meta.photoUrl) {
             avatar.innerHTML = '<img src="' + escHtml(meta.photoUrl) + '" alt="" loading="lazy">';
+            avatar.disabled = false;
+            avatar.setAttribute("aria-label", "View profile photo of " + meta.name);
           }
-        } catch (e) { /* ignore parse errors */ }
+        } catch (e) {                           }
         metaEl.remove();
       }
 
-      // Hoist the tab nav into the tabs slot
+
       const tabsNav = bodyEl.querySelector('[data-role="tabs-nav"]');
       if (tabsNav) {
         tabsSlot.innerHTML = '';
@@ -90,32 +91,94 @@
     return String(str).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  // "Edit profile" inside the View modal: swap to the Edit modal
+
   viewEl.addEventListener("click", (e) => {
     if (!e.target.closest('[data-role="edit"]')) return;
     viewEl.addEventListener(
       "hidden.bs.modal",
-      () => openEdit(viewEl.dataset.name, viewEl.dataset.editUrl, viewEl.dataset.updateUrl),
+      () => openEdit(viewEl.dataset.editUrl, viewEl.dataset.updateUrl),
       { once: true },
     );
     modal(viewEl).hide();
   });
 
-  // ---- Edit
-  function openEdit(name, editUrl, updateUrl) {
+  const photoLightbox = viewEl.querySelector('[data-role="photo-lightbox"]');
+  const photoPreview = viewEl.querySelector('[data-role="photo-preview-image"]');
+  const photoAvatar = viewEl.querySelector('[data-role="avatar"]');
+  const photoTitle = viewEl.querySelector('[data-role="title"]');
+  let closeAnimationHandler = null;
+  const finishClosePhotoPreview = (restoreFocus) => {
+    if (closeAnimationHandler) {
+      photoLightbox.removeEventListener("animationend", closeAnimationHandler);
+      closeAnimationHandler = null;
+    }
+    photoLightbox.classList.remove("is-closing");
+    photoLightbox.hidden = true;
+    photoPreview.removeAttribute("src");
+    if (restoreFocus) photoAvatar.focus();
+  };
+  const closePhotoPreview = () => {
+    if (photoLightbox.hidden || photoLightbox.classList.contains("is-closing")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishClosePhotoPreview(true);
+      return;
+    }
+    photoLightbox.classList.add("is-closing");
+    closeAnimationHandler = (event) => {
+      if (event.target === photoLightbox && event.animationName === "viewPhotoSlideDown") {
+        finishClosePhotoPreview(true);
+      }
+    };
+    photoLightbox.addEventListener("animationend", closeAnimationHandler);
+  };
+
+  viewEl.addEventListener("click", (e) => {
+    if (e.target.closest('[data-role="avatar"]') && !photoAvatar.disabled) {
+      const avatarImage = photoAvatar.querySelector("img");
+      if (!avatarImage) return;
+      finishClosePhotoPreview(false);
+      photoLightbox.classList.remove("is-closing");
+      photoPreview.src = avatarImage.src;
+      photoPreview.alt = "Profile photo of " + photoTitle.textContent;
+      photoLightbox.hidden = false;
+      viewEl.querySelector('[data-role="close-photo-preview"]').focus();
+      return;
+    }
+
+    if (e.target.closest('[data-role="close-photo-preview"]') || e.target === photoLightbox) {
+      closePhotoPreview();
+    }
+  });
+
+  viewEl.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !photoLightbox.hidden) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      closePhotoPreview();
+    }
+  }, true);
+
+  viewEl.addEventListener("hidden.bs.modal", () => {
+    finishClosePhotoPreview(false);
+  });
+
+
+  function openEdit(editUrl, updateUrl) {
     const form = editEl.querySelector("form");
     const submit = form.querySelector('[type="submit"]');
     form.action = updateUrl;
-    editEl.querySelector('[data-role="title"]').textContent = name;
-    submit.disabled = true; // until the form has loaded
+    submit.disabled = true;
     modal(editEl).show();
     load(editUrl, editEl.querySelector('[data-role="body"]')).then((ok) => {
       submit.disabled = !ok;
       if (ok && window.initProfileAddressForm) window.initProfileAddressForm(form);
+      if (ok && window.setModalSaveChangesTracking) {
+        window.setModalSaveChangesTracking(form, true);
+      }
     });
   }
 
-  // ---- Delete
+
   function openDelete(btn) {
     if (!deleteEl) return;
     deleteEl.querySelector('[data-role="name"]').textContent = btn.dataset.name;
@@ -128,11 +191,11 @@
     if (!btn) return;
     const action = btn.dataset.action;
     if (action === "view") openView(btn);
-    else if (action === "edit") openEdit(btn.dataset.name, btn.dataset.url, btn.dataset.updateUrl);
+    else if (action === "edit") openEdit(btn.dataset.url, btn.dataset.updateUrl);
     else if (action === "delete") openDelete(btn);
   });
 
-  // ---- Reopen after a failed save (?register=1 / ?edit={id})
+
   const params = new URLSearchParams(location.search);
   if (params.has("register") || params.has("edit")) {
     params.delete("register");
@@ -140,16 +203,120 @@
     const qs = params.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
-  // With a duplicate warning, duplicate-guard.js shows it first and returns
-  // to the form on "Back to form"
+
+
+  if (editEl.dataset.openOnLoad && window.setModalSaveChangesTracking) {
+    window.setModalSaveChangesTracking(editEl.querySelector("form"), true);
+  }
   if (!window.__duplicatePayload) {
     [registerEl, editEl].forEach((el) => {
-      if (el && el.dataset.openOnLoad) modal(el).show();
+      if (el && el.dataset.openOnLoad) {
+        modal(el).show();
+      }
     });
   }
 })();
 
-// Bulk profile import: CSV or Excel, with preview and duplicate-safe server insertion.
+
+(function () {
+  document.addEventListener("change", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const input = event.target.closest(".reg-photo-input");
+    if (!input) return;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File is too large. Maximum size is 5 MB.");
+      input.value = "";
+      return;
+    }
+
+    const box = input.closest(".reg-photo-box");
+    const preview = box?.querySelector("#regPhotoPreview");
+    const icon = box?.querySelector("#regPhotoIcon");
+    const removeButton = box?.querySelector('[data-role="remove-photo"]');
+    const removeField = input.form?.querySelector('[name="remove_photo"]');
+    if (!box || !preview || !icon || !removeButton) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        alert("The selected photo could not be previewed. Please try another image.");
+        input.value = "";
+        return;
+      }
+      if (removeField) removeField.value = "0";
+      preview.src = reader.result;
+      preview.hidden = false;
+      icon.hidden = true;
+      removeButton.hidden = false;
+      box.classList.add("has-photo");
+    };
+    reader.onerror = () => {
+      alert("The selected photo could not be previewed. Please try another image.");
+      input.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const removeButton = event.target.closest('[data-role="remove-photo"]');
+    if (!removeButton) return;
+    const box = removeButton.closest(".reg-photo-box");
+    const form = removeButton.closest("form");
+    const input = box?.querySelector(".reg-photo-input");
+    const preview = box?.querySelector("#regPhotoPreview");
+    const icon = box?.querySelector("#regPhotoIcon");
+    const removeField = form?.querySelector('[name="remove_photo"]');
+    if (!box || !input || !preview || !icon) return;
+
+    input.value = "";
+    if (removeField) {
+      removeField.value = removeField.dataset.existingPhoto === "1" ? "1" : "0";
+    }
+    preview.removeAttribute("src");
+    preview.hidden = true;
+    icon.hidden = false;
+    removeButton.hidden = true;
+    box.classList.remove("has-photo");
+  });
+
+  document.addEventListener("reset", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.querySelector(".reg-photo-box")) return;
+
+    window.setTimeout(() => {
+      const box = form.querySelector(".reg-photo-box");
+      const input = box?.querySelector(".reg-photo-input");
+      const preview = box?.querySelector("#regPhotoPreview");
+      const icon = box?.querySelector("#regPhotoIcon");
+      const removeButton = box?.querySelector('[data-role="remove-photo"]');
+      const removeField = form.querySelector('[name="remove_photo"]');
+      if (!box || !input || !preview || !icon || !removeButton) return;
+
+      const originalSrc = preview.dataset.originalSrc;
+      if (originalSrc && removeField?.value !== "1") {
+        preview.src = originalSrc;
+        preview.hidden = false;
+        icon.hidden = true;
+        removeButton.hidden = false;
+        box.classList.add("has-photo");
+      } else {
+        preview.removeAttribute("src");
+        preview.hidden = true;
+        icon.hidden = false;
+        removeButton.hidden = true;
+        box.classList.remove("has-photo");
+      }
+
+      const livelihood = form.querySelector('[name="livelihood_type"]');
+      livelihood?.dispatchEvent(new Event("change", { bubbles: true }));
+    }, 0);
+  });
+})();
+
+
 (function () {
   const fileInput = document.getElementById("profileImportFile");
   const submit = document.getElementById("profileImportSubmit");

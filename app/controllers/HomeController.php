@@ -1,25 +1,22 @@
 <?php
-/**
- * 7.0 View Dashboard: totals, charts and recent activity from D1-D5.
- * Role matrix: technicians see the limited cards; the Municipal Agriculturist
- * also sees programs/assistance figures and the charts.
- */
+
+
 class HomeController extends Controller
 {
     public function index(): void
     {
-        // Check if user needs to change password on first login
+
         $user = Auth::user();
         $showPasswordModal = false;
         $forcePasswordChange = false;
-        
+
         if ($user && ($user['password_status'] ?? null) === 'needs_change') {
             $showPasswordModal = true;
             $forcePasswordChange = true;
-            $_SESSION['show_password_modal'] = true; // persist across redirects (e.g. after failed attempt)
+            $_SESSION['show_password_modal'] = true;
         } elseif (!empty($_SESSION['show_password_modal'])) {
             $showPasswordModal = true;
-            // If status is still needs_change, keep forced mode
+
             $forcePasswordChange = ($user['password_status'] ?? null) === 'needs_change';
             unset($_SESSION['show_password_modal']);
         }
@@ -28,7 +25,7 @@ class HomeController extends Controller
         $greeting = $hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening');
         $full = Auth::isAgriculturist();
         $isTechnician = !$full;
-        // Get the technician's assigned sector categories for scoped counts
+
         $techSectors = [];
         if ($isTechnician && Auth::id()) {
             $rows = Model::raw(
@@ -44,7 +41,7 @@ class HomeController extends Controller
         $ready = fn (string $t) => RecordModule::tableReady($t);
         $one = fn (string $sql, array $p = []) => Model::query($sql, $p)->fetchColumn();
 
-        // ---- cards
+
         $cards = [[
             'label' => 'Registered profiles', 'icon' => 'people', 'tone' => 'green', 'url' => '/farmers',
             'value' => (int) $one('SELECT COUNT(*) FROM profiles WHERE deleted_at IS NULL'),
@@ -80,7 +77,7 @@ class HomeController extends Controller
                 'note'  => count_label((int) $one('SELECT COUNT(*) FROM assistance_records WHERE YEAR(date_distributed) = ?', [$year]), 'distribution'), 'money' => true];
         }
 
-        // Label for technicians: show which sectors they're assigned to
+
         $sectorLabel = '';
         if ($isTechnician && $techSectors) {
             $sectorNames = array_map(fn($s) => match($s) {
@@ -89,10 +86,10 @@ class HomeController extends Controller
             $sectorLabel = 'Assigned sectors: ' . implode(', ', $sectorNames);
         }
 
-        // ---- charts (agriculturist)
+
         $charts = [];
         if ($full) {
-            // Only barangays that have profiles (no row of empty bars)
+
             $byBarangay = Model::raw(
                 'SELECT b.name, COUNT(p.id) n FROM barangays b JOIN profiles p ON p.barangay_id = b.id AND p.deleted_at IS NULL
                  GROUP BY b.id, b.name ORDER BY n DESC, b.name LIMIT 10');
@@ -107,7 +104,7 @@ class HomeController extends Controller
             }
         }
 
-        // ---- production volumes (bar chart in dashboard)
+
         $production = [];
         if ($ready('production_records')) {
             $prodRows = Model::raw(
@@ -129,7 +126,7 @@ class HomeController extends Controller
             }
         }
 
-        // ---- recent activity
+
         $recentProfiles = Model::raw(
             "SELECT p.id, CONCAT(p.last_name, ', ', p.first_name) AS name, b.name AS barangay, p.created_at
              FROM profiles p JOIN barangays b ON b.id = p.barangay_id WHERE p.deleted_at IS NULL ORDER BY p.created_at DESC LIMIT 5");

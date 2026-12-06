@@ -1,12 +1,6 @@
 <?php
-/**
- * System (Municipal Agriculturist only): one page, tabs
- *   users     user accounts (add / edit / deactivate; never deleted)
- *   access    role capability matrix (from the design outline)
- *   audit     audit log viewer
- *   backup    download a full .sql backup of the database
- *   settings  office details, report header and signatories
- */
+
+
 class SystemController extends Controller
 {
     public const TABS = [
@@ -22,7 +16,6 @@ class SystemController extends Controller
 
     private const USER_LABELS = ['full_name' => 'Full name', 'username' => 'Username', 'role' => 'Role', 'sector' => 'Sector', 'password' => 'Password'];
 
-    // ------------------------------------------------------------------ page
 
     public function index(): void
     {
@@ -41,17 +34,20 @@ class SystemController extends Controller
             case 'users':
                 $form   = (string) $this->input('form', '');
                 $editId = (int) $this->input('id', 0);
+                if ($form === 'edit' && $editId === Auth::id()) {
+                    $this->redirect('/account');
+                }
                 $users  = Model::raw('SELECT id, full_name, username, email, role, sector, is_active, last_login_at, created_at FROM users ORDER BY is_active DESC, full_name');
-                
-                // Pre-fetch sectors for all technicians
+
+
                 $userSectors = [];
                 foreach ($users as $u) {
                     if ($u['role'] === 'technician') {
-                        $assignments = UserSector::active($u['id']);  // Only active assignments
+                        $assignments = UserSector::active($u['id']);
                         $userSectors[$u['id']] = array_map(fn($a) => $a['sector_id'], $assignments);
                     }
                 }
-                
+
                 $userFilters = [
                     'q'      => trim((string) $this->input('q', '')),
                     'role'   => (string) $this->input('role', ''),
@@ -59,8 +55,8 @@ class SystemController extends Controller
                     'status' => (string) $this->input('status', ''),
                 ];
                 $data += [
-                    'users'       => $users,   // all users: the edit modal needs every row
-                    'userSectors' => $userSectors,  // sector assignments for display
+                    'users'       => $users,
+                    'userSectors' => $userSectors,
                     'userFilters' => $userFilters,
                     'listUsers'   => array_values(array_filter($users, function ($u) use ($userFilters) {
                         $q = mb_strtolower($userFilters['q']);
@@ -89,7 +85,7 @@ class SystemController extends Controller
         $this->view('system/index', $data);
     }
 
-    /** Old /system/users, /system/backup, ... links open the matching tab. */
+
     public function legacy(): void
     {
         $map = ['/system/users' => 'users', '/system/users/create' => 'users', '/system/access-control' => 'access',
@@ -97,7 +93,6 @@ class SystemController extends Controller
         $this->redirect('/system?tab=' . ($map[current_path()] ?? 'users'));
     }
 
-    // ------------------------------------------------------------------ users
 
     public function storeUser(): void
     {
@@ -114,7 +109,7 @@ class SystemController extends Controller
         $old = $id ? (User::find($id) ?? abort(404, 'User not found.')) : null;
         $back = '/system?tab=users&form=' . ($id ? 'edit&id=' . $id : 'add');
 
-        // Check what was actually posted
+
         $postedSectors = isset($_POST['sectors']) ? (array)$_POST['sectors'] : [];
 
         $data = [
@@ -122,10 +117,10 @@ class SystemController extends Controller
             'username'  => strtolower((string) $this->input('username', '')),
             'email'     => (string) $this->input('email', ''),
             'role'      => $this->input('role'),
-            'password'  => (string) ($_POST['password'] ?? ''),   // not trimmed
-            'sectors'   => $postedSectors,    // Array of sector IDs
+            'password'  => (string) ($_POST['password'] ?? ''),
+            'sectors'   => $postedSectors,
         ];
-        
+
         $rules = [
             'full_name' => 'required|max:120',
             'username'  => 'required|min:3|max:50|unique:users,username' . ($id ? ',' . $id : ''),
@@ -133,15 +128,15 @@ class SystemController extends Controller
             'role'      => 'required|in:' . implode(',', array_keys(self::ROLES)),
             'password'  => ($id ? 'nullable' : 'required') . '|min:8|max:72',
         ];
-        
-        // Validate sectors (required for technicians)
+
+
         if ($data['role'] === 'technician' && empty($data['sectors'])) {
-            $data['sectors'] = []; // Will fail validation below
+            $data['sectors'] = [];
         }
-        
+
         $v = Validator::make($data, $rules, self::USER_LABELS);
         $errors = $v->errors();
-        
+
         if (!isset($errors['username']) && !preg_match('/^[a-z0-9._-]+$/', $data['username'])) {
             $errors['username'][] = 'Username may only use letters, numbers, dots, dashes and underscores.';
         }
@@ -151,7 +146,7 @@ class SystemController extends Controller
         if ($data['role'] === 'technician' && empty($data['sectors'])) {
             $errors['sectors'][] = 'At least one sector must be selected for technicians.';
         }
-        // Don't let the last active agriculturist lose that role (nobody could manage users)
+
         if ($old && $old['role'] === 'agriculturist' && $data['role'] !== 'agriculturist' && $this->activeAgriculturists($id) === 0) {
             $errors['role'][] = 'At least one active Municipal Agriculturist account is required.';
         }
@@ -167,89 +162,87 @@ class SystemController extends Controller
             'username'  => $clean['username'],
             'email'     => $clean['email'] ?: null,
             'role'      => $clean['role'],
-            // Agriculturists always cover every sector (backward compat)
+
             'sector'    => $clean['role'] === 'agriculturist' ? 'all' : 'crops',
         ];
         if ($data['password'] !== '') {
             $row['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
-            // Set password_status for new users or when password is changed
+
             $row['password_status'] = $old ? 'active' : 'needs_change';
         }
 
         if ($old) {
-            // Update user
+
             User::update($id, $row);
-            
-            // Log audit for user changes
+
+
             [$o, $n] = AuditService::diff($old, $row, ['full_name', 'username', 'email', 'role']);
             if ($n) {
                 AuditService::log('update', 'users', $id, $o ?: null, ($n + (isset($row['password_hash']) ? ['password' => 'changed'] : [])) ?: null);
             }
-            
-            // Handle sector assignments
+
+
             if ($data['role'] === 'technician') {
                 $this->updateUserSectors($id, $data['sectors']);
             }
-            
-            // Sync legacy users.sector column to match actual assignments
+
+
             $this->syncLegacySectorField($id, $clean['role']);
-            
-            // Log to user_audit as well
+
+
             if (isset($row['password_hash'])) {
                 UserAudit::logAction($id, 'password_changed', Auth::id());
             }
-            
+
             if ($id === Auth::id()) {
-                // Keep the top bar and permissions in step with the edit
+
                 $_SESSION['user'] = array_merge($_SESSION['user'], array_diff_key($row, ['password_hash' => 1]));
             }
             flash('success', $row['full_name'] . ' was updated.');
         } else {
-            // Create new user
+
             $newId = User::insert($row + ['is_active' => 1]);
             AuditService::log('create', 'users', $newId, null, $row);
-            
-            // Assign sectors
+
+
             if ($data['role'] === 'technician') {
                 $this->assignUserSectors($newId, $data['sectors']);
             } elseif ($data['role'] === 'agriculturist') {
-                // Assign all sectors for agriculturists (optional)
+
                 $allSectors = Model::raw('SELECT id FROM sectors WHERE is_active = 1');
                 $sectorIds = array_column($allSectors, 'id');
                 $this->assignUserSectors($newId, $sectorIds);
             }
-            
-            // Sync legacy users.sector column to match actual assignments
+
+
             $this->syncLegacySectorField($newId, $clean['role']);
-            
-            // Log to user_audit
+
+
             UserAudit::logAction($newId, 'created', Auth::id(), null, [
                 'full_name' => $row['full_name'],
                 'username' => $row['username'],
                 'role' => $row['role'],
             ]);
-            
+
             flash('success', 'Account created for ' . $row['full_name'] . '.');
         }
         $this->redirect('/system?tab=users');
     }
-    
-    /**
-     * Update sector assignments for a technician
-     */
+
+
     private function updateUserSectors(int $userId, array $newSectorIds): void
     {
         $currentAssignments = UserSector::active($userId);
         $currentSectorIds = array_column($currentAssignments, 'sector_id');
-        
-        // Remove sectors that are no longer in the list
+
+
         foreach ($currentAssignments as $assignment) {
             if (!in_array($assignment['sector_id'], $newSectorIds)) {
                 UserSector::update($assignment['id'], [
                     'removed_at' => date('Y-m-d H:i:s'),
                     'removal_reason' => 'Updated by user management',
                 ]);
-                // Log to user_audit
+
                 $sector = Sector::find($assignment['sector_id']);
                 UserAudit::logAction($userId, 'sectors_removed', Auth::id(), null, [
                     'sector_id' => $assignment['sector_id'],
@@ -257,8 +250,8 @@ class SystemController extends Controller
                 ]);
             }
         }
-        
-        // Add new sectors
+
+
         foreach ($newSectorIds as $sectorId) {
             if (!in_array($sectorId, $currentSectorIds)) {
                 UserSector::insert([
@@ -267,7 +260,7 @@ class SystemController extends Controller
                     'assigned_by' => Auth::id(),
                     'assigned_at' => date('Y-m-d H:i:s'),
                 ]);
-                // Log to user_audit
+
                 $sector = Sector::find($sectorId);
                 UserAudit::logAction($userId, 'sectors_assigned', Auth::id(), null, [
                     'sector_id' => $sectorId,
@@ -276,10 +269,8 @@ class SystemController extends Controller
             }
         }
     }
-    
-    /**
-     * Assign sectors to a new user
-     */
+
+
     private function assignUserSectors(int $userId, array $sectorIds): void
     {
         foreach ($sectorIds as $sectorId) {
@@ -289,7 +280,7 @@ class SystemController extends Controller
                 'assigned_by' => Auth::id(),
                 'assigned_at' => date('Y-m-d H:i:s'),
             ]);
-            // Log to user_audit
+
             $sector = Sector::find($sectorId);
             UserAudit::logAction($userId, 'sectors_assigned', Auth::id(), null, [
                 'sector_id' => $sectorId,
@@ -298,13 +289,7 @@ class SystemController extends Controller
         }
     }
 
-    /**
-     * Keep the legacy users.sector column in sync with the user_sectors table.
-     *
-     * Agriculturists are always 'all'. For technicians we look at the actual
-     * active assignments: a single distinct sector code maps directly; multiple
-     * codes collapse to 'all'.
-     */
+
     private function syncLegacySectorField(int $userId, string $role): void
     {
         if ($role === 'agriculturist') {
@@ -312,7 +297,7 @@ class SystemController extends Controller
             return;
         }
 
-        // Technician: derive from the live user_sectors rows.
+
         $rows = Model::raw(
             'SELECT s.code FROM user_sectors us
              JOIN sectors s ON s.id = us.sector_id
@@ -327,13 +312,13 @@ class SystemController extends Controller
         User::update($userId, ['sector' => $sector]);
     }
 
-    /** Deactivate / reactivate (accounts are never deleted, so the audit trail keeps its names). */
+
     public function toggleUser(string $id): void
     {
         $user = User::find((int) $id) ?? abort(404, 'User not found.');
         $activate = !$user['is_active'];
         $reason = (string) $this->input('reason', '');
-        
+
         if (!$activate && (int) $user['id'] === Auth::id()) {
             flash('danger', 'You cannot deactivate your own account.');
             $this->redirect('/system?tab=users');
@@ -342,16 +327,16 @@ class SystemController extends Controller
             flash('danger', 'At least one active Municipal Agriculturist account is required.');
             $this->redirect('/system?tab=users');
         }
-        
-        // For deactivation, require reason
+
+
         if (!$activate && empty($reason)) {
             flash('danger', 'A deactivation reason is required.');
             $this->redirect('/system?tab=users&form=edit&id=' . $id);
         }
-        
-        // Update user status
+
+
         if ($activate) {
-            // Reactivation
+
             User::update((int) $user['id'], [
                 'is_active' => 1,
                 'deactivated_at' => null,
@@ -362,7 +347,7 @@ class SystemController extends Controller
             UserAudit::logAction((int) $user['id'], 'reactivated', Auth::id(), null, null, $reason);
             flash('success', $user['full_name'] . ' can log in again.');
         } else {
-            // Deactivation
+
             User::update((int) $user['id'], [
                 'is_active' => 0,
                 'deactivated_at' => date('Y-m-d H:i:s'),
@@ -381,43 +366,39 @@ class SystemController extends Controller
         return (int) Model::query("SELECT COUNT(*) FROM users WHERE role = 'agriculturist' AND is_active = 1 AND id <> ?", [$excludeId])->fetchColumn();
     }
 
-    // ------------------------------------------------------------------ user sectors
 
-    /**
-     * Assign a sector to a technician (AJAX)
-     */
     public function assignSector(): void
     {
         $userId = (int) $this->input('user_id');
         $sectorId = (int) $this->input('sector_id');
-        
+
         $user = User::find($userId) ?? abort(404, 'User not found');
         if ($user['role'] !== 'technician') {
             $this->json(['success' => false, 'error' => 'Only technicians can be assigned sectors'], 400);
         }
-        
+
         $sector = Sector::find($sectorId) ?? abort(404, 'Sector not found');
-        
-        // Check if already assigned
+
+
         $existing = UserSector::raw('SELECT id FROM user_sectors WHERE user_id = ? AND sector_id = ? AND removed_at IS NULL', [$userId, $sectorId]);
         if ($existing) {
             $this->json(['success' => false, 'error' => 'This sector is already assigned to this user'], 400);
         }
-        
-        // Assign sector
+
+
         UserSector::insert([
             'user_id' => $userId,
             'sector_id' => $sectorId,
             'assigned_by' => Auth::id(),
             'assigned_at' => date('Y-m-d H:i:s'),
         ]);
-        
-        // Log audit
+
+
         UserAudit::logAction($userId, 'sectors_assigned', Auth::id(), null, [
             'sector_id' => $sectorId,
             'sector_name' => $sector['name'],
         ]);
-        
+
         $this->json([
             'success' => true,
             'message' => 'Sector assigned successfully',
@@ -429,46 +410,44 @@ class SystemController extends Controller
         ]);
     }
 
-    /**
-     * Remove a sector from a technician (AJAX)
-     */
+
     public function removeSector(): void
     {
         $userId = (int) $this->input('user_id');
         $sectorId = (int) $this->input('sector_id');
         $reason = (string) $this->input('reason', 'User management');
-        
+
         $user = User::find($userId) ?? abort(404, 'User not found');
         if ($user['role'] !== 'technician') {
             $this->json(['success' => false, 'error' => 'Only technicians have sectors assigned'], 400);
         }
-        
+
         $sector = Sector::find($sectorId) ?? abort(404, 'Sector not found');
-        
-        // Find the assignment
+
+
         $assignment = UserSector::raw('SELECT id FROM user_sectors WHERE user_id = ? AND sector_id = ? AND removed_at IS NULL', [$userId, $sectorId]);
         if (!$assignment) {
             $this->json(['success' => false, 'error' => 'This sector is not currently assigned'], 400);
         }
-        
-        // Check if technician will have at least one sector remaining
+
+
         $remaining = UserSector::raw('SELECT COUNT(*) as count FROM user_sectors WHERE user_id = ? AND removed_at IS NULL AND sector_id <> ?', [$userId, $sectorId]);
         if ($remaining[0]['count'] === 0) {
             $this->json(['success' => false, 'error' => 'Technician must have at least one sector assigned'], 400);
         }
-        
-        // Remove assignment
+
+
         UserSector::update($assignment[0]['id'], [
             'removed_at' => date('Y-m-d H:i:s'),
             'removal_reason' => $reason,
         ]);
-        
-        // Log audit
+
+
         UserAudit::logAction($userId, 'sectors_removed', Auth::id(), [
             'sector_id' => $sectorId,
             'sector_name' => $sector['name'],
         ], null, $reason);
-        
+
         $this->json([
             'success' => true,
             'message' => 'Sector removed successfully',
@@ -480,15 +459,13 @@ class SystemController extends Controller
         ]);
     }
 
-    /**
-     * Get user sectors (AJAX - returns JSON)
-     */
+
     public function getUserSectors(): void
     {
         $userId = (int) $this->input('user_id');
-        
+
         $user = User::find($userId) ?? abort(404, 'User not found');
-        
+
         $activeSectors = UserSector::raw('
             SELECT us.*, s.name, s.code
             FROM user_sectors us
@@ -496,9 +473,9 @@ class SystemController extends Controller
             WHERE us.user_id = ? AND us.removed_at IS NULL
             ORDER BY s.name
         ', [$userId]);
-        
+
         $allSectors = Sector::where('is_active = 1', [], 'name ASC');
-        
+
         $this->json([
             'success' => true,
             'data' => [
@@ -511,7 +488,6 @@ class SystemController extends Controller
         ]);
     }
 
-    // ------------------------------------------------------------------ audit log
 
     private function auditData(): array
     {
@@ -548,15 +524,10 @@ class SystemController extends Controller
                 'result' => ['data' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per_page' => $perPage]];
     }
 
-    // ------------------------------------------------------------------ backup
 
-    /** Server copies live here (web access blocked by storage/backups/.htaccess). */
     private const BACKUP_DIR = BASE_PATH . '/storage/backups';
 
-    /**
-     * Full SQL dump (structure + data) of the application database.
-     * mode=download streams it to the browser; mode=server saves a copy in storage/backups.
-     */
+
     public function backup(): void
     {
         $name = (string) config('db.name');
@@ -656,7 +627,7 @@ class SystemController extends Controller
         exit;
     }
 
-    /** Backups saved on the server, newest first. */
+
     private function storedBackups(): array
     {
         $files = glob(self::BACKUP_DIR . '/mao-system-*.sql') ?: [];
@@ -729,13 +700,13 @@ class SystemController extends Controller
         }));
     }
 
-    /** Writes the dump to $out; returns the number of tables. */
+
     private function writeDump($out, string $name): int
     {
         $db = Database::connect();
         $tables = array_column(Model::raw(
             'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = "BASE TABLE" ORDER BY TABLE_NAME', [$name]), 'TABLE_NAME');
-        // Generated columns can't be inserted into
+
         $generated = [];
         foreach (Model::raw('SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND EXTRA LIKE "%GENERATED%"', [$name]) as $c) {
             $generated[$c['TABLE_NAME']][$c['COLUMN_NAME']] = true;
@@ -772,7 +743,6 @@ class SystemController extends Controller
         return count($tables);
     }
 
-    // ------------------------------------------------------------------ settings
 
     public function saveSettings(): void
     {

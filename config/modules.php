@@ -1,22 +1,5 @@
 <?php
-/**
- * Record modules: one page per module, one tab per record type.
- * ModuleController + RecordModule + views/modules/index.php render and save
- * every tab from this config, so adding a field means adding a line here
- * (and the column in database/schema_modules.sql).
- *
- * Tab keys:
- *   table      database table (soft deletes via deleted_at)
- *   label      tab label            singular  used in "Add Farm", messages
- *   icon       Bootstrap icon       sector    technician write restriction (crops|livestock_poultry|fisheries|null)
- *   fields     name => [label, type, required?, options?, col?, help?, max?, step?, list?]
- *              types: text, textarea, number, integer, date, month, select,
- *                     barangay, profile, farm, organization, members (many profiles)
- *   list       columns shown in the table (field names, or 'computed:<key>')
- *   search     columns matched by the search box ('profile_id' searches the name)
- *   filters    field names shown as filter dropdowns (select/barangay types)
- *   order      ORDER BY for the list (columns of the table)
- */
+
 
 $commodities = [
     'rice' => 'Rice', 'corn' => 'Corn', 'sugarcane' => 'Sugarcane', 'coconut' => 'Coconut',
@@ -27,9 +10,7 @@ $fishSpecies = ['Bangus' => 'Bangus', 'Tilapia' => 'Tilapia', 'Shrimp' => 'Shrim
 
 return [
 
-    // ======================================================================
-    // 2.0 Record Agricultural Resources (D2), with farm/fishery location (D3)
-    // ======================================================================
+
     'resources' => [
         'title'    => 'Resources',
         'subtitle' => 'Farms, fishery assets, livestock, equipment and organizations linked to registered profiles.',
@@ -71,7 +52,7 @@ return [
                     'size_capacity'   => ['label' => 'Size / capacity', 'type' => 'text', 'max' => 60, 'col' => 'col-md-4', 'help' => 'e.g. 3 GT, 28 ft, 500 m net.'],
                     'area_ha'         => ['label' => 'Area (ha)', 'type' => 'number', 'positive' => true, 'step' => '0.0001', 'col' => 'col-md-4', 'help' => 'Required for fishponds and aquaculture units.'],
                     'species'         => ['label' => 'Species', 'type' => 'select', 'options' => $fishSpecies, 'col' => 'col-md-4'],
-                    'status'          => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['operational' => 'Operational', 'idle' => 'Idle', 'damaged' => 'Damaged', 'retired' => 'Retired'], 'col' => 'col-md-4', 'default' => 'operational'],
+                    'status'          => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['operational' => 'Operational', 'idle' => 'Idle', 'damaged' => 'Damaged', 'retired' => 'Retired'], 'col' => 'col-md-4'],
                     'latitude'        => ['label' => 'Latitude', 'type' => 'number', 'step' => '0.0000001', 'col' => 'col-md-4', 'min' => -90, 'max_value' => 90],
                     'longitude'       => ['label' => 'Longitude', 'type' => 'number', 'step' => '0.0000001', 'col' => 'col-md-4', 'min' => -180, 'max_value' => 180],
                     'remarks'         => ['label' => 'Remarks', 'type' => 'textarea', 'col' => 'col-12'],
@@ -120,7 +101,7 @@ return [
                     'description'     => ['label' => 'Brand / model / serial', 'type' => 'text', 'max' => 150, 'col' => 'col-md-5'],
                     'quantity'        => ['label' => 'Quantity', 'type' => 'integer', 'required' => true, 'positive' => true, 'col' => 'col-md-3', 'default' => '1'],
                     'item_condition'  => ['label' => 'Condition', 'type' => 'select', 'required' => true, 'options' => [
-                        'good' => 'Good', 'fair' => 'Fair', 'needs_repair' => 'Needs repair', 'unserviceable' => 'Unserviceable'], 'col' => 'col-md-4', 'default' => 'good'],
+                        'good' => 'Good', 'fair' => 'Fair', 'needs_repair' => 'Needs repair', 'unserviceable' => 'Unserviceable'], 'col' => 'col-md-4'],
                     'ownership'       => ['label' => 'Held by', 'type' => 'select', 'required' => true, 'options' => [
                         'individual' => 'Individual farmer', 'organization' => 'Organization', 'lgu' => 'LGU / MAO'], 'col' => 'col-md-4'],
                     'barangay_id'     => ['label' => 'Barangay', 'type' => 'barangay', 'required' => true, 'col' => 'col-md-4'],
@@ -131,7 +112,7 @@ return [
                     'remarks'         => ['label' => 'Remarks', 'type' => 'textarea', 'col' => 'col-12'],
                 ],
                 'sections' => ['equipment_type' => 'Equipment', 'ownership' => 'Held by', 'date_acquired' => 'Acquisition', 'remarks' => 'Notes'],
-                // A farmer OR an organization holds it, never both (LGU-held: neither)
+
                 'rules'   => [
                     'required_if'  => ['profile_id' => ['ownership', ['individual']], 'organization_id' => ['ownership', ['organization']]],
                     'blank_unless' => ['profile_id' => ['ownership', ['individual']], 'organization_id' => ['ownership', ['organization']]],
@@ -154,7 +135,7 @@ return [
                     'registering_agency' => ['label' => 'Registered with', 'type' => 'select', 'options' => ['CDA' => 'CDA', 'DOLE' => 'DOLE', 'SEC' => 'SEC', 'DA' => 'DA', 'LGU' => 'LGU'], 'col' => 'col-md-4'],
                     'date_established'   => ['label' => 'Date established', 'type' => 'date', 'not_future' => true, 'col' => 'col-md-4'],
                     'contact_no'         => ['label' => 'Contact number', 'type' => 'text', 'max' => 20, 'col' => 'col-md-4'],
-                    'status'             => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Active', 'inactive' => 'Inactive', 'dissolved' => 'Dissolved'], 'col' => 'col-md-4', 'default' => 'active'],
+                    'status'             => ['label' => 'Status', 'type' => 'select', 'required' => true, 'options' => ['active' => 'Active', 'inactive' => 'Inactive', 'dissolved' => 'Dissolved'], 'col' => 'col-md-4'],
                     'members'            => ['label' => 'Members', 'type' => 'members', 'pivot' => ['table' => 'organization_members', 'fk' => 'organization_id'], 'col' => 'col-12',
                                              'help' => 'Pick from registered profiles. Hold Ctrl (Cmd on Mac) to select more than one.'],
                     'remarks'            => ['label' => 'Remarks', 'type' => 'textarea', 'col' => 'col-12'],
@@ -168,14 +149,11 @@ return [
         ],
     ],
 
-    // ======================================================================
-    // 4.0 Monitor Agricultural Activities (D4)
-    // ======================================================================
+
     'monitoring' => [
         'title'    => 'Monitoring',
         'subtitle' => 'Production, damage and pest incidents, and trainings, linked to registered profiles and farms.',
         'path'     => '/monitoring',
-        'overview' => true,   // first tab: summary of all monitoring records
         'tabs'     => [
 
             'production' => [
@@ -202,11 +180,11 @@ return [
                 'search'  => ['profile_id', 'monitored_by'],
                 'filters' => ['barangay_id', 'commodity', 'season'],
                 'order'   => 'period_month DESC, period_half DESC, id DESC',
-                'yield_preview' => true,   // live "Yield: x per ha" under the form
+                'yield_preview' => true,
             ],
 
             'damage' => [
-                'table' => 'damage_reports', 'label' => 'Damage & Pest', 'singular' => 'Damage Report', 'icon' => 'bug', 'sector' => 'crops',
+                'table' => 'damage_reports', 'label' => 'Damage & Pest', 'singular' => 'Damage Report', 'icon' => 'bug', 'sector' => ['crops', 'fisheries'],
                 'fields' => [
                     'date_occurred'    => ['label' => 'Date occurred', 'type' => 'date', 'required' => true, 'not_future' => true, 'default' => date('Y-m-d'), 'col' => 'col-md-4'],
                     'cause_type'       => ['label' => 'Cause', 'type' => 'select', 'required' => true, 'options' => [
@@ -219,16 +197,17 @@ return [
                         'Red tide' => 'Red tide', 'Fish kill' => 'Fish kill', 'Others' => 'Others',
                     ], 'col' => 'col-md-4'],
                     'barangay_id'      => ['label' => 'Barangay', 'type' => 'barangay', 'required' => true, 'col' => 'col-md-4'],
-                    'profile_id'       => ['label' => 'Affected farmer', 'type' => 'profile', 'col' => 'col-md-4', 'help' => 'Leave blank for an area-wide report.'],
+                    'profile_id'       => ['label' => 'Affected farmer / fisherfolk', 'type' => 'profile', 'col' => 'col-md-4', 'help' => 'Optional; leave blank for an area-wide report.'],
                     'farm_id'          => ['label' => 'Farm / parcel', 'type' => 'farm', 'col' => 'col-md-4'],
-                    'commodity'        => ['label' => 'Commodity', 'type' => 'select', 'required' => true, 'options' => $commodities, 'col' => 'col-md-3'],
+                    'fishery_asset_id' => ['label' => 'Affected pond / fishery asset', 'type' => 'fishery_asset', 'col' => 'col-md-4'],
+                    'commodity'        => ['label' => 'Commodity / fish species', 'type' => 'select', 'required' => true, 'options' => $commodities + $fishSpecies, 'col' => 'col-md-3'],
                     'affected_area_ha' => ['label' => 'Affected area (ha)', 'type' => 'number', 'step' => '0.0001', 'col' => 'col-md-3'],
                     'estimated_loss'   => ['label' => 'Estimated loss (PHP)', 'type' => 'number', 'step' => '0.01', 'col' => 'col-md-3'],
                     'severity'         => ['label' => 'Severity', 'type' => 'select', 'required' => true, 'options' => ['low' => 'Low', 'moderate' => 'Moderate', 'high' => 'High', 'total' => 'Total loss'], 'col' => 'col-md-3'],
                     'action_taken'     => ['label' => 'Action taken / response', 'type' => 'textarea', 'col' => 'col-md-6'],
                     'remarks'          => ['label' => 'Observations / remarks', 'type' => 'textarea', 'col' => 'col-md-6'],
                 ],
-                'sections' => ['date_occurred' => 'Incident', 'barangay_id' => 'Affected farm', 'commodity' => 'Extent of damage', 'action_taken' => 'Response and observations'],
+                'sections' => ['date_occurred' => 'Incident', 'barangay_id' => 'Affected farm / fishery', 'commodity' => 'Extent of damage', 'action_taken' => 'Response and observations'],
                 'list'    => ['date_occurred', 'cause_type', 'calamity_name', 'barangay_id', 'commodity', 'affected_area_ha', 'computed:loss', 'severity'],
                 'search'  => ['calamity_name', 'profile_id'],
                 'filters' => ['barangay_id', 'cause_type', 'severity'],

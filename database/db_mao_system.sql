@@ -1,11 +1,9 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Dec 06, 2026 at 01:32 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+
+
+CREATE DATABASE IF NOT EXISTS `db_mao_system` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `db_mao_system`;
+DROP TEMPORARY TABLE IF EXISTS `_mao_dump_new_tables`;
+CREATE TEMPORARY TABLE `_mao_dump_new_tables` (`table_name` varchar(64) NOT NULL PRIMARY KEY);
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -15,20 +13,12 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+/*!40101 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci */;
 
---
--- Database: `db_mao_system`
---
 
--- --------------------------------------------------------
-
---
--- Table structure for table `assistance_records`
---
-
-CREATE TABLE `assistance_records` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'assistance_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'assistance_records');
+CREATE TABLE IF NOT EXISTS `assistance_records` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `assistance_no` varchar(20) NOT NULL,
   `program_beneficiary_id` int(10) UNSIGNED NOT NULL,
   `assistance_type_id` int(10) UNSIGNED DEFAULT NULL,
@@ -46,22 +36,12 @@ CREATE TABLE `assistance_records` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `assistance_records`
---
 
-INSERT INTO `assistance_records` (`id`, `assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`) VALUES
-(1, 'AST-2026-001', 1, 1, 2.00, 'bag', 750.00, 1500.00, '2026-12-06', 'ACK-2026-001', 'Pearl J. Teodoro', 0, NULL, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(2, 'AST-2026-002', 3, 3, 1.00, 'set', 1200.00, 1200.00, '2026-12-06', 'ACK-2026-002', 'Pearl J. Teodoro', 0, NULL, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `assistance_types`
---
-
-CREATE TABLE `assistance_types` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'assistance_types' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'assistance_types');
+CREATE TABLE IF NOT EXISTS `assistance_types` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(80) NOT NULL,
   `category` enum('seeds','fertilizer','machinery','livestock','boat','fishing_gear','cash','insurance','livelihood','training','other') NOT NULL,
   `unit` varchar(20) DEFAULT NULL,
@@ -71,23 +51,12 @@ CREATE TABLE `assistance_types` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `assistance_types`
---
 
-INSERT INTO `assistance_types` (`id`, `name`, `category`, `unit`, `duplicate_window_months`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Rice Seeds', 'seeds', 'bag', 6, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(2, 'Complete Fertilizer', 'fertilizer', 'bag', 6, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(3, 'Fishing Gear', 'fishing_gear', 'set', 12, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `audit_logs`
---
-
-CREATE TABLE `audit_logs` (
-  `id` bigint(20) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'audit_logs' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'audit_logs');
+CREATE TABLE IF NOT EXISTS `audit_logs` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
   `action` enum('create','update','archive','override') NOT NULL,
   `table_name` varchar(60) NOT NULL,
@@ -98,37 +67,25 @@ CREATE TABLE `audit_logs` (
   `created_at` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
 
---
--- Table structure for table `barangays`
---
 
-CREATE TABLE `barangays` (
-  `id` int(10) UNSIGNED NOT NULL,
+
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'barangays' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'barangays');
+CREATE TABLE IF NOT EXISTS `barangays` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(80) NOT NULL,
   `psgc_code` varchar(20) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `barangays`
---
 
-INSERT INTO `barangays` (`id`, `name`, `psgc_code`) VALUES
-(1, 'Poblacion', NULL),
-(2, 'Ubay', NULL),
-(3, 'Calsada', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `damage_reports`
---
-
-CREATE TABLE `damage_reports` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'damage_reports' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'damage_reports');
+CREATE TABLE IF NOT EXISTS `damage_reports` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED DEFAULT NULL,
   `farm_id` int(10) UNSIGNED DEFAULT NULL,
+  `fishery_asset_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
   `date_occurred` date NOT NULL,
   `cause_type` varchar(20) NOT NULL,
@@ -145,21 +102,12 @@ CREATE TABLE `damage_reports` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `damage_reports`
---
 
-INSERT INTO `damage_reports` (`id`, `profile_id`, `farm_id`, `barangay_id`, `date_occurred`, `cause_type`, `calamity_name`, `commodity`, `affected_area_ha`, `estimated_loss`, `severity`, `action_taken`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 2, 2, 2, '2026-11-26', 'pest', 'Fall Armyworm Infestation', 'corn', 0.2000, 5000.00, 'moderate', 'Field inspection and crop management advice provided', 'Affected area assessed during field inspection', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `equipment`
---
-
-CREATE TABLE `equipment` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'equipment' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'equipment');
+CREATE TABLE IF NOT EXISTS `equipment` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `equipment_type` varchar(40) NOT NULL,
   `description` varchar(150) DEFAULT NULL,
   `quantity` int(10) UNSIGNED NOT NULL DEFAULT 1,
@@ -177,20 +125,11 @@ CREATE TABLE `equipment` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `equipment`
---
 
-INSERT INTO `equipment` (`id`, `equipment_type`, `description`, `quantity`, `item_condition`, `ownership`, `profile_id`, `organization_id`, `barangay_id`, `date_acquired`, `source`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'hand_tractor', 'Hand tractor, 8 HP', 1, 'good', 'organization', NULL, 1, 1, '2024-06-10', 'Department of Agriculture mechanization program', 'Available for member use', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `farming_profiles`
---
-
-CREATE TABLE `farming_profiles` (
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'farming_profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'farming_profiles');
+CREATE TABLE IF NOT EXISTS `farming_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
   `farm_barangay_id` int(10) UNSIGNED DEFAULT NULL,
   `farm_address_detail` varchar(150) DEFAULT NULL,
@@ -202,22 +141,12 @@ CREATE TABLE `farming_profiles` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `farming_profiles`
---
 
-INSERT INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 1, 'Purok 1', 'RSBSA-064528-001', 'active', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
-(2, 2, 'Sitio 2', 'RSBSA-064528-002', 'active', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `farms`
---
-
-CREATE TABLE `farms` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'farms' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'farms');
+CREATE TABLE IF NOT EXISTS `farms` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `farm_name` varchar(120) NOT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
@@ -235,22 +164,12 @@ CREATE TABLE `farms` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `farms`
---
 
-INSERT INTO `farms` (`id`, `profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `boundary_geojson`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 1, 'Santos Rice Farm', 1, 1.2500, 'rice', 'irrigated', 'owner', 10.5220000, 122.8070000, NULL, 'Irrigated rice farm', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
-(2, 2, 'Mendoza Corn Farm', 2, 0.7500, 'corn', 'rainfed', 'tenant', 10.5155000, 122.8190000, NULL, 'Rain-fed corn farm', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `fishery_assets`
---
-
-CREATE TABLE `fishery_assets` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'fishery_assets' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'fishery_assets');
+CREATE TABLE IF NOT EXISTS `fishery_assets` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `asset_type` varchar(20) NOT NULL,
   `name` varchar(120) NOT NULL,
@@ -269,20 +188,11 @@ CREATE TABLE `fishery_assets` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `fishery_assets`
---
 
-INSERT INTO `fishery_assets` (`id`, `profile_id`, `asset_type`, `name`, `registration_no`, `barangay_id`, `size_capacity`, `area_ha`, `species`, `status`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 3, 'boat', 'Mia Reyes Fishing Banca', 'FISH-064528-001', 3, '3 GT, 28 ft', NULL, NULL, 'operational', 10.5260000, 122.7985000, 'Traditional banca for coastal fishing', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `fishery_profiles`
---
-
-CREATE TABLE `fishery_profiles` (
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'fishery_profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'fishery_profiles');
+CREATE TABLE IF NOT EXISTS `fishery_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
   `fishery_barangay_id` int(10) UNSIGNED DEFAULT NULL,
   `fishery_address_detail` varchar(150) DEFAULT NULL,
@@ -295,33 +205,22 @@ CREATE TABLE `fishery_profiles` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `fishery_profiles`
---
 
-INSERT INTO `fishery_profiles` (`id`, `fishery_barangay_id`, `fishery_address_detail`, `rsbsa_no`, `fishr_no`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(3, 3, 'Purok 3', NULL, 'FISHR-064528-001', 'active', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `id_sequences`
---
-
-CREATE TABLE `id_sequences` (
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'id_sequences' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'id_sequences');
+CREATE TABLE IF NOT EXISTS `id_sequences` (
   `prefix` varchar(10) NOT NULL,
   `year` smallint(6) NOT NULL,
   `last_number` int(10) UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
 
---
--- Table structure for table `livestock_records`
---
 
-CREATE TABLE `livestock_records` (
-  `id` int(10) UNSIGNED NOT NULL,
+
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'livestock_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'livestock_records');
+CREATE TABLE IF NOT EXISTS `livestock_records` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
   `category` varchar(20) NOT NULL,
@@ -335,33 +234,22 @@ CREATE TABLE `livestock_records` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `livestock_records`
---
 
-INSERT INTO `livestock_records` (`id`, `profile_id`, `barangay_id`, `category`, `species`, `head_count`, `purpose`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 2, 2, 'livestock', 'goat', 4, 'breeding', 'Raised for breeding', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `notification_reads`
---
-
-CREATE TABLE `notification_reads` (
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'notification_reads' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'notification_reads');
+CREATE TABLE IF NOT EXISTS `notification_reads` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `notif_key` varchar(100) NOT NULL,
   `read_at` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
 
---
--- Table structure for table `organizations`
---
 
-CREATE TABLE `organizations` (
-  `id` int(10) UNSIGNED NOT NULL,
+
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'organizations' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'organizations');
+CREATE TABLE IF NOT EXISTS `organizations` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(150) NOT NULL,
   `org_type` varchar(40) NOT NULL,
   `barangay_id` int(10) UNSIGNED DEFAULT NULL,
@@ -377,43 +265,24 @@ CREATE TABLE `organizations` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `organizations`
---
 
-INSERT INTO `organizations` (`id`, `name`, `org_type`, `barangay_id`, `registration_no`, `registering_agency`, `date_established`, `contact_no`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Pulupandan Rice Farmers Association', 'association', 1, 'RFA-2024-001', 'Municipal Agriculture Office', '2024-01-15', NULL, 'active', 'Organized to support local rice farmers', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `organization_members`
---
-
-CREATE TABLE `organization_members` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'organization_members' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'organization_members');
+CREATE TABLE IF NOT EXISTS `organization_members` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `organization_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `position` varchar(40) NOT NULL DEFAULT 'Member',
   `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `organization_members`
---
 
-INSERT INTO `organization_members` (`id`, `organization_id`, `profile_id`, `position`, `created_at`) VALUES
-(1, 1, 1, 'President', '2026-12-06 12:18:26'),
-(2, 1, 2, 'Member', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `production_records`
---
-
-CREATE TABLE `production_records` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'production_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'production_records');
+CREATE TABLE IF NOT EXISTS `production_records` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `farm_id` int(10) UNSIGNED DEFAULT NULL,
   `barangay_id` int(10) UNSIGNED NOT NULL,
@@ -435,21 +304,12 @@ CREATE TABLE `production_records` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `production_records`
---
 
-INSERT INTO `production_records` (`id`, `profile_id`, `farm_id`, `barangay_id`, `commodity`, `season`, `period_month`, `period_half`, `area_planted_ha`, `area_harvested_ha`, `volume`, `unit`, `farm_gate_price`, `date_monitored`, `monitored_by`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 1, 1, 1, 'rice', 'wet', '2026-12', 1, 1.2500, 1.1000, 6.20, 'mt', 21.50, '2026-12-06', 'Pearl J. Teodoro', 'Wet-season harvest monitoring', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `profiles`
---
-
-CREATE TABLE `profiles` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'profiles');
+CREATE TABLE IF NOT EXISTS `profiles` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `last_name` varchar(60) NOT NULL,
   `first_name` varchar(60) NOT NULL,
   `middle_name` varchar(60) DEFAULT NULL,
@@ -467,23 +327,12 @@ CREATE TABLE `profiles` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `profiles`
---
 
-INSERT INTO `profiles` (`id`, `last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Santos', 'Ana', NULL, NULL, 'Female', '1992-04-20', NULL, 1, 'Purok 1', 'active', 'santosana', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
-(2, 'Mendoza', 'Leo', NULL, NULL, 'Male', '1985-08-03', NULL, 2, 'Sitio 2', 'active', 'mendozaleo', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
-(3, 'Reyes', 'Mia', NULL, NULL, 'Female', '1996-11-27', NULL, 3, 'Purok 3', 'active', 'reyesmia', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `programs`
---
-
-CREATE TABLE `programs` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'programs' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'programs');
+CREATE TABLE IF NOT EXISTS `programs` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `program_no` varchar(20) NOT NULL,
   `name` varchar(150) NOT NULL,
   `description` text DEFAULT NULL,
@@ -501,21 +350,12 @@ CREATE TABLE `programs` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `programs`
---
 
-INSERT INTO `programs` (`id`, `program_no`, `name`, `description`, `objectives`, `source_agency`, `year`, `allocation_amount`, `target_beneficiaries`, `start_date`, `end_date`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'PUL-2026-001', 'Rice and Fisheries Livelihood Assistance Program', 'Livelihood support for rice farmers and municipal fishers.', 'Improve farm productivity and strengthen household income through agricultural inputs and fishing equipment.', 'Municipal Agriculture Office', 2026, 85000.00, 3, '2026-11-06', '2027-02-04', 'ongoing', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `program_beneficiaries`
---
-
-CREATE TABLE `program_beneficiaries` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'program_beneficiaries' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'program_beneficiaries');
+CREATE TABLE IF NOT EXISTS `program_beneficiaries` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `program_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `status` enum('identified','validated','approved','served','removed') NOT NULL DEFAULT 'identified',
@@ -525,23 +365,12 @@ CREATE TABLE `program_beneficiaries` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `program_beneficiaries`
---
 
-INSERT INTO `program_beneficiaries` (`id`, `program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'served', 'Received rice seed assistance', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(2, 1, 2, 'approved', 'Approved for agricultural input assistance', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(3, 1, 3, 'served', 'Received fishing gear assistance', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `program_unit_allocations`
---
-
-CREATE TABLE `program_unit_allocations` (
-  `id` int(11) NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'program_unit_allocations' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'program_unit_allocations');
+CREATE TABLE IF NOT EXISTS `program_unit_allocations` (
+  `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `program_id` int(10) UNSIGNED NOT NULL,
   `unit` varchar(100) NOT NULL,
   `allocated_amount` decimal(14,2) NOT NULL,
@@ -553,22 +382,12 @@ CREATE TABLE `program_unit_allocations` (
   `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `program_unit_allocations`
---
 
-INSERT INTO `program_unit_allocations` (`id`, `program_id`, `unit`, `allocated_amount`, `unit_value`, `distributed_amount`, `distributed_value`, `created_at`, `updated_at`) VALUES
-(1, 1, 'bag', 100.00, 750.00, 2.00, 1500.00, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(2, 1, 'set', 20.00, 1200.00, 1.00, 1200.00, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `sectors`
---
-
-CREATE TABLE `sectors` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'sectors' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sectors');
+CREATE TABLE IF NOT EXISTS `sectors` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(255) NOT NULL,
   `code` varchar(50) NOT NULL,
   `category` varchar(50) DEFAULT NULL COMMENT 'Module category: crops, livestock_poultry, fisheries',
@@ -579,51 +398,23 @@ CREATE TABLE `sectors` (
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `sectors`
---
 
-INSERT INTO `sectors` (`id`, `name`, `code`, `category`, `description`, `icon`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Rice', 'RICE', 'crops', 'Rice production and cultivation sector', 'fas fa-leaf', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(2, 'Corn', 'CORN', 'crops', 'Corn production and cultivation sector', 'fas fa-corn', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(3, 'High-value Crops', 'HVC', 'crops', 'High-value crop production sector', 'fas fa-apple-alt', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(4, 'Sugarcane', 'SUGARCANE', 'crops', 'Sugarcane production and cultivation sector', 'fas fa-sugar-cane', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(5, 'Livestock', 'LIVESTOCK', 'livestock_poultry', 'Livestock production', 'fas fa-cow', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(6, 'Poultry', 'POULTRY', 'livestock_poultry', 'Poultry production', 'fas fa-feather-alt', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(7, 'Fisheries', 'FISHERIES', 'fisheries', 'Aquaculture and fisheries', 'fas fa-fish', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `settings`
---
-
-CREATE TABLE `settings` (
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'settings' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'settings');
+CREATE TABLE IF NOT EXISTS `settings` (
   `setting_key` varchar(60) NOT NULL,
   `setting_value` varchar(255) DEFAULT NULL,
   `updated_by` int(10) UNSIGNED DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `settings`
---
 
-INSERT INTO `settings` (`setting_key`, `setting_value`, `updated_by`, `updated_at`) VALUES
-('dry_season_label', 'Dry Season', 1, '2026-12-06 12:18:26'),
-('municipality', 'Pulupandan', 1, '2026-12-06 12:18:26'),
-('office_name', 'Municipal Agriculture Office', 1, '2026-12-06 12:18:26'),
-('province', 'Negros Occidental', 1, '2026-12-06 12:18:26'),
-('wet_season_label', 'Wet Season', 1, '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `trainings`
---
-
-CREATE TABLE `trainings` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'trainings' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'trainings');
+CREATE TABLE IF NOT EXISTS `trainings` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `title` varchar(150) NOT NULL,
   `activity_type` varchar(30) NOT NULL,
   `date_held` date NOT NULL,
@@ -638,42 +429,23 @@ CREATE TABLE `trainings` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `trainings`
---
 
-INSERT INTO `trainings` (`id`, `title`, `activity_type`, `date_held`, `venue`, `barangay_id`, `topic`, `resource_person`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Rice Production and Palay Check Field School', 'training', '2026-11-29', 'Poblacion Barangay Hall', 1, 'Rice crop management and field monitoring', 'Pearl J. Teodoro', 'Season-long production practices and crop monitoring', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL);
 
--- --------------------------------------------------------
 
---
--- Table structure for table `training_participants`
---
-
-CREATE TABLE `training_participants` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'training_participants' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'training_participants');
+CREATE TABLE IF NOT EXISTS `training_participants` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `training_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `training_participants`
---
 
-INSERT INTO `training_participants` (`id`, `training_id`, `profile_id`, `created_at`) VALUES
-(1, 1, 1, '2026-12-06 12:18:26'),
-(2, 1, 3, '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `users`
---
-
-CREATE TABLE `users` (
-  `id` int(10) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'users' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'users');
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `full_name` varchar(120) NOT NULL,
   `username` varchar(50) NOT NULL,
   `email` varchar(255) DEFAULT NULL,
@@ -691,27 +463,15 @@ CREATE TABLE `users` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `users`
---
+ALTER TABLE `users`
+  ADD COLUMN IF NOT EXISTS `avatar` varchar(120) DEFAULT NULL AFTER `email`;
 
-INSERT INTO `users` (`id`, `full_name`, `username`, `email`, `avatar`, `password_hash`, `password_status`, `deactivation_reason`, `deactivated_at`, `deactivated_by`, `role`, `sector`, `is_active`, `last_login_at`, `created_at`, `updated_at`) VALUES
-(1, 'Pearl J. Teodoro', 'pearl.teodoro', 'pearl.teodoro@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'agriculturist', 'all', 1, '2026-12-06 20:19:00', '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(2, 'Gerlie A. Gamboa', 'gerlie.gamboa', 'gerlie.gamboa@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'crops', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(3, 'Federico V. Dela Cruz II', 'federico.delacruz', 'federico.delacruz@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'crops', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(4, 'Mary Grace M. Miravalles', 'marygrace.miravalles', 'marygrace.miravalles@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'crops', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(5, 'Gene Mae N. Sumagang', 'genemae.sumagang', 'genemae.sumagang@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'crops', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(6, 'Michael Roy L. Reyes', 'michael.reyes', 'michael.reyes@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'livestock_poultry', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(7, 'Julie Brey L. G. Quijano', 'julie.quijano', 'julie.quijano@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'fisheries', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
 
---
--- Table structure for table `user_audit`
---
 
-CREATE TABLE `user_audit` (
-  `id` bigint(20) UNSIGNED NOT NULL,
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'user_audit' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'user_audit');
+CREATE TABLE IF NOT EXISTS `user_audit` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `user_id` int(10) UNSIGNED DEFAULT NULL COMMENT 'User being audited (nullable for deleted users)',
   `action` enum('created','password_changed','sectors_assigned','sectors_removed','deactivated','reactivated') NOT NULL COMMENT 'Type of user lifecycle event',
   `old_values` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'Previous values (nullable)' CHECK (json_valid(`old_values`)),
@@ -721,14 +481,12 @@ CREATE TABLE `user_audit` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'When this audit event was recorded'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Immutable audit trail of user lifecycle events';
 
--- --------------------------------------------------------
 
---
--- Table structure for table `user_sectors`
---
 
-CREATE TABLE `user_sectors` (
-  `id` int(10) UNSIGNED NOT NULL,
+
+INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'user_sectors' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'user_sectors');
+CREATE TABLE IF NOT EXISTS `user_sectors` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `user_id` int(10) UNSIGNED NOT NULL,
   `sector_id` int(10) UNSIGNED NOT NULL,
   `assigned_by` int(10) UNSIGNED DEFAULT NULL,
@@ -737,582 +495,431 @@ CREATE TABLE `user_sectors` (
   `removal_reason` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `user_sectors`
---
-
-INSERT INTO `user_sectors` (`id`, `user_id`, `sector_id`, `assigned_by`, `assigned_at`, `removed_at`, `removal_reason`) VALUES
-(1, 1, 1, 1, '2026-12-06 12:18:26', NULL, NULL),
-(2, 1, 2, 1, '2026-12-06 12:18:26', NULL, NULL),
-(3, 1, 3, 1, '2026-12-06 12:18:26', NULL, NULL),
-(4, 1, 4, 1, '2026-12-06 12:18:26', NULL, NULL),
-(5, 1, 5, 1, '2026-12-06 12:18:26', NULL, NULL),
-(6, 1, 6, 1, '2026-12-06 12:18:26', NULL, NULL),
-(7, 1, 7, 1, '2026-12-06 12:18:26', NULL, NULL),
-(8, 3, 2, 1, '2026-12-06 12:18:26', NULL, NULL),
-(9, 7, 7, 1, '2026-12-06 12:18:26', NULL, NULL),
-(10, 4, 3, 1, '2026-12-06 12:18:26', NULL, NULL),
-(11, 6, 5, 1, '2026-12-06 12:18:26', NULL, NULL),
-(12, 2, 1, 1, '2026-12-06 12:18:26', NULL, NULL),
-(13, 5, 4, 1, '2026-12-06 12:18:26', NULL, NULL);
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `assistance_records`
---
-ALTER TABLE `assistance_records`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `assistance_no` (`assistance_no`),
-  ADD KEY `idx_ar_beneficiary_type` (`program_beneficiary_id`,`assistance_type_id`,`date_distributed`),
-  ADD KEY `idx_ar_date` (`date_distributed`),
-  ADD KEY `idx_ar_flag` (`duplicate_flag`),
-  ADD KEY `fk_ar_type` (`assistance_type_id`),
-  ADD KEY `fk_ar_recorded_by` (`recorded_by`);
-
---
--- Indexes for table `assistance_types`
---
-ALTER TABLE `assistance_types`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`);
-
---
--- Indexes for table `audit_logs`
---
-ALTER TABLE `audit_logs`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_audit_record` (`table_name`,`record_id`),
-  ADD KEY `idx_audit_user` (`user_id`);
-
---
--- Indexes for table `barangays`
---
-ALTER TABLE `barangays`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`);
-
---
--- Indexes for table `damage_reports`
---
-ALTER TABLE `damage_reports`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_dm_profile` (`profile_id`),
-  ADD KEY `idx_dm_farm` (`farm_id`),
-  ADD KEY `idx_dm_barangay` (`barangay_id`),
-  ADD KEY `idx_dm_date` (`date_occurred`),
-  ADD KEY `fk_dm_created_by` (`created_by`);
-
---
--- Indexes for table `equipment`
---
-ALTER TABLE `equipment`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_eq_type` (`equipment_type`),
-  ADD KEY `idx_eq_profile` (`profile_id`),
-  ADD KEY `idx_eq_org` (`organization_id`),
-  ADD KEY `idx_eq_barangay` (`barangay_id`),
-  ADD KEY `fk_eq_created_by` (`created_by`);
-
---
--- Indexes for table `farming_profiles`
---
-ALTER TABLE `farming_profiles`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`),
-  ADD KEY `idx_farming_status` (`status`),
-  ADD KEY `idx_farming_profiles_barangay` (`farm_barangay_id`),
-  ADD KEY `fk_farming_profiles_created_by` (`created_by`);
-
---
--- Indexes for table `farms`
---
-ALTER TABLE `farms`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_farm_profile` (`profile_id`),
-  ADD KEY `idx_farm_barangay` (`barangay_id`),
-  ADD KEY `idx_farm_commodity` (`commodity`),
-  ADD KEY `fk_farm_created_by` (`created_by`);
-
---
--- Indexes for table `fishery_assets`
---
-ALTER TABLE `fishery_assets`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_fa_profile` (`profile_id`),
-  ADD KEY `idx_fa_barangay` (`barangay_id`),
-  ADD KEY `idx_fa_type` (`asset_type`),
-  ADD KEY `fk_fa_created_by` (`created_by`);
-
---
--- Indexes for table `fishery_profiles`
---
-ALTER TABLE `fishery_profiles`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`),
-  ADD UNIQUE KEY `fishr_no` (`fishr_no`),
-  ADD KEY `idx_fishery_status` (`status`),
-  ADD KEY `idx_fishery_profiles_barangay` (`fishery_barangay_id`),
-  ADD KEY `fk_fishery_profiles_created_by` (`created_by`);
-
---
--- Indexes for table `id_sequences`
---
-ALTER TABLE `id_sequences`
-  ADD PRIMARY KEY (`prefix`,`year`);
-
---
--- Indexes for table `livestock_records`
---
-ALTER TABLE `livestock_records`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_ls_profile` (`profile_id`),
-  ADD KEY `idx_ls_barangay` (`barangay_id`),
-  ADD KEY `idx_ls_species` (`species`),
-  ADD KEY `fk_ls_created_by` (`created_by`);
-
---
--- Indexes for table `notification_reads`
---
-ALTER TABLE `notification_reads`
-  ADD PRIMARY KEY (`user_id`,`notif_key`);
-
---
--- Indexes for table `organizations`
---
-ALTER TABLE `organizations`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_org_barangay` (`barangay_id`),
-  ADD KEY `idx_org_type` (`org_type`),
-  ADD KEY `fk_org_created_by` (`created_by`);
-
---
--- Indexes for table `organization_members`
---
-ALTER TABLE `organization_members`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_org_member` (`organization_id`,`profile_id`),
-  ADD KEY `idx_org_member_profile` (`profile_id`);
-
---
--- Indexes for table `production_records`
---
-ALTER TABLE `production_records`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_pr_profile` (`profile_id`),
-  ADD KEY `idx_pr_farm` (`farm_id`),
-  ADD KEY `idx_pr_barangay` (`barangay_id`),
-  ADD KEY `idx_pr_period` (`period_month`,`period_half`),
-  ADD KEY `idx_pr_commodity` (`commodity`),
-  ADD KEY `fk_pr_created_by` (`created_by`);
-
---
--- Indexes for table `profiles`
---
-ALTER TABLE `profiles`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_profiles_name` (`last_name`,`first_name`,`birthdate`),
-  ADD KEY `idx_profiles_name_key` (`name_key`),
-  ADD KEY `idx_profiles_barangay` (`barangay_id`),
-  ADD KEY `idx_profiles_status` (`status`),
-  ADD KEY `fk_profiles_created_by` (`created_by`);
-
---
--- Indexes for table `programs`
---
-ALTER TABLE `programs`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `program_no` (`program_no`),
-  ADD KEY `idx_programs_status` (`status`),
-  ADD KEY `idx_programs_year` (`year`),
-  ADD KEY `fk_programs_created_by` (`created_by`);
-
---
--- Indexes for table `program_beneficiaries`
---
-ALTER TABLE `program_beneficiaries`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_program_profile` (`program_id`,`profile_id`),
-  ADD KEY `idx_pb_profile` (`profile_id`),
-  ADD KEY `fk_pb_created_by` (`created_by`);
-
---
--- Indexes for table `program_unit_allocations`
---
-ALTER TABLE `program_unit_allocations`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uk_program_unit` (`program_id`,`unit`),
-  ADD KEY `idx_program_id` (`program_id`);
-
---
--- Indexes for table `sectors`
---
-ALTER TABLE `sectors`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `name` (`name`),
-  ADD UNIQUE KEY `code` (`code`),
-  ADD KEY `idx_name` (`name`),
-  ADD KEY `idx_code` (`code`),
-  ADD KEY `idx_is_active` (`is_active`);
-
---
--- Indexes for table `settings`
---
-ALTER TABLE `settings`
-  ADD PRIMARY KEY (`setting_key`),
-  ADD KEY `fk_settings_updated_by` (`updated_by`);
-
---
--- Indexes for table `trainings`
---
-ALTER TABLE `trainings`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_tr_date` (`date_held`),
-  ADD KEY `idx_tr_barangay` (`barangay_id`),
-  ADD KEY `fk_tr_created_by` (`created_by`);
-
---
--- Indexes for table `training_participants`
---
-ALTER TABLE `training_participants`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_training_participant` (`training_id`,`profile_id`),
-  ADD KEY `idx_tp_profile` (`profile_id`);
-
---
--- Indexes for table `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`),
-  ADD UNIQUE KEY `email` (`email`),
-  ADD KEY `fk_users_deactivated_by` (`deactivated_by`),
-  ADD KEY `idx_users_email` (`email`),
-  ADD KEY `idx_users_is_active` (`is_active`),
-  ADD KEY `idx_users_deactivated_at` (`deactivated_at`),
-  ADD KEY `idx_users_username` (`username`),
-  ADD KEY `idx_users_created` (`created_at`);
-
---
--- Indexes for table `user_audit`
---
-ALTER TABLE `user_audit`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_user_id` (`user_id`),
-  ADD KEY `idx_action` (`action`),
-  ADD KEY `idx_created_at` (`created_at`),
-  ADD KEY `idx_user_action_date` (`user_id`,`action`,`created_at`),
-  ADD KEY `fk_user_audit_actor` (`actor_id`);
-
---
--- Indexes for table `user_sectors`
---
-ALTER TABLE `user_sectors`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `idx_user_sector_active` (`user_id`,`sector_id`,`removed_at`),
-  ADD KEY `idx_sector_id` (`sector_id`),
-  ADD KEY `idx_assigned_at` (`assigned_at`),
-  ADD KEY `idx_removed_at` (`removed_at`),
-  ADD KEY `idx_assigned_by` (`assigned_by`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `assistance_records`
---
-ALTER TABLE `assistance_records`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `assistance_types`
---
-ALTER TABLE `assistance_types`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `audit_logs`
---
-ALTER TABLE `audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `barangays`
---
-ALTER TABLE `barangays`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `damage_reports`
---
-ALTER TABLE `damage_reports`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `equipment`
---
-ALTER TABLE `equipment`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `farms`
---
-ALTER TABLE `farms`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `fishery_assets`
---
-ALTER TABLE `fishery_assets`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `livestock_records`
---
-ALTER TABLE `livestock_records`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `organizations`
---
-ALTER TABLE `organizations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `organization_members`
---
-ALTER TABLE `organization_members`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `production_records`
---
-ALTER TABLE `production_records`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `profiles`
---
-ALTER TABLE `profiles`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `programs`
---
-ALTER TABLE `programs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `program_beneficiaries`
---
-ALTER TABLE `program_beneficiaries`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `program_unit_allocations`
---
-ALTER TABLE `program_unit_allocations`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `sectors`
---
-ALTER TABLE `sectors`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT for table `trainings`
---
-ALTER TABLE `trainings`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `training_participants`
---
-ALTER TABLE `training_participants`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `users`
---
-ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT for table `user_audit`
---
-ALTER TABLE `user_audit`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `user_sectors`
---
-ALTER TABLE `user_sectors`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `assistance_records`
---
-ALTER TABLE `assistance_records`
-  ADD CONSTRAINT `fk_ar_beneficiary` FOREIGN KEY (`program_beneficiary_id`) REFERENCES `program_beneficiaries` (`id`),
-  ADD CONSTRAINT `fk_ar_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_ar_type` FOREIGN KEY (`assistance_type_id`) REFERENCES `assistance_types` (`id`);
-
---
--- Constraints for table `damage_reports`
---
-ALTER TABLE `damage_reports`
-  ADD CONSTRAINT `fk_dm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_dm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_dm_farm` FOREIGN KEY (`farm_id`) REFERENCES `farms` (`id`),
-  ADD CONSTRAINT `fk_dm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
-
---
--- Constraints for table `equipment`
---
-ALTER TABLE `equipment`
-  ADD CONSTRAINT `fk_eq_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_eq_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_eq_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`),
-  ADD CONSTRAINT `fk_eq_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
-
---
--- Constraints for table `farming_profiles`
---
-ALTER TABLE `farming_profiles`
-  ADD CONSTRAINT `fk_farming_profiles_barangay` FOREIGN KEY (`farm_barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_farming_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_farming_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `farms`
---
-ALTER TABLE `farms`
-  ADD CONSTRAINT `fk_farm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_farm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_farm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
-
---
--- Constraints for table `fishery_assets`
---
-ALTER TABLE `fishery_assets`
-  ADD CONSTRAINT `fk_fa_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_fa_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_fa_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
-
---
--- Constraints for table `fishery_profiles`
---
-ALTER TABLE `fishery_profiles`
-  ADD CONSTRAINT `fk_fishery_profiles_barangay` FOREIGN KEY (`fishery_barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_fishery_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_fishery_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `livestock_records`
---
-ALTER TABLE `livestock_records`
-  ADD CONSTRAINT `fk_ls_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_ls_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_ls_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
-
---
--- Constraints for table `notification_reads`
---
-ALTER TABLE `notification_reads`
-  ADD CONSTRAINT `fk_nr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `organizations`
---
-ALTER TABLE `organizations`
-  ADD CONSTRAINT `fk_org_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_org_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `organization_members`
---
-ALTER TABLE `organization_members`
-  ADD CONSTRAINT `fk_orgmem_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_orgmem_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `production_records`
---
-ALTER TABLE `production_records`
-  ADD CONSTRAINT `fk_pr_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_pr_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_pr_farm` FOREIGN KEY (`farm_id`) REFERENCES `farms` (`id`),
-  ADD CONSTRAINT `fk_pr_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
-
---
--- Constraints for table `profiles`
---
-ALTER TABLE `profiles`
-  ADD CONSTRAINT `fk_profiles_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `programs`
---
-ALTER TABLE `programs`
-  ADD CONSTRAINT `fk_programs_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `program_beneficiaries`
---
-ALTER TABLE `program_beneficiaries`
-  ADD CONSTRAINT `fk_pb_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `fk_pb_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`),
-  ADD CONSTRAINT `fk_pb_program` FOREIGN KEY (`program_id`) REFERENCES `programs` (`id`);
-
---
--- Constraints for table `settings`
---
-ALTER TABLE `settings`
-  ADD CONSTRAINT `fk_settings_updated_by` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `trainings`
---
-ALTER TABLE `trainings`
-  ADD CONSTRAINT `fk_tr_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
-  ADD CONSTRAINT `fk_tr_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `training_participants`
---
-ALTER TABLE `training_participants`
-  ADD CONSTRAINT `fk_tp_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_tp_training` FOREIGN KEY (`training_id`) REFERENCES `trainings` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `users`
---
-ALTER TABLE `users`
-  ADD CONSTRAINT `fk_users_deactivated_by` FOREIGN KEY (`deactivated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Constraints for table `user_audit`
---
-ALTER TABLE `user_audit`
-  ADD CONSTRAINT `fk_user_audit_actor` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
-  ADD CONSTRAINT `fk_user_audit_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
-
---
--- Constraints for table `user_sectors`
---
-ALTER TABLE `user_sectors`
-  ADD CONSTRAINT `fk_user_sectors_assigned_by` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_user_sectors_sector` FOREIGN KEY (`sector_id`) REFERENCES `sectors` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_user_sectors_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE;
+
+
+
+DROP PROCEDURE IF EXISTS `_mao_dump_add_index_if_missing`;
+DROP PROCEDURE IF EXISTS `_mao_dump_add_fk_if_missing`;
+DELIMITER //
+CREATE PROCEDURE `_mao_dump_add_index_if_missing`(IN p_table_name VARCHAR(64), IN p_index_name VARCHAR(64), IN p_index_clause TEXT)
+BEGIN
+  IF EXISTS (SELECT 1 FROM `_mao_dump_new_tables` WHERE `table_name` = p_table_name)
+     AND NOT EXISTS (SELECT 1 FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = p_table_name AND index_name = p_index_name) THEN
+    SET @mao_dump_ddl = CONCAT('ALTER TABLE `', p_table_name, '` ', p_index_clause);
+    PREPARE mao_dump_stmt FROM @mao_dump_ddl;
+    EXECUTE mao_dump_stmt;
+    DEALLOCATE PREPARE mao_dump_stmt;
+  END IF;
+END//
+CREATE PROCEDURE `_mao_dump_add_fk_if_missing`(IN p_table_name VARCHAR(64), IN p_constraint_name VARCHAR(64), IN p_constraint_clause TEXT)
+BEGIN
+  IF EXISTS (SELECT 1 FROM `_mao_dump_new_tables` WHERE `table_name` = p_table_name)
+     AND NOT EXISTS (SELECT 1 FROM information_schema.table_constraints WHERE constraint_schema = DATABASE() AND table_name = p_table_name AND constraint_name = p_constraint_name AND constraint_type = 'FOREIGN KEY') THEN
+    SET @mao_dump_ddl = CONCAT('ALTER TABLE `', p_table_name, '` ', p_constraint_clause);
+    PREPARE mao_dump_stmt FROM @mao_dump_ddl;
+    EXECUTE mao_dump_stmt;
+    DEALLOCATE PREPARE mao_dump_stmt;
+  END IF;
+END//
+DELIMITER ;
+
+
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'assistance_no', 'ADD UNIQUE KEY `assistance_no` (`assistance_no`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'idx_ar_beneficiary_type', 'ADD KEY `idx_ar_beneficiary_type` (`program_beneficiary_id`,`assistance_type_id`,`date_distributed`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'idx_ar_date', 'ADD KEY `idx_ar_date` (`date_distributed`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'idx_ar_flag', 'ADD KEY `idx_ar_flag` (`duplicate_flag`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'fk_ar_type', 'ADD KEY `fk_ar_type` (`assistance_type_id`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_records', 'fk_ar_recorded_by', 'ADD KEY `fk_ar_recorded_by` (`recorded_by`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_types', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('assistance_types', 'name', 'ADD UNIQUE KEY `name` (`name`)');
+CALL `_mao_dump_add_index_if_missing`('audit_logs', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('audit_logs', 'idx_audit_record', 'ADD KEY `idx_audit_record` (`table_name`,`record_id`)');
+CALL `_mao_dump_add_index_if_missing`('audit_logs', 'idx_audit_user', 'ADD KEY `idx_audit_user` (`user_id`)');
+CALL `_mao_dump_add_index_if_missing`('barangays', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('barangays', 'name', 'ADD UNIQUE KEY `name` (`name`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_profile', 'ADD KEY `idx_dm_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_farm', 'ADD KEY `idx_dm_farm` (`farm_id`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_fishery_asset', 'ADD KEY `idx_dm_fishery_asset` (`fishery_asset_id`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_barangay', 'ADD KEY `idx_dm_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'idx_dm_date', 'ADD KEY `idx_dm_date` (`date_occurred`)');
+CALL `_mao_dump_add_index_if_missing`('damage_reports', 'fk_dm_created_by', 'ADD KEY `fk_dm_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('equipment', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('equipment', 'idx_eq_type', 'ADD KEY `idx_eq_type` (`equipment_type`)');
+CALL `_mao_dump_add_index_if_missing`('equipment', 'idx_eq_profile', 'ADD KEY `idx_eq_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('equipment', 'idx_eq_org', 'ADD KEY `idx_eq_org` (`organization_id`)');
+CALL `_mao_dump_add_index_if_missing`('equipment', 'idx_eq_barangay', 'ADD KEY `idx_eq_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('equipment', 'fk_eq_created_by', 'ADD KEY `fk_eq_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('farming_profiles', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('farming_profiles', 'rsbsa_no', 'ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`)');
+CALL `_mao_dump_add_index_if_missing`('farming_profiles', 'idx_farming_status', 'ADD KEY `idx_farming_status` (`status`)');
+CALL `_mao_dump_add_index_if_missing`('farming_profiles', 'idx_farming_profiles_barangay', 'ADD KEY `idx_farming_profiles_barangay` (`farm_barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('farming_profiles', 'fk_farming_profiles_created_by', 'ADD KEY `fk_farming_profiles_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('farms', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('farms', 'idx_farm_profile', 'ADD KEY `idx_farm_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('farms', 'idx_farm_barangay', 'ADD KEY `idx_farm_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('farms', 'idx_farm_commodity', 'ADD KEY `idx_farm_commodity` (`commodity`)');
+CALL `_mao_dump_add_index_if_missing`('farms', 'fk_farm_created_by', 'ADD KEY `fk_farm_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_assets', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_assets', 'idx_fa_profile', 'ADD KEY `idx_fa_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_assets', 'idx_fa_barangay', 'ADD KEY `idx_fa_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_assets', 'idx_fa_type', 'ADD KEY `idx_fa_type` (`asset_type`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_assets', 'fk_fa_created_by', 'ADD KEY `fk_fa_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_profiles', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_profiles', 'rsbsa_no', 'ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_profiles', 'fishr_no', 'ADD UNIQUE KEY `fishr_no` (`fishr_no`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_profiles', 'idx_fishery_status', 'ADD KEY `idx_fishery_status` (`status`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_profiles', 'idx_fishery_profiles_barangay', 'ADD KEY `idx_fishery_profiles_barangay` (`fishery_barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('fishery_profiles', 'fk_fishery_profiles_created_by', 'ADD KEY `fk_fishery_profiles_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('id_sequences', 'PRIMARY', 'ADD PRIMARY KEY (`prefix`,`year`)');
+CALL `_mao_dump_add_index_if_missing`('livestock_records', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('livestock_records', 'idx_ls_profile', 'ADD KEY `idx_ls_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('livestock_records', 'idx_ls_barangay', 'ADD KEY `idx_ls_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('livestock_records', 'idx_ls_species', 'ADD KEY `idx_ls_species` (`species`)');
+CALL `_mao_dump_add_index_if_missing`('livestock_records', 'fk_ls_created_by', 'ADD KEY `fk_ls_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('notification_reads', 'PRIMARY', 'ADD PRIMARY KEY (`user_id`,`notif_key`)');
+CALL `_mao_dump_add_index_if_missing`('organizations', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('organizations', 'idx_org_barangay', 'ADD KEY `idx_org_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('organizations', 'idx_org_type', 'ADD KEY `idx_org_type` (`org_type`)');
+CALL `_mao_dump_add_index_if_missing`('organizations', 'fk_org_created_by', 'ADD KEY `fk_org_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('organization_members', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('organization_members', 'uq_org_member', 'ADD UNIQUE KEY `uq_org_member` (`organization_id`,`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('organization_members', 'idx_org_member_profile', 'ADD KEY `idx_org_member_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'idx_pr_profile', 'ADD KEY `idx_pr_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'idx_pr_farm', 'ADD KEY `idx_pr_farm` (`farm_id`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'idx_pr_barangay', 'ADD KEY `idx_pr_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'idx_pr_period', 'ADD KEY `idx_pr_period` (`period_month`,`period_half`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'idx_pr_commodity', 'ADD KEY `idx_pr_commodity` (`commodity`)');
+CALL `_mao_dump_add_index_if_missing`('production_records', 'fk_pr_created_by', 'ADD KEY `fk_pr_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('profiles', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('profiles', 'idx_profiles_name', 'ADD KEY `idx_profiles_name` (`last_name`,`first_name`,`birthdate`)');
+CALL `_mao_dump_add_index_if_missing`('profiles', 'idx_profiles_name_key', 'ADD KEY `idx_profiles_name_key` (`name_key`)');
+CALL `_mao_dump_add_index_if_missing`('profiles', 'idx_profiles_barangay', 'ADD KEY `idx_profiles_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('profiles', 'idx_profiles_status', 'ADD KEY `idx_profiles_status` (`status`)');
+CALL `_mao_dump_add_index_if_missing`('profiles', 'fk_profiles_created_by', 'ADD KEY `fk_profiles_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('programs', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('programs', 'program_no', 'ADD UNIQUE KEY `program_no` (`program_no`)');
+CALL `_mao_dump_add_index_if_missing`('programs', 'idx_programs_status', 'ADD KEY `idx_programs_status` (`status`)');
+CALL `_mao_dump_add_index_if_missing`('programs', 'idx_programs_year', 'ADD KEY `idx_programs_year` (`year`)');
+CALL `_mao_dump_add_index_if_missing`('programs', 'fk_programs_created_by', 'ADD KEY `fk_programs_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('program_beneficiaries', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('program_beneficiaries', 'uq_program_profile', 'ADD UNIQUE KEY `uq_program_profile` (`program_id`,`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('program_beneficiaries', 'idx_pb_profile', 'ADD KEY `idx_pb_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('program_beneficiaries', 'fk_pb_created_by', 'ADD KEY `fk_pb_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('program_unit_allocations', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('program_unit_allocations', 'uk_program_unit', 'ADD UNIQUE KEY `uk_program_unit` (`program_id`,`unit`)');
+CALL `_mao_dump_add_index_if_missing`('program_unit_allocations', 'idx_program_id', 'ADD KEY `idx_program_id` (`program_id`)');
+CALL `_mao_dump_add_index_if_missing`('sectors', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('sectors', 'name', 'ADD UNIQUE KEY `name` (`name`)');
+CALL `_mao_dump_add_index_if_missing`('sectors', 'code', 'ADD UNIQUE KEY `code` (`code`)');
+CALL `_mao_dump_add_index_if_missing`('sectors', 'idx_name', 'ADD KEY `idx_name` (`name`)');
+CALL `_mao_dump_add_index_if_missing`('sectors', 'idx_code', 'ADD KEY `idx_code` (`code`)');
+CALL `_mao_dump_add_index_if_missing`('sectors', 'idx_is_active', 'ADD KEY `idx_is_active` (`is_active`)');
+CALL `_mao_dump_add_index_if_missing`('settings', 'PRIMARY', 'ADD PRIMARY KEY (`setting_key`)');
+CALL `_mao_dump_add_index_if_missing`('settings', 'fk_settings_updated_by', 'ADD KEY `fk_settings_updated_by` (`updated_by`)');
+CALL `_mao_dump_add_index_if_missing`('trainings', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('trainings', 'idx_tr_date', 'ADD KEY `idx_tr_date` (`date_held`)');
+CALL `_mao_dump_add_index_if_missing`('trainings', 'idx_tr_barangay', 'ADD KEY `idx_tr_barangay` (`barangay_id`)');
+CALL `_mao_dump_add_index_if_missing`('trainings', 'fk_tr_created_by', 'ADD KEY `fk_tr_created_by` (`created_by`)');
+CALL `_mao_dump_add_index_if_missing`('training_participants', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('training_participants', 'uq_training_participant', 'ADD UNIQUE KEY `uq_training_participant` (`training_id`,`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('training_participants', 'idx_tp_profile', 'ADD KEY `idx_tp_profile` (`profile_id`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'username', 'ADD UNIQUE KEY `username` (`username`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'email', 'ADD UNIQUE KEY `email` (`email`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'fk_users_deactivated_by', 'ADD KEY `fk_users_deactivated_by` (`deactivated_by`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'idx_users_email', 'ADD KEY `idx_users_email` (`email`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'idx_users_is_active', 'ADD KEY `idx_users_is_active` (`is_active`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'idx_users_deactivated_at', 'ADD KEY `idx_users_deactivated_at` (`deactivated_at`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'idx_users_username', 'ADD KEY `idx_users_username` (`username`)');
+CALL `_mao_dump_add_index_if_missing`('users', 'idx_users_created', 'ADD KEY `idx_users_created` (`created_at`)');
+CALL `_mao_dump_add_index_if_missing`('user_audit', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('user_audit', 'idx_user_id', 'ADD KEY `idx_user_id` (`user_id`)');
+CALL `_mao_dump_add_index_if_missing`('user_audit', 'idx_action', 'ADD KEY `idx_action` (`action`)');
+CALL `_mao_dump_add_index_if_missing`('user_audit', 'idx_created_at', 'ADD KEY `idx_created_at` (`created_at`)');
+CALL `_mao_dump_add_index_if_missing`('user_audit', 'idx_user_action_date', 'ADD KEY `idx_user_action_date` (`user_id`,`action`,`created_at`)');
+CALL `_mao_dump_add_index_if_missing`('user_audit', 'fk_user_audit_actor', 'ADD KEY `fk_user_audit_actor` (`actor_id`)');
+CALL `_mao_dump_add_index_if_missing`('user_sectors', 'PRIMARY', 'ADD PRIMARY KEY (`id`)');
+CALL `_mao_dump_add_index_if_missing`('user_sectors', 'idx_user_sector_active', 'ADD UNIQUE KEY `idx_user_sector_active` (`user_id`,`sector_id`,`removed_at`)');
+CALL `_mao_dump_add_index_if_missing`('user_sectors', 'idx_sector_id', 'ADD KEY `idx_sector_id` (`sector_id`)');
+CALL `_mao_dump_add_index_if_missing`('user_sectors', 'idx_assigned_at', 'ADD KEY `idx_assigned_at` (`assigned_at`)');
+CALL `_mao_dump_add_index_if_missing`('user_sectors', 'idx_removed_at', 'ADD KEY `idx_removed_at` (`removed_at`)');
+CALL `_mao_dump_add_index_if_missing`('user_sectors', 'idx_assigned_by', 'ADD KEY `idx_assigned_by` (`assigned_by`)');
+
+
+CALL `_mao_dump_add_fk_if_missing`('assistance_records', 'fk_ar_beneficiary', 'ADD CONSTRAINT `fk_ar_beneficiary` FOREIGN KEY (`program_beneficiary_id`) REFERENCES `program_beneficiaries` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('assistance_records', 'fk_ar_recorded_by', 'ADD CONSTRAINT `fk_ar_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('assistance_records', 'fk_ar_type', 'ADD CONSTRAINT `fk_ar_type` FOREIGN KEY (`assistance_type_id`) REFERENCES `assistance_types` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_barangay', 'ADD CONSTRAINT `fk_dm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_created_by', 'ADD CONSTRAINT `fk_dm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_farm', 'ADD CONSTRAINT `fk_dm_farm` FOREIGN KEY (`farm_id`) REFERENCES `farms` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_fishery_asset', 'ADD CONSTRAINT `fk_dm_fishery_asset` FOREIGN KEY (`fishery_asset_id`) REFERENCES `fishery_assets` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('damage_reports', 'fk_dm_profile', 'ADD CONSTRAINT `fk_dm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('equipment', 'fk_eq_barangay', 'ADD CONSTRAINT `fk_eq_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('equipment', 'fk_eq_created_by', 'ADD CONSTRAINT `fk_eq_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('equipment', 'fk_eq_org', 'ADD CONSTRAINT `fk_eq_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('equipment', 'fk_eq_profile', 'ADD CONSTRAINT `fk_eq_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('farming_profiles', 'fk_farming_profiles_barangay', 'ADD CONSTRAINT `fk_farming_profiles_barangay` FOREIGN KEY (`farm_barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('farming_profiles', 'fk_farming_profiles_created_by', 'ADD CONSTRAINT `fk_farming_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('farming_profiles', 'fk_farming_profiles_profile', 'ADD CONSTRAINT `fk_farming_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('farms', 'fk_farm_barangay', 'ADD CONSTRAINT `fk_farm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('farms', 'fk_farm_created_by', 'ADD CONSTRAINT `fk_farm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('farms', 'fk_farm_profile', 'ADD CONSTRAINT `fk_farm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('fishery_assets', 'fk_fa_barangay', 'ADD CONSTRAINT `fk_fa_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('fishery_assets', 'fk_fa_created_by', 'ADD CONSTRAINT `fk_fa_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('fishery_assets', 'fk_fa_profile', 'ADD CONSTRAINT `fk_fa_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('fishery_profiles', 'fk_fishery_profiles_barangay', 'ADD CONSTRAINT `fk_fishery_profiles_barangay` FOREIGN KEY (`fishery_barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('fishery_profiles', 'fk_fishery_profiles_created_by', 'ADD CONSTRAINT `fk_fishery_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('fishery_profiles', 'fk_fishery_profiles_profile', 'ADD CONSTRAINT `fk_fishery_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('livestock_records', 'fk_ls_barangay', 'ADD CONSTRAINT `fk_ls_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('livestock_records', 'fk_ls_created_by', 'ADD CONSTRAINT `fk_ls_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('livestock_records', 'fk_ls_profile', 'ADD CONSTRAINT `fk_ls_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('notification_reads', 'fk_nr_user', 'ADD CONSTRAINT `fk_nr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('organizations', 'fk_org_barangay', 'ADD CONSTRAINT `fk_org_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('organizations', 'fk_org_created_by', 'ADD CONSTRAINT `fk_org_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('organization_members', 'fk_orgmem_org', 'ADD CONSTRAINT `fk_orgmem_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('organization_members', 'fk_orgmem_profile', 'ADD CONSTRAINT `fk_orgmem_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('production_records', 'fk_pr_barangay', 'ADD CONSTRAINT `fk_pr_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('production_records', 'fk_pr_created_by', 'ADD CONSTRAINT `fk_pr_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('production_records', 'fk_pr_farm', 'ADD CONSTRAINT `fk_pr_farm` FOREIGN KEY (`farm_id`) REFERENCES `farms` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('production_records', 'fk_pr_profile', 'ADD CONSTRAINT `fk_pr_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('profiles', 'fk_profiles_barangay', 'ADD CONSTRAINT `fk_profiles_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('profiles', 'fk_profiles_created_by', 'ADD CONSTRAINT `fk_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('programs', 'fk_programs_created_by', 'ADD CONSTRAINT `fk_programs_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('program_beneficiaries', 'fk_pb_created_by', 'ADD CONSTRAINT `fk_pb_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('program_beneficiaries', 'fk_pb_profile', 'ADD CONSTRAINT `fk_pb_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('program_beneficiaries', 'fk_pb_program', 'ADD CONSTRAINT `fk_pb_program` FOREIGN KEY (`program_id`) REFERENCES `programs` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('settings', 'fk_settings_updated_by', 'ADD CONSTRAINT `fk_settings_updated_by` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('trainings', 'fk_tr_barangay', 'ADD CONSTRAINT `fk_tr_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('trainings', 'fk_tr_created_by', 'ADD CONSTRAINT `fk_tr_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)');
+CALL `_mao_dump_add_fk_if_missing`('training_participants', 'fk_tp_profile', 'ADD CONSTRAINT `fk_tp_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('training_participants', 'fk_tp_training', 'ADD CONSTRAINT `fk_tp_training` FOREIGN KEY (`training_id`) REFERENCES `trainings` (`id`) ON DELETE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('users', 'fk_users_deactivated_by', 'ADD CONSTRAINT `fk_users_deactivated_by` FOREIGN KEY (`deactivated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('user_audit', 'fk_user_audit_actor', 'ADD CONSTRAINT `fk_user_audit_actor` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL');
+CALL `_mao_dump_add_fk_if_missing`('user_audit', 'fk_user_audit_user', 'ADD CONSTRAINT `fk_user_audit_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL');
+CALL `_mao_dump_add_fk_if_missing`('user_sectors', 'fk_user_sectors_assigned_by', 'ADD CONSTRAINT `fk_user_sectors_assigned_by` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('user_sectors', 'fk_user_sectors_sector', 'ADD CONSTRAINT `fk_user_sectors_sector` FOREIGN KEY (`sector_id`) REFERENCES `sectors` (`id`) ON DELETE CASCADE ON UPDATE CASCADE');
+CALL `_mao_dump_add_fk_if_missing`('user_sectors', 'fk_user_sectors_user', 'ADD CONSTRAINT `fk_user_sectors_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE');
+
+DROP PROCEDURE `_mao_dump_add_index_if_missing`;
+DROP PROCEDURE `_mao_dump_add_fk_if_missing`;
+DROP TEMPORARY TABLE `_mao_dump_new_tables`;
+
+INSERT IGNORE INTO `barangays` (`name`, `psgc_code`) VALUES
+('Poblacion', NULL),
+('Ubay', NULL),
+('Calsada', NULL);
+
+INSERT IGNORE INTO `sectors` (`name`, `code`, `category`, `description`, `icon`, `is_active`) VALUES
+('Rice', 'RICE', 'crops', 'Rice production and cultivation sector', 'fas fa-leaf', 1),
+('Corn', 'CORN', 'crops', 'Corn production and cultivation sector', 'fas fa-corn', 1),
+('High-value Crops', 'HVC', 'crops', 'High-value crop production sector', 'fas fa-apple-alt', 1),
+('Sugarcane', 'SUGARCANE', 'crops', 'Sugarcane production and cultivation sector', 'fas fa-sugar-cane', 1),
+('Livestock', 'LIVESTOCK', 'livestock_poultry', 'Livestock production', 'fas fa-cow', 1),
+('Poultry', 'POULTRY', 'livestock_poultry', 'Poultry production', 'fas fa-feather-alt', 1),
+('Fisheries', 'FISHERIES', 'fisheries', 'Aquaculture and fisheries', 'fas fa-fish', 1);
+
+INSERT IGNORE INTO `assistance_types` (`name`, `category`, `unit`, `duplicate_window_months`, `is_active`, `created_at`, `updated_at`) VALUES
+('Rice Seeds', 'seeds', 'bag', 6, 1, NOW(), NOW()),
+('Complete Fertilizer', 'fertilizer', 'bag', 6, 1, NOW(), NOW()),
+('Fishing Gear', 'fishing_gear', 'set', 12, 1, NOW(), NOW());
+
+INSERT IGNORE INTO `users` (`full_name`, `username`, `email`, `password_hash`, `password_status`, `role`, `sector`, `is_active`, `created_at`, `updated_at`) VALUES
+('Pearl J. Teodoro', 'pearl.teodoro', 'pearl.teodoro@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'agriculturist', 'all', 1, NOW(), NOW()),
+('Gerlie A. Gamboa', 'gerlie.gamboa', 'gerlie.gamboa@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Federico V. Dela Cruz II', 'federico.delacruz', 'federico.delacruz@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Mary Grace M. Miravalles', 'marygrace.miravalles', 'marygrace.miravalles@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Gene Mae N. Sumagang', 'genemae.sumagang', 'genemae.sumagang@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Michael Roy L. Reyes', 'michael.reyes', 'michael.reyes@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'livestock_poultry', 1, NOW(), NOW()),
+('Julie Brey L. G. Quijano', 'julie.quijano', 'julie.quijano@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'fisheries', 1, NOW(), NOW());
+
+SET @seed_admin_id = (SELECT `id` FROM `users` WHERE `username` = 'pearl.teodoro' LIMIT 1);
+SET @seed_gerlie_id = (SELECT `id` FROM `users` WHERE `username` = 'gerlie.gamboa' LIMIT 1);
+SET @seed_federico_id = (SELECT `id` FROM `users` WHERE `username` = 'federico.delacruz' LIMIT 1);
+SET @seed_marygrace_id = (SELECT `id` FROM `users` WHERE `username` = 'marygrace.miravalles' LIMIT 1);
+SET @seed_genemae_id = (SELECT `id` FROM `users` WHERE `username` = 'genemae.sumagang' LIMIT 1);
+SET @seed_michael_id = (SELECT `id` FROM `users` WHERE `username` = 'michael.reyes' LIMIT 1);
+SET @seed_julie_id = (SELECT `id` FROM `users` WHERE `username` = 'julie.quijano' LIMIT 1);
+
+INSERT IGNORE INTO `user_sectors` (`user_id`, `sector_id`, `assigned_by`, `assigned_at`)
+SELECT @seed_admin_id, `id`, @seed_admin_id, NOW()
+FROM `sectors`
+WHERE `is_active` = 1
+  AND @seed_admin_id IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM `user_sectors` us
+    WHERE us.`user_id` = @seed_admin_id AND us.`sector_id` = `sectors`.`id` AND us.`removed_at` IS NULL
+  );
+
+INSERT IGNORE INTO `user_sectors` (`user_id`, `sector_id`, `assigned_by`, `assigned_at`)
+SELECT assignments.`user_id`, sectors.`id`, @seed_admin_id, NOW()
+FROM (
+  SELECT @seed_gerlie_id AS `user_id`, 'RICE' AS `sector_code`
+  UNION ALL SELECT @seed_federico_id, 'CORN'
+  UNION ALL SELECT @seed_marygrace_id, 'HVC'
+  UNION ALL SELECT @seed_genemae_id, 'SUGARCANE'
+  UNION ALL SELECT @seed_michael_id, 'LIVESTOCK'
+  UNION ALL SELECT @seed_julie_id, 'FISHERIES'
+) AS assignments
+JOIN `sectors` ON `sectors`.`code` = assignments.`sector_code`
+WHERE assignments.`user_id` IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM `user_sectors` us
+    WHERE us.`user_id` = assignments.`user_id`
+      AND us.`sector_id` = `sectors`.`id`
+      AND us.`removed_at` IS NULL
+  );
+
+INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`, `updated_by`, `updated_at`) VALUES
+('office_name', 'Municipal Agriculture Office', @seed_admin_id, NOW()),
+('municipality', 'Pulupandan', @seed_admin_id, NOW()),
+('province', 'Negros Occidental', @seed_admin_id, NOW()),
+('wet_season_label', 'Wet Season', @seed_admin_id, NOW()),
+('dry_season_label', 'Dry Season', @seed_admin_id, NOW());
+
+SET @seed_barangay_poblacion = (SELECT `id` FROM `barangays` WHERE `name` = 'Poblacion' LIMIT 1);
+SET @seed_barangay_inland = (SELECT `id` FROM `barangays` WHERE `name` = 'Ubay' LIMIT 1);
+SET @seed_barangay_coastal = (SELECT `id` FROM `barangays` WHERE `name` = 'Calsada' LIMIT 1);
+
+INSERT INTO `profiles` (`last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Santos', 'Ana', NULL, NULL, 'Female', '1992-04-20', NULL, @seed_barangay_poblacion, 'Purok 1', 'active', 'santosana', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_poblacion IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `profiles` WHERE `name_key` = 'santosana');
+
+INSERT INTO `profiles` (`last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Mendoza', 'Leo', NULL, NULL, 'Male', '1985-08-03', NULL, @seed_barangay_inland, 'Sitio 2', 'active', 'mendozaleo', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_inland IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `profiles` WHERE `name_key` = 'mendozaleo');
+
+INSERT INTO `profiles` (`last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Reyes', 'Mia', NULL, NULL, 'Female', '1996-11-27', NULL, @seed_barangay_coastal, 'Purok 3', 'active', 'reyesmia', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_coastal IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `profiles` WHERE `name_key` = 'reyesmia');
+
+SET @seed_profile_ana = (SELECT `id` FROM `profiles` WHERE `name_key` = 'santosana' AND `deleted_at` IS NULL ORDER BY `id` LIMIT 1);
+SET @seed_profile_leo = (SELECT `id` FROM `profiles` WHERE `name_key` = 'mendozaleo' AND `deleted_at` IS NULL ORDER BY `id` LIMIT 1);
+SET @seed_profile_mia = (SELECT `id` FROM `profiles` WHERE `name_key` = 'reyesmia' AND `deleted_at` IS NULL ORDER BY `id` LIMIT 1);
+
+INSERT IGNORE INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_ana, @seed_barangay_poblacion, 'Purok 1', 'RSBSA-064528-001', 'active', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_ana IS NOT NULL;
+
+INSERT IGNORE INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, @seed_barangay_inland, 'Sitio 2', 'RSBSA-064528-002', 'active', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_leo IS NOT NULL;
+
+INSERT IGNORE INTO `fishery_profiles` (`id`, `fishery_barangay_id`, `fishery_address_detail`, `rsbsa_no`, `fishr_no`, `status`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_mia, @seed_barangay_coastal, 'Purok 3', NULL, 'FISHR-064528-001', 'active', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_mia IS NOT NULL;
+
+INSERT INTO `farms` (`profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_ana, 'Santos Rice Farm', @seed_barangay_poblacion, 1.2500, 'rice', 'irrigated', 'owner', 10.5220000, 122.8070000, 'Irrigated rice farm', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_ana IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `farms` WHERE `farm_name` = 'Santos Rice Farm');
+
+INSERT INTO `farms` (`profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, 'Mendoza Corn Farm', @seed_barangay_inland, 0.7500, 'corn', 'rainfed', 'tenant', 10.5155000, 122.8190000, 'Rain-fed corn farm', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_leo IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `farms` WHERE `farm_name` = 'Mendoza Corn Farm');
+
+SET @seed_farm_rice = (SELECT `id` FROM `farms` WHERE `farm_name` = 'Santos Rice Farm' ORDER BY `id` LIMIT 1);
+SET @seed_farm_corn = (SELECT `id` FROM `farms` WHERE `farm_name` = 'Mendoza Corn Farm' ORDER BY `id` LIMIT 1);
+
+INSERT INTO `fishery_assets` (`profile_id`, `asset_type`, `name`, `registration_no`, `barangay_id`, `size_capacity`, `area_ha`, `species`, `status`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_mia, 'boat', 'Mia Reyes Fishing Banca', 'FISH-064528-001', @seed_barangay_coastal, '3 GT, 28 ft', NULL, NULL, 'operational', 10.5260000, 122.7985000, 'Traditional banca for coastal fishing', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_mia IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `fishery_assets` WHERE `name` = 'Mia Reyes Fishing Banca');
+
+INSERT INTO `livestock_records` (`profile_id`, `barangay_id`, `category`, `species`, `head_count`, `purpose`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, @seed_barangay_inland, 'livestock', 'goat', 4, 'breeding', 'Raised for breeding', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_leo IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `livestock_records` WHERE `profile_id` = @seed_profile_leo AND `species` = 'goat' AND `remarks` = 'Raised for breeding');
+
+INSERT INTO `production_records` (`profile_id`, `farm_id`, `barangay_id`, `commodity`, `season`, `period_month`, `period_half`, `area_planted_ha`, `area_harvested_ha`, `volume`, `unit`, `farm_gate_price`, `date_monitored`, `monitored_by`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_ana, @seed_farm_rice, @seed_barangay_poblacion, 'rice', 'wet', DATE_FORMAT(CURDATE(), '%Y-%m'), 1, 1.2500, 1.1000, 6.20, 'mt', 21.50, CURDATE(), 'Pearl J. Teodoro', 'Wet-season harvest monitoring', @seed_admin_id, NOW(), NOW()
+WHERE @seed_farm_rice IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `production_records` WHERE `farm_id` = @seed_farm_rice AND `period_month` = DATE_FORMAT(CURDATE(), '%Y-%m') AND `remarks` = 'Wet-season harvest monitoring');
+
+INSERT INTO `damage_reports` (`profile_id`, `farm_id`, `barangay_id`, `date_occurred`, `cause_type`, `calamity_name`, `commodity`, `affected_area_ha`, `estimated_loss`, `severity`, `action_taken`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, @seed_farm_corn, @seed_barangay_inland, DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'pest', 'Fall Armyworm Infestation', 'corn', 0.2000, 5000.00, 'moderate', 'Field inspection and crop management advice provided', 'Affected area assessed during field inspection', @seed_admin_id, NOW(), NOW()
+WHERE @seed_farm_corn IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `damage_reports` WHERE `farm_id` = @seed_farm_corn AND `calamity_name` = 'Fall Armyworm Infestation');
+
+INSERT INTO `organizations` (`name`, `org_type`, `barangay_id`, `registration_no`, `registering_agency`, `date_established`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Pulupandan Rice Farmers Association', 'association', @seed_barangay_poblacion, 'RFA-2024-001', 'Municipal Agriculture Office', '2024-01-15', 'active', 'Organized to support local rice farmers', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_poblacion IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `organizations` WHERE `name` = 'Pulupandan Rice Farmers Association');
+
+SET @seed_org_id = (SELECT `id` FROM `organizations` WHERE `name` = 'Pulupandan Rice Farmers Association' ORDER BY `id` LIMIT 1);
+
+INSERT IGNORE INTO `organization_members` (`organization_id`, `profile_id`, `position`, `created_at`)
+SELECT @seed_org_id, @seed_profile_ana, 'President', NOW()
+WHERE @seed_org_id IS NOT NULL AND @seed_profile_ana IS NOT NULL;
+
+INSERT IGNORE INTO `organization_members` (`organization_id`, `profile_id`, `position`, `created_at`)
+SELECT @seed_org_id, @seed_profile_leo, 'Member', NOW()
+WHERE @seed_org_id IS NOT NULL AND @seed_profile_leo IS NOT NULL;
+
+INSERT INTO `equipment` (`equipment_type`, `description`, `quantity`, `item_condition`, `ownership`, `profile_id`, `organization_id`, `barangay_id`, `date_acquired`, `source`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT 'hand_tractor', 'Hand tractor, 8 HP', 1, 'good', 'organization', NULL, @seed_org_id, @seed_barangay_poblacion, '2024-06-10', 'Department of Agriculture mechanization program', 'Available for member use', @seed_admin_id, NOW(), NOW()
+WHERE @seed_org_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `equipment` WHERE `description` = 'Hand tractor, 8 HP');
+
+INSERT INTO `trainings` (`title`, `activity_type`, `date_held`, `venue`, `barangay_id`, `topic`, `resource_person`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Rice Production and Palay Check Field School', 'training', DATE_SUB(CURDATE(), INTERVAL 7 DAY), 'Poblacion Barangay Hall', @seed_barangay_poblacion, 'Rice crop management and field monitoring', 'Pearl J. Teodoro', 'Season-long production practices and crop monitoring', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_poblacion IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `trainings` WHERE `title` = 'Rice Production and Palay Check Field School');
+
+SET @seed_training_id = (SELECT `id` FROM `trainings` WHERE `title` = 'Rice Production and Palay Check Field School' ORDER BY `id` LIMIT 1);
+
+INSERT IGNORE INTO `training_participants` (`training_id`, `profile_id`, `created_at`)
+SELECT @seed_training_id, @seed_profile_ana, NOW()
+WHERE @seed_training_id IS NOT NULL AND @seed_profile_ana IS NOT NULL;
+
+INSERT IGNORE INTO `training_participants` (`training_id`, `profile_id`, `created_at`)
+SELECT @seed_training_id, @seed_profile_mia, NOW()
+WHERE @seed_training_id IS NOT NULL AND @seed_profile_mia IS NOT NULL;
+
+SET @seed_program_no = CONCAT('PUL-', YEAR(CURDATE()), '-001');
+
+INSERT IGNORE INTO `programs` (`program_no`, `name`, `description`, `objectives`, `source_agency`, `year`, `allocation_amount`, `target_beneficiaries`, `start_date`, `end_date`, `status`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_no, 'Rice and Fisheries Livelihood Assistance Program', 'Livelihood support for rice farmers and municipal fishers.', 'Improve farm productivity and strengthen household income through agricultural inputs and fishing equipment.', 'Municipal Agriculture Office', YEAR(CURDATE()), 85000.00, 3, DATE_SUB(CURDATE(), INTERVAL 30 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'ongoing', @seed_admin_id, NOW(), NOW());
+
+SET @seed_program_id = (SELECT `id` FROM `programs` WHERE `program_no` = @seed_program_no COLLATE utf8mb4_unicode_ci LIMIT 1);
+SET @seed_seed_type_id = (SELECT `id` FROM `assistance_types` WHERE `name` = 'Rice Seeds' LIMIT 1);
+SET @seed_gear_type_id = (SELECT `id` FROM `assistance_types` WHERE `name` = 'Fishing Gear' LIMIT 1);
+
+INSERT IGNORE INTO `program_beneficiaries` (`program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_id, @seed_profile_ana, 'served', 'Received rice seed assistance', @seed_admin_id, NOW(), NOW());
+
+INSERT IGNORE INTO `program_beneficiaries` (`program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_id, @seed_profile_leo, 'approved', 'Approved for agricultural input assistance', @seed_admin_id, NOW(), NOW());
+
+INSERT IGNORE INTO `program_beneficiaries` (`program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_id, @seed_profile_mia, 'served', 'Received fishing gear assistance', @seed_admin_id, NOW(), NOW());
+
+INSERT IGNORE INTO `program_unit_allocations` (`program_id`, `unit`, `allocated_amount`, `unit_value`, `distributed_amount`, `distributed_value`, `created_at`, `updated_at`)
+VALUES
+(@seed_program_id, 'bag', 100, 750.00, 2, 1500.00, NOW(), NOW()),
+(@seed_program_id, 'set', 20, 1200.00, 1, 1200.00, NOW(), NOW());
+
+SET @seed_beneficiary_ana = (SELECT `id` FROM `program_beneficiaries` WHERE `program_id` = @seed_program_id AND `profile_id` = @seed_profile_ana LIMIT 1);
+SET @seed_beneficiary_mia = (SELECT `id` FROM `program_beneficiaries` WHERE `program_id` = @seed_program_id AND `profile_id` = @seed_profile_mia LIMIT 1);
+
+INSERT INTO `assistance_records` (`assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`)
+SELECT CONCAT('AST-', YEAR(CURDATE()), '-001'), @seed_beneficiary_ana, @seed_seed_type_id, 2.00, 'bag', 750.00, 1500.00, CURDATE(), CONCAT('ACK-', YEAR(CURDATE()), '-001'), 'Pearl J. Teodoro', 0, NULL, @seed_admin_id, NOW(), NOW()
+WHERE @seed_beneficiary_ana IS NOT NULL
+  AND @seed_seed_type_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `assistance_records` WHERE `assistance_no` = CONCAT('AST-', YEAR(CURDATE()), '-001'));
+
+INSERT INTO `assistance_records` (`assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`)
+SELECT CONCAT('AST-', YEAR(CURDATE()), '-002'), @seed_beneficiary_mia, @seed_gear_type_id, 1.00, 'set', 1200.00, 1200.00, CURDATE(), CONCAT('ACK-', YEAR(CURDATE()), '-002'), 'Pearl J. Teodoro', 0, NULL, @seed_admin_id, NOW(), NOW()
+WHERE @seed_beneficiary_mia IS NOT NULL
+  AND @seed_gear_type_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `assistance_records` WHERE `assistance_no` = CONCAT('AST-', YEAR(CURDATE()), '-002'));
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

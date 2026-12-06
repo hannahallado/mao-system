@@ -1,13 +1,9 @@
 <?php
-/**
- * D1 Farmer/Fisherfolk Profiles (compatibility layer).
- * 
- * This is a facade for the new separated models (Profile, FarmingProfile, FisheryProfile).
- * Old code referencing "Farmer" continues to work while we transition to the new architecture.
- */
+
+
 class Farmer extends Model
 {
-    protected static string $table = 'profiles';  // Use profiles table now
+    protected static string $table = 'profiles';
     protected static bool $softDeletes = true;
     protected static bool $trackCreator = true;
 
@@ -15,19 +11,19 @@ class Farmer extends Model
     public const STATUSES    = ['active' => 'Active', 'inactive' => 'Inactive', 'transferred' => 'Transferred', 'deceased' => 'Deceased'];
     public const SEXES       = ['Male' => 'Male', 'Female' => 'Female'];
 
-    /** Delegate to Profile */
+
     public static function makeNameKey(string $last, string $first): string
     {
         return Profile::makeNameKey($last, $first);
     }
 
-    /** Delegate to Profile */
+
     public static function fullName(array $f): string
     {
         return Profile::fullName($f);
     }
 
-    /** Compatibility: get profile with livelihoods as a flattened farmer row */
+
     public static function withBarangay(int|string $id): ?array
     {
         $profile = Profile::withBarangay($id);
@@ -39,22 +35,22 @@ class Farmer extends Model
         $farming = $livelihoods['farming'];
         $fishery = $livelihoods['fishery'];
 
-        // Return flattened structure for backward compatibility
+
         return $profile + [
-            'farmer_no'      => null,  // No longer used; livelihoods have their own IDs
+            'farmer_no'      => null,
             'rsbsa_no'       => $farming['rsbsa_no'] ?? ($fishery['rsbsa_no'] ?? null),
             'fishr_no'       => $fishery['fishr_no'] ?? null,
             'livelihood_type' => $this->getLivelihoodType($farming, $fishery),
         ];
     }
 
-    /** Compatibility: search across profiles and livelihoods */
+
     public static function search(array $filters, int $page = 1, ?int $perPage = null): array
     {
         return Profile::search($filters, $page, $perPage);
     }
 
-    /** Compatibility: insert creates a profile + optional livelihoods */
+
     public static function insert(array $data): int
     {
         $profileData = [
@@ -73,7 +69,7 @@ class Farmer extends Model
 
         $profileId = Profile::insert($profileData);
 
-        // Create livelihoods based on livelihood_type
+
         $type = $data['livelihood_type'] ?? 'farmer';
         if (in_array($type, ['farmer', 'both'])) {
             FarmingProfile::insert([
@@ -98,7 +94,7 @@ class Farmer extends Model
         return $profileId;
     }
 
-    /** Compatibility: update profile and livelihoods. Returns bool to match Model signature. */
+
     public static function update(int|string $id, array $data): bool
     {
         $profileData = [];
@@ -128,10 +124,7 @@ class Farmer extends Model
         return 'farmer';
     }
 
-    /**
-     * Static method to determine livelihood type from boolean flags.
-     * Used in search results and reporting.
-     */
+
     public static function livelihoodTypeFromFlags(bool $hasFarming, bool $hasFishery): string
     {
         if ($hasFarming && $hasFishery) {

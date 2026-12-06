@@ -2,7 +2,7 @@
 $hasFilters = array_filter($filters, fn ($v) => $v !== '') !== [];
 $canManage  = Auth::isAgriculturist();
 
-// Icon-only row actions; data-* tell list-modals.js which record to open
+
 $actions = function (array $r) use ($canManage): string {
     $id        = (int) $r['id'];
     $name      = e($r['name']);
@@ -51,11 +51,11 @@ $empty = $hasFilters
     ? Ui::emptyState('No matching programs', 'Try different filters.', '<a class="btn btn-outline-secondary btn-sm" href="' . e(url('/programs')) . '">Clear filters</a>')
     : Ui::emptyState('No programs yet', $canManage ? 'Create the first program to start listing beneficiaries.' : 'The Municipal Agriculturist creates programs.', $createBtn);
 
-// Edit modal body when coming back from a failed save
+
 $editing    = !empty($editProgram);
 $editBody   = $editing ? partial('programs/_edit_body', ['program' => $editProgram, 'assistanceTypes' => $assistanceTypes]) : '';
-// Create modal body (defaults; old input fills the fields after a failed save).
-// Only one of the two form bodies is rendered: they share element IDs.
+
+
 $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => $createProgram, 'assistanceTypes' => $assistanceTypes]) : '';
 ?>
 <?= Ui::pageHead('Programs') ?>
@@ -72,28 +72,18 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 <?= Ui::dataTable($columns, $result['data'], ['empty' => $empty]) ?>
 <?= Ui::pagination($result, '/programs', array_filter($filters, fn ($v) => $v !== '')) ?>
 
-<!-- View Program (body loaded from /programs/{id}) -->
+
 <div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="view-modal-header">
-                <div class="view-modal-profile">
-                    <div class="view-modal-avatar" aria-hidden="true"><i class="bi bi-kanban"></i></div>
-                    <div class="view-modal-meta">
-                        <h5 class="view-modal-name" id="viewModalTitle" data-role="title">Program</h5>
-                        <div class="view-modal-registered" data-role="subtitle"></div>
-                    </div>
+                <div class="view-modal-meta">
+                    <h5 class="view-modal-name" id="viewModalTitle" data-role="title">Program</h5>
+                    <div class="view-modal-registered" data-role="subtitle"></div>
                 </div>
-                <div class="d-flex gap-2">
-                    <?php if ($canManage): ?>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-role="edit">
-                            <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit program
-                        </button>
-                    <?php endif; ?>
-                    <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
-                        <span class="bar"></span><span class="bar"></span>
-                    </button>
-                </div>
+                <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                    <span class="bar"></span><span class="bar"></span>
+                </button>
             </div>
             <div class="modal-body" data-role="body"></div>
         </div>
@@ -101,7 +91,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 </div>
 
 <?php if ($canManage): ?>
-<!-- Create Program -->
+
 <div class="modal fade register-modal" id="createModal" tabindex="-1" aria-labelledby="createModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= !empty($openCreate) && !$editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -119,38 +109,38 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
                 <?= $createBody ?>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
                 <button type="submit" class="btn btn-primary">Create program</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Edit Program (body loaded from /programs/{id}/edit, or rendered here after a failed save) -->
-<div class="modal fade register-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
+
+<div class="modal fade register-modal registry-edit-modal" id="editModal" tabindex="-1" aria-labelledby="editModalTitle" aria-hidden="true"
      data-bs-backdrop="static"<?= $editing ? ' data-open-on-load="1"' : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <form class="modal-content" method="post" action="<?= $editing ? e(url('/programs/' . $editProgram['id'])) : '' ?>" novalidate>
             <div class="modal-header">
                 <div>
                     <h5 class="modal-title" id="editModalTitle">Edit Program</h5>
-                    <p class="register-modal-sub" data-role="title"><?= $editing ? e($editProgram['name']) : '' ?></p>
                 </div>
                 <button type="button" class="x-close-btn" data-bs-dismiss="modal" aria-label="Close">
                     <span class="bar"></span><span class="bar"></span>
                 </button>
             </div>
+            <?= Csrf::field() ?>
             <div class="modal-body" data-role="body"><?= $editBody ?></div>
             <div class="modal-footer">
                 <input type="hidden" name="back" value="list">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="reset" class="btn btn-outline-secondary">Clear</button>
                 <button type="submit" class="btn btn-primary">Save changes</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Delete confirmation (same style as the registry delete modal) -->
+
 <div class="modal fade logout-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

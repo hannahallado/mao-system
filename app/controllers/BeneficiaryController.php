@@ -1,15 +1,15 @@
 <?php
-/** Process 5.0 - beneficiary master list: pick people from the registry (D1), never create new ones here. */
+
 class BeneficiaryController extends Controller
 {
-    /** The master list lives on the program page (Beneficiaries tab): show that page with the tab open. */
+
     public function index(string $id): void
     {
         $_GET['tab'] = 'beneficiaries';
         (new ProgramController())->show($id);
     }
 
-    /** JSON for the picker: active profiles not yet on the program. GET /beneficiaries/search?program_id=&q= */
+
     public function search(): void
     {
         $programId = (int) $this->input('program_id', 0);
@@ -25,7 +25,7 @@ class BeneficiaryController extends Controller
         $this->json($out);
     }
 
-    /** JSON for the distribution form: people on one program's list. GET /programs/{id}/beneficiaries/options */
+
     public function options(string $id): void
     {
         $out = [];
@@ -38,7 +38,7 @@ class BeneficiaryController extends Controller
         $this->json($out);
     }
 
-    /** POST /programs/{id}/beneficiaries  (profile_id) */
+
     public function add(string $id): void
     {
         $program = $this->program($id);
@@ -58,7 +58,7 @@ class BeneficiaryController extends Controller
             flash('warning', Profile::fullName($profile) . ' is already on this program.');
             $this->redirect($back);
         }
-        if ($existing) {                       // re-add someone who was removed
+        if ($existing) {
             ProgramBeneficiary::update((int) $existing['id'], ['status' => 'identified']);
             $rowId = (int) $existing['id'];
         } else {
@@ -69,7 +69,7 @@ class BeneficiaryController extends Controller
         $this->redirect($back);
     }
 
-    /** POST /programs/{id}/beneficiaries/{bid}/status  (status) */
+
     public function status(string $id, string $bid): void
     {
         [$program, $row] = $this->rowOr404($id, $bid);
@@ -89,7 +89,7 @@ class BeneficiaryController extends Controller
         $this->redirect($back);
     }
 
-    /** POST /programs/{id}/beneficiaries/{bid}/remove */
+
     public function remove(string $id, string $bid): void
     {
         [$program, $row] = $this->rowOr404($id, $bid);
@@ -104,7 +104,6 @@ class BeneficiaryController extends Controller
         $this->redirect($back);
     }
 
-    // ------------------------------------------------------------------ helpers
 
     private function program(string $id): array
     {

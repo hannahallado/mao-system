@@ -1,16 +1,5 @@
-// Toast notifications (top-right). Server flash messages are shown
-// automatically (see views/partials/toasts.php); scripts can call:
-//
-//   Toast.success("Profile saved.");
-//   Toast.error("Could not save.", { title: "Save failed", duration: 10000 });
-//   Toast.show({ type: "warning", title: "Heads up", message: "...", duration: 0 }); // 0 = stays until closed
-//   Toast.configure({ durations: { success: 4000 }, pauseOnHover: false, max: 4 });
-//
-// Accessibility: success/info toasts are role="status" (polite), warning/error
-// are role="alert" (assertive). Text is filled in after the toast is in the
-// page, so screen readers announce it. The close button works with mouse and
-// keyboard; Escape closes the focused toast. Hovering or focusing a toast
-// pauses its timer (and its progress bar).
+
+
 (function () {
   "use strict";
 
@@ -25,7 +14,7 @@
   const config = {
     durations: { success: 4000, info: 4000, warning: 5500, error: 6500 },
     pauseOnHover: true,
-    max: 5, // older toasts close when more than this are open
+    max: 5,
   };
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,7 +31,7 @@
     return stack;
   }
 
-  // Sit just under the top bar when there is one
+
   function placeStack() {
     const header = document.querySelector(".app-header");
     stack.style.setProperty("--toast-top", (header ? header.getBoundingClientRect().bottom : 0) + 12 + "px");
@@ -91,17 +80,16 @@
     item.appendChild(clip);
 
     const host = getStack();
-    host.prepend(item); // newest on top
+    host.prepend(item);
 
-    // Fill the text a moment after the live region is in the page, so screen
-    // readers announce it (a timer, so it also fills in a background tab)
+
     setTimeout(() => {
       title.textContent = opts.title || def.title;
       message.textContent = opts.message || "";
       if (!opts.message) message.hidden = true;
     }, 60);
 
-    // Enter: grow the slot (others slide down), then slide in from the edge
+
     void item.offsetWidth;
     requestAnimationFrame(() => item.classList.remove("is-entering"));
     item.addEventListener(
@@ -112,7 +100,7 @@
       { once: true },
     );
 
-    // Timer = the progress bar animation; pausing the bar pauses the timer
+
     let hovered = false;
     let focused = false;
     const syncPause = () =>
@@ -142,12 +130,12 @@
     close.addEventListener("click", () => dismiss(item));
     item.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        e.stopPropagation(); // don't also close a modal underneath
+        e.stopPropagation();
         dismiss(item);
       }
     });
 
-    // Keep the stack short
+
     const open = host.querySelectorAll(".mao-toast:not(.is-leaving)");
     for (let i = config.max; i < open.length; i++) dismiss(open[i]);
 
@@ -156,7 +144,7 @@
 
   function dismiss(item) {
     if (!item || !item.isConnected || item.classList.contains("is-leaving")) return;
-    // Don't strand keyboard users: move focus to the next toast or the page
+
     if (item.contains(document.activeElement)) {
       const next = [...stack.querySelectorAll(".mao-toast:not(.is-leaving)")].find((t) => t !== item);
       (next?.querySelector(".mao-toast-close") || document.getElementById("main-content") || document.body).focus?.();
@@ -173,11 +161,11 @@
       setTimeout(remove, 160);
       return;
     }
-    // Removed once the slot has collapsed (the card slides out first)
+
     item.addEventListener("transitionend", (e) => {
       if (e.target === item && e.propertyName === "grid-template-rows") remove();
     });
-    setTimeout(remove, 700); // fallback
+    setTimeout(remove, 700);
   }
 
   function clear() {
@@ -190,7 +178,7 @@
     if (Number.isInteger(options?.max) && options.max > 0) config.max = options.max;
   }
 
-  // Background tab: hold every timer so messages aren't missed
+
   document.addEventListener("visibilitychange", () => {
     stack?.querySelectorAll(".mao-toast").forEach((t) => t._syncPause?.());
   });
@@ -207,7 +195,7 @@
     error: shortcut("error"),
   };
 
-  // Server flash messages (views/partials/toasts.php)
+
   function showFlashes() {
     const data = document.getElementById("flashToasts");
     if (!data) return;
@@ -216,7 +204,7 @@
       list = JSON.parse(data.textContent || "[]");
     } catch (e) {}
     data.remove();
-    // Short delay so they arrive after the page's own entrance animation
+
     list.forEach((f, i) => setTimeout(() => show(f), 250 + i * 120));
   }
   if (document.readyState === "loading") {

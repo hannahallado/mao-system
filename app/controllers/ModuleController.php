@@ -1,13 +1,9 @@
 <?php
-/**
- * Tabbed record modules (config/modules.php):
- *   /resources   2.0 Record Agricultural Resources (D2 + D3 locations)
- *   /monitoring  4.0 Monitor Agricultural Activities (D4)
- * Add / View / Edit / Delete happen in modals on the list, like the Registry.
- */
+
+
 class ModuleController extends Controller
 {
-    // ------------------------------------------------------------------ routes
+
 
     public function resources(): void            { $this->index('resources'); }
     public function resourcesStore(string $tab): void                { $this->save('resources', $tab, null); }
@@ -19,7 +15,7 @@ class ModuleController extends Controller
     public function monitoringUpdate(string $tab, string $id): void  { $this->save('monitoring', $tab, (int) $id); }
     public function monitoringDelete(string $tab, string $id): void  { $this->delete('monitoring', $tab, (int) $id); }
 
-    /** Old one-page-per-record URLs (/farms, /monitoring/production, ...) open the matching tab. */
+
     public function legacy(string ...$ignored): void
     {
         $map = [
@@ -38,7 +34,6 @@ class ModuleController extends Controller
         $this->redirect('/home');
     }
 
-    // ------------------------------------------------------------------ list page
 
     private function index(string $moduleKey): void
     {
@@ -46,16 +41,8 @@ class ModuleController extends Controller
         $tabKeys = array_keys($module['tabs']);
         $default = !empty($module['overview']) ? 'overview' : $tabKeys[0];
         $tabKey  = (string) $this->input('tab', $default);
-        if ($tabKey !== 'overview' && !isset($module['tabs'][$tabKey])) {
+        if (!($tabKey === 'overview' && !empty($module['overview'])) && !isset($module['tabs'][$tabKey])) {
             $tabKey = $default;
-        }
-
-        // Record count per tab, shown next to each tab label
-        $tabCounts = [];
-        foreach ($module['tabs'] as $key => $t) {
-            $tabCounts[$key] = RecordModule::tabReady($t)
-                ? (int) Model::query('SELECT COUNT(*) FROM `' . $t['table'] . '` WHERE deleted_at IS NULL')->fetchColumn()
-                : null;
         }
 
         $data = [
@@ -63,7 +50,6 @@ class ModuleController extends Controller
             'module'      => $module,
             'moduleKey'   => $moduleKey,
             'tabKey'      => $tabKey,
-            'tabCounts'   => $tabCounts,
             'breadcrumbs' => [['Home', '/home'], [$module['title'], null]],
             'scripts'     => ['js/modules.js'],
         ];
@@ -81,7 +67,7 @@ class ModuleController extends Controller
             $filters[$f] = (string) $this->input($f, '');
         }
 
-        // Reopen the form after a failed save (?form=add | ?form=edit&id=)
+
         $form   = (string) $this->input('form', '');
         $editId = $form === 'edit' ? (int) $this->input('id', 0) : 0;
         $editRow = ($ready && $editId) ? RecordModule::find($tab, $editId) : null;
@@ -100,7 +86,7 @@ class ModuleController extends Controller
         ]);
     }
 
-    /** Monitoring overview: counts, this year's damage, recent entries across the three record types. */
+
     private function overview(array $module): array
     {
         $year = date('Y');
@@ -127,7 +113,7 @@ class ModuleController extends Controller
         }
 
         if (!$out['missing']) {
-            // Codes (rice, pest, 2026-11) are turned into labels below
+
             $rows = Model::raw(
                 "SELECT * FROM (
                     SELECT 'production' tab, pr.date_monitored d, pr.commodity a, pr.period_month b, pr.period_half c, bg.name barangay
@@ -155,7 +141,6 @@ class ModuleController extends Controller
         return $out;
     }
 
-    // ------------------------------------------------------------------ save / delete
 
     private function save(string $moduleKey, string $tabKey, ?int $id): void
     {
@@ -210,7 +195,6 @@ class ModuleController extends Controller
         $this->redirect($module['path'] . '?tab=' . $tabKey);
     }
 
-    // ------------------------------------------------------------------ helpers
 
     private function resolve(string $moduleKey, string $tabKey): array
     {
@@ -223,13 +207,24 @@ class ModuleController extends Controller
 
     private function canWrite(array $tab): bool
     {
-        return empty($tab['sector']) || Auth::canEditSector($tab['sector']);
+        $sectors = (array) ($tab['sector'] ?? []);
+        foreach ($sectors as $sector) {
+            if (Auth::canEditSector($sector)) {
+                return true;
+            }
+        }
+        return !$sectors;
     }
 
     private function sectorMessage(array $tab): string
     {
         $names = ['crops' => 'Crops', 'livestock_poultry' => 'Livestock and Poultry', 'fisheries' => 'Fisheries', 'all' => 'All sectors'];
         $mine  = $names[Auth::user()['sector'] ?? ''] ?? 'none';
-        return 'Your sector: ' . $mine . '. You cannot add or edit ' . strtolower($tab['label']) . ' records.';
+        $allowed = array_map(fn ($sector) => $names[$sector] ?? $sector, (array) ($tab['sector'] ?? []));
+        $message = 'Your sector: ' . $mine . '. You cannot add or edit ' . strtolower($tab['label']) . ' records.';
+        if (count($allowed) > 1) {
+            $message .= ' This section is available to ' . implode(' or ', $allowed) . ' staff.';
+        }
+        return $message;
     }
 }

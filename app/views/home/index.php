@@ -19,7 +19,7 @@ $fmtValue = function (array $c): string {
     <p class="text-muted small mb-3"><i class="bi bi-funnel" aria-hidden="true"></i> <?= e($sectorLabel) ?> — showing records for your assigned sectors.</p>
 <?php endif; ?>
 
-<!-- Stat cards row -->
+
 <div class="stat-grid mb-4">
     <?php foreach ($cards as $c): ?>
         <a class="stat-card tone-<?= e($c['tone'] ?? 'green') ?>" href="<?= e(url($c['url'])) ?>">
@@ -33,7 +33,7 @@ $fmtValue = function (array $c): string {
 </div>
 
 <?php if ($charts): ?>
-<!-- Charts row -->
+
 <div class="dash-row mb-3">
     <div class="card dash-chart-card">
         <div class="card-header">
@@ -58,7 +58,7 @@ $fmtValue = function (array $c): string {
     <?php endif; ?>
 </div>
 
-<!-- Bottom row: Production + Field concerns -->
+
 <div class="dash-row">
     <div class="card">
         <div class="card-header">
@@ -122,12 +122,10 @@ $fmtValue = function (array $c): string {
     const forceChange = <?= !empty($forcePasswordChange) ? 'true' : 'false' ?>;
     const shouldOpen  = <?= !empty($showPasswordModal) ? 'true' : 'false' ?>;
 
-    // Apply forced mode: hide close/cancel so the user cannot dismiss without changing
+    // Apply forced mode: hide close so the user cannot dismiss without changing
     if (forceChange) {
         const closeBtn  = document.getElementById('changePasswordClose');
-        const cancelBtn = document.getElementById('changePasswordCancel');
-        if (closeBtn)  closeBtn.style.display  = 'none';
-        if (cancelBtn) cancelBtn.style.display = 'none';
+        if (closeBtn) closeBtn.style.display = 'none';
     }
 
     if (shouldOpen) {

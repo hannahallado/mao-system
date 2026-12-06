@@ -1,3 +1,21 @@
+<?php
+$loginMessages = [];
+$loginToasts = [];
+
+foreach (pull_flashes() as $flashMessage) {
+    if (($flashMessage['message'] ?? '') === 'Please log in to continue.') {
+        $loginToasts[] = $flashMessage;
+    } else {
+        $loginMessages[] = $flashMessage;
+    }
+}
+
+foreach (errors() as $fieldErrors) {
+    foreach ((array) $fieldErrors as $message) {
+        $loginMessages[] = ['type' => 'danger', 'message' => $message];
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +31,15 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body<?= ($showSplash ?? true) ? '' : ' class="no-splash is-instant"' ?>>
+  <?php foreach ($loginToasts as $toast): ?>
+    <div class="login-toast" role="alert" aria-live="assertive">
+      <span class="login-toast-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
+      <p class="login-toast-message"><?= e($toast['message']) ?></p>
+      <button type="button" class="login-toast-close" aria-label="Dismiss notification">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+  <?php endforeach; ?>
   <?php if ($showSplash ?? true): ?>
   <div class="loading-screen">
     <div class="loading-content">
@@ -62,7 +89,7 @@
       </a>
       <a href="#Services">
         Services
-        <span class="inline-preview"> 
+        <span class="inline-preview">
           <img src="<?= asset('img/11-upscaled.jpg') ?>" alt="VIP preview">
         </span>
       </a>
@@ -98,7 +125,7 @@
         src="<?= asset('img/1-upscaled.jpg') ?>"
         alt="Farm and community"
         class="card-image"/>
-      
+
       <div class="card-content">
         <h4>Visit MAO for your records.</h4>
       </div>
@@ -109,12 +136,12 @@
 
     <div class="marquee">
       <p class="marquee-text">
-        Secures agricultural information. 
+        Secures agricultural information.
         <br /> Transparent records.
         <br /> For our farmers and fisherfolk.
       </p>
     </div>
-     
+
     <div class="login">
     <a href="#" class="login-btn" onclick="openLoginModal()">
       <i class="fa-solid fa-user"></i>
@@ -122,7 +149,7 @@
     </a>
   </div>
 
-  <!-- Green curtain shown while logging in; the dashboard fades in from the same color -->
+
   <div class="login-curtain" aria-hidden="true"></div>
 
   <div class="modal-overlay<?= ($showSplash ?? true) ? '' : ' is-autoopen' ?>" id="loginModal">
@@ -136,26 +163,17 @@
         <div class="login-form-fields">
           <div class="login-heading">
             <img src="<?= asset('img/logo.png') ?>" alt="MAO logo" class="login-logo" width="56" height="56">
-            <h2 class="modal-title">Personnel Login</h2>
-            <p class="login-subtitle">MAO Information Management System</p>
+            <p class="login-republic">Republic of the Philippines</p>
+            <h2 class="modal-title">Municipal Agriculture Office</h2>
+            <p class="login-subtitle">Municipality of Pulupandan</p>
           </div>
 
-          <?php
-          // Messages from the last login attempt / redirect (wrong password,
-          // "Please log in to continue", validation errors)
-          $loginMessages = pull_flashes();
-          foreach (errors() as $fieldErrors) {
-              foreach ((array) $fieldErrors as $msg) {
-                  $loginMessages[] = ['type' => 'danger', 'message' => $msg];
-              }
-          }
-          ?>
           <?php foreach ($loginMessages as $m): ?>
             <div class="login-alert login-alert-<?= e($m['type']) ?>" role="alert"><?= e($m['message']) ?></div>
           <?php endforeach; ?>
 
-          <label for="adminUsername">Username</label>
-          <input type="text" id="adminUsername" name="username" autocomplete="username" placeholder="Enter username" value="<?= e(old('username')) ?>" required />
+          <label for="loginIdentifier">Email/Username</label>
+          <input type="text" id="loginIdentifier" name="identifier" autocomplete="username" placeholder="Enter email/username" value="<?= e(old('identifier', old('email', old('username')))) ?>" required />
 
           <label for="adminPassword">Password</label>
           <div class="password-field-wrap" style="position:relative;">
@@ -164,13 +182,7 @@
                 <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
             </button>
           </div>
-
-          <div class="checkbox-row">
-            <input type="checkbox" id="agree" required>
-            <label for="agree">
-              I agree to the <span class="terms-link" id="openTermsBtn" role="button" tabindex="0">Terms &amp; Conditions</span> of MAO Admin
-            </label>
-          </div>
+          <p class="login-support">Forgot your password? Contact your Municipal Agriculturist.</p>
         </div>
 
         <div class="login-terms-box" tabindex="0" aria-label="MAO Admin Terms and Conditions">
@@ -206,6 +218,7 @@
         </div>
 
         <button type="submit" class="modal-btn" id="loginSubmitBtn">Log in</button>
+        <p class="login-restricted"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Restricted to authorized government personnel.</p>
       </form>
     </div>
   </div>
@@ -276,7 +289,7 @@
       <span class="ib-left">One registry for every<br> farmer and fisherfolk</span>
       <span class="ib-right">Every farmer and fisherfolk in the municipality is recorded in one organized registry, so no one is left behind.</span>
     </div>
-    
+
     <div class="ib-row" data-img="<?= asset('img/7-upscaled.jpg') ?>">
       <span class="ib-left">Complete agricultural records</span>
       <span class="ib-right">Crop, livestock, and fishery data kept organized, with production monitored season after season.</span>
@@ -298,7 +311,7 @@
     </div>
 
   </div>
-  
+
   <div class="ib-cursor-follower" id="cursorFollower">
     <img src="" alt="Preview" id="followerImg">
   </div>
@@ -312,7 +325,7 @@
       <p class="split-desc">
         Whether you're a farmer, a fisherfolk, or a resident, a shared information system is a chance to work together. An open public service accessible to all generations.
       </p>
-      
+
       <div class="split-features">
         <div class="feature-item">
           <i data-lucide="home" class="feature-icon"></i>
@@ -337,7 +350,7 @@
       <p class="split-desc">
         From farm plots to fishing grounds, we make sure every record is complete, current, and easy to find. MAO focuses on a system that feels welcoming and helpful for everyone who uses it, so agricultural information is always dependable.
       </p>
-      
+
       <div class="split-features">
         <div class="feature-item">
           <i data-lucide="sparkles" class="feature-icon"></i>
@@ -457,7 +470,7 @@
     <p class="faq-preview-hint">Scroll to show more FAQs</p>
   </div>
 </section>
-  
+
 <footer class="footer-cta-wrapper" id="Contact">
 
   <div class="curved-footer">
@@ -550,4 +563,4 @@
 </script>
 <script src="<?= asset('js/landing.js') ?>"></script>
 </body>
-</html> 
+</html>

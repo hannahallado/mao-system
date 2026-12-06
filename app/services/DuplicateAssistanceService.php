@@ -1,19 +1,6 @@
 <?php
-/**
- * Duplicate assistance check (plan section 7.2).
- *
- * check($profileId, $typeId, $programId, $date) returns:
- *   ['level' => 'clear' | 'possible' | 'duplicate', 'matches' => [ match, ... ]]
- *
- *   duplicate  the same assistance type was already given to this person within the type's
- *              duplicate_window_months (or ever, when the window is empty)
- *   possible   the same CATEGORY (e.g. seeds) was given under another program within that window
- *   clear      nothing similar
- *
- * match = id, label, meta, reason, strength ('strong' | 'possible'), url  (same shape the warning modal uses)
- *
- * The window is a business rule to confirm with the MAO: it lives in assistance_types.duplicate_window_months.
- */
+
+
 class DuplicateAssistanceService
 {
     private const MAX_MATCHES = 5;
@@ -26,7 +13,7 @@ class DuplicateAssistanceService
         }
         $window = $type['duplicate_window_months'] === null ? null : (int) $type['duplicate_window_months'];
 
-        // Everything this person already received in the same category (any program).
+
         $rows = Model::raw(
             'SELECT ar.id, ar.assistance_no, ar.quantity, ar.unit, ar.date_distributed,
                     t.id AS type_id, t.name AS type_name, pr.id AS program_id, pr.name AS program_name
@@ -50,7 +37,7 @@ class DuplicateAssistanceService
             } elseif (!$sameType && (int) $r['program_id'] !== $programId && $within) {
                 $matches[] = self::makeMatch($r, 'Same category (' . ucfirst(str_replace('_', ' ', $type['category'])) . ') from another program', 'possible', $profileId);
             } elseif ($sameType && !$within) {
-                continue;   // same type but outside the window: allowed
+                continue;
             }
         }
 
@@ -64,7 +51,7 @@ class DuplicateAssistanceService
         return ['level' => $level, 'matches' => $matches];
     }
 
-    /** True when the two dates are no further apart than $months (or always, when $months is null). */
+
     private static function withinWindow(string $earlier, string $new, ?int $months): bool
     {
         if ($months === null) {
@@ -77,7 +64,7 @@ class DuplicateAssistanceService
         return strtotime("+$months months", $lo) >= $hi;
     }
 
-    /** JSON the warning modal (public/assets/js/duplicate-guard.js) understands. */
+
     public static function toPayload(array $result, ?array $type = null): array
     {
         $dup = $result['level'] === 'duplicate';

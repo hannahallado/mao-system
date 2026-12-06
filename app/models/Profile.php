@@ -1,5 +1,5 @@
 <?php
-/** Base profile for farmers and fisherfolk. */
+
 class Profile extends Model
 {
     protected static string $table = 'profiles';
@@ -14,10 +14,7 @@ class Profile extends Model
     public const STATUSES = ['active' => 'Active', 'inactive' => 'Inactive', 'transferred' => 'Transferred', 'deceased' => 'Deceased'];
     public const SEXES    = ['Male' => 'Male', 'Female' => 'Female'];
 
-    /**
-     * Normalized last+first name used for duplicate matching:
-     * lowercase, accents removed, suffixes (Jr/Sr/II/III/IV) and non-letters dropped.
-     */
+
     public static function makeNameKey(string $last, string $first): string
     {
         $map   = ['ñ' => 'n', 'á' => 'a', 'à' => 'a', 'é' => 'e', 'è' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u'];
@@ -26,7 +23,7 @@ class Profile extends Model
         return preg_replace('/[^a-z0-9]/', '', $key) ?? '';
     }
 
-    /** "Dela Cruz, Juan P. Jr." */
+
     public static function fullName(array $p): string
     {
         $mi   = !empty($p['middle_name']) ? ' ' . mb_substr($p['middle_name'], 0, 1) . '.' : '';
@@ -44,9 +41,7 @@ class Profile extends Model
         );
     }
 
-    /**
-     * Get livelihoods for a profile. Returns array with 'farming' and 'fishery' keys.
-     */
+
     public static function getLivelihoods(int $profileId): array
     {
         $farming = self::rawOne(
@@ -60,11 +55,7 @@ class Profile extends Model
         return ['farming' => $farming, 'fishery' => $fishery];
     }
 
-    /**
-     * Searchable, filterable, paginated list.
-     * $filters: q, barangay_id, livelihood_type (farming|fishery|both), status
-     * Returns ['data','total','page','pages','per_page']
-     */
+
     public static function search(array $filters, int $page = 1, ?int $perPage = null): array
     {
         $perPage = $perPage ?? (int) config('per_page', 15);
@@ -90,7 +81,7 @@ class Profile extends Model
             $params[] = $filters['status'];
         }
 
-        // Filter by livelihood type
+
         $livelyhoodType = trim((string) ($filters['livelihood_type'] ?? ''));
         if ($livelyhoodType !== '') {
             if ($livelyhoodType === 'farming') {
@@ -120,7 +111,7 @@ class Profile extends Model
             "SELECT p.*, b.name AS barangay_name,
                     fp.id IS NOT NULL AS has_farming, fp.rsbsa_no AS farming_rsbsa,
                     fsp.id IS NOT NULL AS has_fishery, fsp.rsbsa_no AS fishery_rsbsa, fsp.fishr_no,
-                    CASE 
+                    CASE
                         WHEN fp.id IS NOT NULL AND fsp.id IS NOT NULL THEN 'both'
                         WHEN fsp.id IS NOT NULL THEN 'fisherfolk'
                         ELSE 'farmer'

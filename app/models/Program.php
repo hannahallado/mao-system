@@ -1,5 +1,5 @@
 <?php
-/** D5 Programs and projects. */
+
 class Program extends Model
 {
     protected static string $table = 'programs';
@@ -16,7 +16,7 @@ class Program extends Model
         'Provincial Government' => 'Provincial Government', 'Other' => 'Other',
     ];
 
-    /** Subqueries every list/detail needs: beneficiaries on the list and how many were actually served. */
+
     private const STATS = '(SELECT COUNT(*) FROM program_beneficiaries pb WHERE pb.program_id = p.id AND pb.status <> "removed") AS beneficiary_count,
         (SELECT COUNT(DISTINCT pb.id) FROM program_beneficiaries pb JOIN assistance_records ar ON ar.program_beneficiary_id = pb.id
           WHERE pb.program_id = p.id AND pb.status <> "removed") AS served_count';
@@ -26,7 +26,7 @@ class Program extends Model
         return self::rawOne('SELECT p.*, ' . self::STATS . ' FROM programs p WHERE p.id = ? AND p.deleted_at IS NULL LIMIT 1', [$id]);
     }
 
-    /** Filters: q, status, year, source_agency. Same return shape as every list (see Ui::pagination). */
+
     public static function search(array $filters, int $page = 1, ?int $perPage = null): array
     {
         $perPage = $perPage ?? (int) config('per_page', 15);
@@ -56,7 +56,7 @@ class Program extends Model
         return ['data' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per_page' => $perPage];
     }
 
-    /** [id => "PRG-2026-001 - Name"] for dropdowns (programs that can still receive distributions first). */
+
     public static function options(bool $openOnly = false): array
     {
         $sql = 'SELECT id, program_no, name FROM programs WHERE deleted_at IS NULL'
@@ -68,7 +68,7 @@ class Program extends Model
         return $out;
     }
 
-    /** Distinct years that have programs (for the year filter). */
+
     public static function years(): array
     {
         $years = array_column(self::raw('SELECT DISTINCT year FROM programs WHERE deleted_at IS NULL ORDER BY year DESC'), 'year');
