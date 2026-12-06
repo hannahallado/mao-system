@@ -37,11 +37,6 @@ CREATE TABLE IF NOT EXISTS `assistance_records` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `assistance_records` (`id`, `assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`) VALUES
-(3, 'AST-2026-00003', 1, 1, 1.00, 'bag', NULL, NULL, '2026-11-29', NULL, 'Municipal Agriculturist', 0, NULL, 1, '2026-11-29 16:08:57', '2026-11-29 16:08:57'),
-(4, 'AST-2026-00004', 2, 1, 1.00, 'bag', NULL, NULL, '2026-11-29', NULL, 'Municipal Agriculturist', 0, NULL, 1, '2026-11-29 16:11:11', '2026-11-29 16:11:11'),
-(5, 'AST-2026-00005', 1, 1, 1.00, 'bag', NULL, NULL, '2026-11-29', NULL, 'Municipal Agriculturist', 1, 'Additional Assistance', 1, '2026-11-29 16:12:15', '2026-11-29 16:12:15'),
-(6, 'AST-2026-00006', 2, 1, 1.00, 'bag', NULL, NULL, '2026-11-29', NULL, 'Municipal Agriculturist', 1, 'Additional Assistance', 1, '2026-11-29 16:14:40', '2026-11-29 16:14:40');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'assistance_types' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'assistance_types');
@@ -57,18 +52,6 @@ CREATE TABLE IF NOT EXISTS `assistance_types` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `assistance_types` (`id`, `name`, `category`, `unit`, `duplicate_window_months`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Certified Rice Seeds', 'seeds', 'bag', 6, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(2, 'Vegetable Seeds', 'seeds', 'pack', 6, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(3, 'Complete Fertilizer', 'fertilizer', 'bag', 6, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(4, 'Urea Fertilizer', 'fertilizer', 'bag', 6, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(5, 'Farm Machinery', 'machinery', 'unit', NULL, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(6, 'Livestock (Swine/Goat)', 'livestock', 'head', 12, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(7, 'Fishing Boat', 'boat', 'unit', NULL, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(8, 'Fishing Gear', 'fishing_gear', 'set', 12, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(9, 'Cash Assistance', 'cash', 'peso', 12, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(10, 'Crop Insurance', 'insurance', 'policy', 12, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25'),
-(11, 'Livelihood Project', 'livelihood', 'project', 12, 1, '2026-11-22 15:21:25', '2026-11-22 15:21:25');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'audit_logs' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'audit_logs');
@@ -85,31 +68,6 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `audit_logs` (`id`, `user_id`, `action`, `table_name`, `record_id`, `old_values`, `new_values`, `note`, `created_at`) VALUES
-(1, 1, 'create', 'profiles', 2, NULL, '{\"last_name\":\"Sanquina\",\"first_name\":\"Lindsay\",\"middle_name\":\"Diaz\",\"suffix\":null,\"sex\":\"Female\",\"birthdate\":\"1980-02-22\",\"contact_no\":\"09212444915\",\"barangay_id\":\"10\",\"address_detail\":\"Prk. N\",\"status\":\"active\",\"name_key\":\"sanquinalindsay\"}', NULL, '2026-11-21 10:50:41'),
-(2, 1, 'update', 'profiles', 2, '{\"first_name\":\"Lindsay\"}', '{\"first_name\":\"Lindsey\"}', NULL, '2026-11-21 12:40:33'),
-(3, 1, 'update', 'profiles', 2, '{\"first_name\":\"Lindsey\"}', '{\"first_name\":\"Lindsay\"}', NULL, '2026-11-21 19:47:42'),
-(4, 1, 'update', 'program_beneficiaries', 4, '{\"status\":\"approved\"}', '{\"status\":\"identified\"}', NULL, '2026-11-22 15:23:48'),
-(5, 1, 'update', 'program_beneficiaries', 4, '{\"status\":\"identified\"}', '{\"status\":\"validated\"}', NULL, '2026-11-22 15:27:07'),
-(6, 1, 'archive', 'program_beneficiaries', 4, '{\"status\":\"validated\"}', '{\"status\":\"removed\"}', NULL, '2026-11-22 15:30:37'),
-(7, 1, 'archive', 'program_beneficiaries', 2, '{\"status\":\"approved\"}', '{\"status\":\"removed\"}', NULL, '2026-11-22 15:37:52'),
-(8, 1, 'archive', 'program_beneficiaries', 3, '{\"status\":\"approved\"}', '{\"status\":\"removed\"}', NULL, '2026-11-22 15:39:48'),
-(9, 1, 'create', 'program_beneficiaries', 2, NULL, '{\"program_id\":1,\"profile_id\":3}', NULL, '2026-11-22 15:40:01'),
-(10, 1, 'create', 'program_beneficiaries', 3, NULL, '{\"program_id\":1,\"profile_id\":4}', NULL, '2026-11-22 15:40:08'),
-(11, 1, 'create', 'assistance_records', 2, NULL, '{\"program_beneficiary_id\":2,\"assistance_type_id\":1,\"quantity\":\"10\",\"unit\":\"bag\",\"unit_value\":null,\"total_value\":null,\"date_distributed\":\"2026-11-22\",\"ack_receipt_no\":null,\"released_by\":\"MAO Agriculturist\",\"duplicate_flag\":0,\"override_reason\":null,\"recorded_by\":1,\"assistance_no\":\"AST-2026-00002\"}', NULL, '2026-11-22 15:43:14'),
-(12, 1, 'update', 'programs', 2, '{\"allocation_amount\":null}', '{\"allocation_amount\":\"10000\"}', NULL, '2026-11-22 16:25:59'),
-(13, 1, 'update', 'programs', 2, '{\"allocation_amount\":\"10000.00\"}', '{\"allocation_amount\":\"1000.00\"}', NULL, '2026-11-22 18:42:05'),
-(14, 1, 'archive', 'program_beneficiaries', 3, '{\"status\":\"identified\"}', '{\"status\":\"removed\"}', NULL, '2026-11-22 18:47:21'),
-(15, 1, 'archive', 'profiles', 5, NULL, '{\"name\":\"Demo, User\"}', 'Profile deleted by user', '2026-11-23 00:31:02'),
-(16, 1, 'update', 'programs', 1, '{\"allocation_amount\":\"150000.00\"}', '{\"allocation_amount\":\"20000\"}', NULL, '2026-11-29 15:48:19'),
-(17, 1, 'create', 'assistance_records', 3, NULL, '{\"program_beneficiary_id\":1,\"assistance_type_id\":1,\"quantity\":\"1\",\"unit\":\"bag\",\"unit_value\":null,\"total_value\":null,\"date_distributed\":\"2026-11-29\",\"ack_receipt_no\":null,\"released_by\":\"Municipal Agriculturist\",\"duplicate_flag\":0,\"override_reason\":null,\"recorded_by\":1,\"assistance_no\":\"AST-2026-00003\"}', NULL, '2026-11-29 16:08:57'),
-(18, 1, 'create', 'assistance_records', 4, NULL, '{\"program_beneficiary_id\":2,\"assistance_type_id\":1,\"quantity\":\"1\",\"unit\":\"bag\",\"unit_value\":null,\"total_value\":null,\"date_distributed\":\"2026-11-29\",\"ack_receipt_no\":null,\"released_by\":\"Municipal Agriculturist\",\"duplicate_flag\":0,\"override_reason\":null,\"recorded_by\":1,\"assistance_no\":\"AST-2026-00004\"}', NULL, '2026-11-29 16:11:11'),
-(19, 1, 'create', 'assistance_records', 5, NULL, '{\"program_beneficiary_id\":1,\"assistance_type_id\":1,\"quantity\":\"1\",\"unit\":\"bag\",\"unit_value\":null,\"total_value\":null,\"date_distributed\":\"2026-11-29\",\"ack_receipt_no\":null,\"released_by\":\"Municipal Agriculturist\",\"duplicate_flag\":1,\"override_reason\":\"Additional Assistance\",\"recorded_by\":1,\"assistance_no\":\"AST-2026-00005\"}', NULL, '2026-11-29 16:12:15'),
-(20, 1, 'override', 'assistance_records', 5, NULL, '{\"matched_ids\":[3]}', 'Duplicate assistance override: Additional Assistance', '2026-11-29 16:12:15'),
-(21, 1, 'create', 'assistance_records', 6, NULL, '{\"program_beneficiary_id\":2,\"assistance_type_id\":1,\"quantity\":\"1\",\"unit\":\"bag\",\"unit_value\":null,\"total_value\":null,\"date_distributed\":\"2026-11-29\",\"ack_receipt_no\":null,\"released_by\":\"Municipal Agriculturist\",\"duplicate_flag\":1,\"override_reason\":\"Additional Assistance\",\"recorded_by\":1,\"assistance_no\":\"AST-2026-00006\"}', NULL, '2026-11-29 16:14:40'),
-(22, 1, 'override', 'assistance_records', 6, NULL, '{\"matched_ids\":[4]}', 'Duplicate assistance override: Additional Assistance', '2026-11-29 16:14:40'),
-(23, 1, 'archive', 'farms', 2, NULL, NULL, NULL, '2026-12-01 13:39:52'),
-(24, 1, 'create', 'users', 3, NULL, '{\"full_name\":\"Fisheries Technician\",\"username\":\"tech2\",\"email\":null,\"role\":\"technician\",\"sector\":\"crops\",\"password_hash\":\"$2y$10$OUmxDH57tBqquW9fpexxQuC\\/Y.CCxKWxcYjH6ej2B5l4JiGvbDSuW\",\"password_status\":\"needs_change\"}', NULL, '2026-12-01 19:35:15');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'barangays' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'barangays');
@@ -120,27 +78,6 @@ CREATE TABLE IF NOT EXISTS `barangays` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `barangays` (`id`, `name`, `psgc_code`) VALUES
-(1, 'Barangay Zone 1', NULL),
-(2, 'Barangay Zone 1-A', NULL),
-(3, 'Barangay Zone 2', NULL),
-(4, 'Barangay Zone 3', NULL),
-(5, 'Barangay Zone 4', NULL),
-(6, 'Barangay Zone 4-A', NULL),
-(7, 'Barangay Zone 5', NULL),
-(8, 'Barangay Zone 6', NULL),
-(9, 'Barangay Zone 7', NULL),
-(10, 'Canjusa', NULL),
-(11, 'Crossing Pulupandan', NULL),
-(12, 'Culo', NULL),
-(13, 'Mabini', NULL),
-(14, 'Pag-ayon', NULL),
-(15, 'Palaka Norte', NULL),
-(16, 'Palaka Sur', NULL),
-(17, 'Patic', NULL),
-(18, 'Tapong', NULL),
-(19, 'Ubay', NULL),
-(20, 'Utod', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'damage_reports' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'damage_reports');
@@ -165,8 +102,6 @@ CREATE TABLE IF NOT EXISTS `damage_reports` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `damage_reports` (`id`, `profile_id`, `farm_id`, `barangay_id`, `date_occurred`, `cause_type`, `calamity_name`, `commodity`, `affected_area_ha`, `estimated_loss`, `severity`, `action_taken`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 3, 2, 10, '2026-11-09', 'pest', 'Fall armyworm', 'corn', 0.3000, 8500.00, 'moderate', 'Recommended light trapping and field sanitation.', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'equipment' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'equipment');
@@ -190,8 +125,6 @@ CREATE TABLE IF NOT EXISTS `equipment` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `equipment` (`id`, `equipment_type`, `description`, `quantity`, `item_condition`, `ownership`, `profile_id`, `organization_id`, `barangay_id`, `date_acquired`, `source`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'hand_tractor', 'Sample hand tractor, 8 HP', 1, 'good', 'organization', NULL, 1, 1, '2024-06-10', 'DA RCEF Mechanization', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'farming_profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'farming_profiles');
@@ -208,10 +141,6 @@ CREATE TABLE IF NOT EXISTS `farming_profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(2, 11, NULL, '06-45-11-TEST01', 'active', NULL, NULL, NULL, NULL),
-(4, NULL, NULL, '06-45-00-TEST01', 'active', NULL, NULL, NULL, NULL),
-(5, NULL, NULL, 'FRM-2026-00003', 'active', NULL, NULL, NULL, '2026-11-23 00:31:02');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'farms' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'farms');
@@ -235,9 +164,6 @@ CREATE TABLE IF NOT EXISTS `farms` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `farms` (`id`, `profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `boundary_geojson`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 2, 'Sample Rice Parcel A', 1, 1.5000, 'rice', 'irrigated', 'owner', 10.5220000, 122.8070000, NULL, 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL),
-(2, 3, 'Sample Corn Field', 10, 0.7500, 'corn', 'rainfed', 'tenant', 10.5155000, 122.8190000, NULL, 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', '2026-12-01 13:39:52');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'fishery_assets' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'fishery_assets');
@@ -262,9 +188,6 @@ CREATE TABLE IF NOT EXISTS `fishery_assets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `fishery_assets` (`id`, `profile_id`, `asset_type`, `name`, `registration_no`, `barangay_id`, `size_capacity`, `area_ha`, `species`, `status`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 3, 'boat', 'Sample Banca \"Maria\"', 'BFAR-MB-0231', 5, '3 GT, 28 ft', NULL, NULL, 'operational', 10.5260000, 122.7985000, 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL),
-(2, 3, 'fishpond', 'Sample Bangus Pond', NULL, 5, NULL, 0.8000, 'Bangus', 'operational', 10.5300000, 122.8020000, 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'fishery_profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'fishery_profiles');
@@ -282,9 +205,6 @@ CREATE TABLE IF NOT EXISTS `fishery_profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `fishery_profiles` (`id`, `fishery_barangay_id`, `fishery_address_detail`, `rsbsa_no`, `fishr_no`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(4, NULL, NULL, '06-45-00-TEST02', 'FR-TEST001', 'active', NULL, NULL, NULL, NULL),
-(5, NULL, NULL, 'FSH-2026-00003', 'FIR-2026-00003', 'active', NULL, NULL, NULL, '2026-11-23 00:31:02');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'id_sequences' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'id_sequences');
@@ -295,12 +215,6 @@ CREATE TABLE IF NOT EXISTS `id_sequences` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `id_sequences` (`prefix`, `year`, `last_number`) VALUES
-('AST', 2026, 6),
-('FIR', 2026, 3),
-('FRM', 2026, 3),
-('FSH', 2026, 3),
-('PRG', 2026, 2);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'livestock_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'livestock_records');
@@ -320,9 +234,6 @@ CREATE TABLE IF NOT EXISTS `livestock_records` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `livestock_records` (`id`, `profile_id`, `barangay_id`, `category`, `species`, `head_count`, `purpose`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 2, 1, 'livestock', 'carabao', 2, 'draft', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL),
-(2, 3, 10, 'poultry', 'chicken', 45, 'layer', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'notification_reads' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'notification_reads');
@@ -333,11 +244,6 @@ CREATE TABLE IF NOT EXISTS `notification_reads` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `notification_reads` (`user_id`, `notif_key`, `read_at`) VALUES
-(1, 'damage:1', '2026-11-29 12:50:11'),
-(1, 'due:production:2026-11:2', '2026-11-29 12:50:11'),
-(1, 'dup:5', '2026-12-01 11:31:59'),
-(1, 'dup:6', '2026-11-29 16:33:35');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'organizations' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'organizations');
@@ -359,9 +265,6 @@ CREATE TABLE IF NOT EXISTS `organizations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `organizations` (`id`, `name`, `org_type`, `barangay_id`, `registration_no`, `registering_agency`, `date_established`, `contact_no`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Sample Rice Farmers Association', 'association', 1, 'DOLE-2019-0412', 'DOLE', '2019-03-15', NULL, 'active', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL),
-(2, 'Sample Fisherfolk Cooperative', 'cooperative', 5, 'CDA-9520-1187', 'CDA', '2016-08-02', NULL, 'active', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'organization_members' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'organization_members');
@@ -374,8 +277,6 @@ CREATE TABLE IF NOT EXISTS `organization_members` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `organization_members` (`id`, `organization_id`, `profile_id`, `position`, `created_at`) VALUES
-(1, 1, 2, 'President', '2026-11-29 12:45:35');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'production_records' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'production_records');
@@ -403,8 +304,6 @@ CREATE TABLE IF NOT EXISTS `production_records` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `production_records` (`id`, `profile_id`, `farm_id`, `barangay_id`, `commodity`, `season`, `period_month`, `period_half`, `area_planted_ha`, `area_harvested_ha`, `volume`, `unit`, `farm_gate_price`, `date_monitored`, `monitored_by`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 2, 1, 1, 'rice', 'wet', '2026-11', 1, 1.5000, 1.5000, 6.20, 'mt', 21.50, '2026-11-29', 'Sample technician', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'profiles' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'profiles');
@@ -428,11 +327,6 @@ CREATE TABLE IF NOT EXISTS `profiles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `profiles` (`id`, `last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(2, 'Sanquina', 'Lindsay', 'Diaz', NULL, 'Female', '1980-02-22', '09212444915', 10, 'Prk. N', 'active', 'sanquinalindsay', 1, '2026-11-21 10:50:41', '2026-11-29 15:33:56', NULL),
-(3, 'Test', 'Profile', NULL, NULL, 'Male', '1980-01-01', NULL, 1, NULL, 'active', 'testprofile', NULL, '2026-11-21 10:52:06', '2026-11-21 10:52:06', NULL),
-(4, 'Test', 'Profile', NULL, NULL, 'Male', '1980-01-01', NULL, 1, NULL, 'active', 'testprofile', NULL, '2026-11-21 10:52:51', '2026-11-21 10:52:51', NULL),
-(5, 'Demo', 'User', NULL, NULL, 'Male', '1990-01-15', NULL, 1, NULL, 'active', 'demouser', NULL, '2026-11-21 10:53:49', '2026-11-21 10:53:49', '2026-11-23 00:31:02');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'programs' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'programs');
@@ -456,10 +350,6 @@ CREATE TABLE IF NOT EXISTS `programs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `programs` (`id`, `program_no`, `name`, `description`, `objectives`, `source_agency`, `year`, `allocation_amount`, `target_beneficiaries`, `start_date`, `end_date`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'PRG-2026-001', 'Rice Seed Distribution 2026', 'Certified rice seeds for registered rice farmers.', NULL, 'Department of Agriculture', 2026, 20000.00, 20, '2026-03-01', '2026-12-31', 'ongoing', NULL, '2026-11-22 15:22:25', '2026-11-29 15:48:19', NULL),
-(2, 'PRG-2026-002', 'Fertilizer Subsidy 2026', 'Subsidized fertilizer for the wet season.', NULL, 'LGU', 2026, 1000.00, 10, '2026-06-01', '2026-09-30', 'planned', NULL, '2026-11-22 15:22:25', '2026-11-29 15:54:21', NULL),
-(3, 'TST-20261122', 'TEST Allocation Program', NULL, NULL, 'Other', 2026, NULL, NULL, NULL, NULL, 'planned', NULL, '2026-11-22 16:13:02', '2026-12-01 19:32:51', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'program_beneficiaries' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'program_beneficiaries');
@@ -475,11 +365,6 @@ CREATE TABLE IF NOT EXISTS `program_beneficiaries` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `program_beneficiaries` (`id`, `program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`) VALUES
-(1, 1, 2, 'served', NULL, NULL, '2026-11-22 15:22:25', '2026-11-29 16:12:15'),
-(2, 1, 3, 'served', NULL, NULL, '2026-11-22 15:22:25', '2026-11-29 16:14:40'),
-(3, 1, 4, 'removed', NULL, NULL, '2026-11-22 15:22:25', '2026-11-22 18:47:21'),
-(4, 1, 5, 'removed', NULL, NULL, '2026-11-22 15:22:25', '2026-11-22 15:30:37');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'program_unit_allocations' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'program_unit_allocations');
@@ -497,11 +382,6 @@ CREATE TABLE IF NOT EXISTS `program_unit_allocations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `program_unit_allocations` (`id`, `program_id`, `unit`, `allocated_amount`, `unit_value`, `distributed_amount`, `distributed_value`, `created_at`, `updated_at`) VALUES
-(6, 1, 'bag', 20.00, 1000.00, 4.00, 0.00, '2026-11-29 15:48:19', '2026-11-29 16:14:40'),
-(7, 2, 'bag', 10.00, 100.00, 0.00, 0.00, '2026-11-29 15:54:21', '2026-11-29 15:54:21'),
-(8, 3, 'bag', 100.00, 150.00, 0.00, 0.00, '2026-12-01 19:32:51', '2026-12-01 19:32:51'),
-(9, 3, 'peso', 50000.00, 1.00, 0.00, 0.00, '2026-12-01 19:32:51', '2026-12-01 19:32:51');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'sectors' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'sectors');
@@ -518,14 +398,6 @@ CREATE TABLE IF NOT EXISTS `sectors` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `sectors` (`id`, `name`, `code`, `category`, `description`, `icon`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Rice', 'RICE', 'crops', 'Rice production and cultivation sector', 'fas fa-leaf', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22'),
-(2, 'Corn', 'CORN', 'crops', 'Corn production and cultivation sector', 'fas fa-corn', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22'),
-(3, 'High-value Crops', 'HVC', 'crops', 'High-value crops including vegetables, fruits, spices, calamansi, cacao, coconut and other tree crops', 'fas fa-apple-alt', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22'),
-(4, 'Sugarcane', 'SUGARCANE', 'crops', 'Sugarcane production and cultivation sector', 'fas fa-sugar-cane', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22'),
-(5, 'Livestock', 'LIVESTOCK', 'livestock_poultry', 'Livestock production', 'fas fa-cow', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22'),
-(6, 'Poultry', 'POULTRY', 'livestock_poultry', 'Poultry production', 'fas fa-feather-alt', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22'),
-(7, 'Fisheries', 'FISHERIES', 'fisheries', 'Aquaculture and fisheries', 'fas fa-fish', 1, '2026-12-01 13:53:10', '2026-12-01 21:03:22');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'settings' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'settings');
@@ -537,15 +409,6 @@ CREATE TABLE IF NOT EXISTS `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`, `updated_by`, `updated_at`) VALUES
-('approved_by', NULL, NULL, '2026-11-29 12:45:35'),
-('approved_title', 'Municipal Agriculturist', NULL, '2026-11-29 12:45:35'),
-('contact_no', NULL, NULL, '2026-11-29 12:45:35'),
-('email', NULL, NULL, '2026-11-29 12:45:35'),
-('municipality', 'Pulupandan', NULL, '2026-11-29 12:45:35'),
-('office_name', 'Municipal Agriculture Office', NULL, '2026-11-29 12:45:35'),
-('prepared_by', NULL, NULL, '2026-11-29 12:45:35'),
-('province', 'Negros Occidental', NULL, '2026-11-29 12:45:35');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'trainings' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'trainings');
@@ -566,8 +429,6 @@ CREATE TABLE IF NOT EXISTS `trainings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `trainings` (`id`, `title`, `activity_type`, `date_held`, `venue`, `barangay_id`, `topic`, `resource_person`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Sample Palay Check Training', 'training', '2026-11-19', 'Barangay Hall', 1, 'Rice crop management', 'Sample resource person', 'Sample record', NULL, '2026-11-29 12:45:35', '2026-11-29 12:45:35', NULL);
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'training_participants' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'training_participants');
@@ -579,9 +440,6 @@ CREATE TABLE IF NOT EXISTS `training_participants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `training_participants` (`id`, `training_id`, `profile_id`, `created_at`) VALUES
-(1, 1, 2, '2026-11-29 12:45:35'),
-(2, 1, 3, '2026-11-29 12:45:35');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'users' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'users');
@@ -608,10 +466,6 @@ ALTER TABLE `users`
   ADD COLUMN IF NOT EXISTS `avatar` varchar(120) DEFAULT NULL AFTER `email`;
 
 
-INSERT IGNORE INTO `users` (`id`, `full_name`, `username`, `email`, `password_hash`, `password_status`, `deactivation_reason`, `deactivated_at`, `deactivated_by`, `role`, `sector`, `is_active`, `last_login_at`, `created_at`, `updated_at`) VALUES
-(1, 'Municipal Agriculturist', 'admin', 'admin@mao-system.local', '$2y$10$Jc.x1CmENNMnkBSGUSq3qOcIC6LVMYyJRACwi3PFpuqdqivmuUjJO', NULL, NULL, NULL, NULL, 'agriculturist', 'all', 1, '2026-12-01 21:43:10', '2026-11-19 02:35:39', '2026-11-19 02:35:39'),
-(2, 'Crop Technician', 'tech1', 'tech1@mao-system.local', '$2y$10$0Hardx7wGYSPe6N.uqiQAOrRzxau7Ctt9v7QuDY6LPy2o5aaWi2h2', NULL, NULL, NULL, NULL, 'technician', 'crops', 1, '2026-12-01 21:13:14', '2026-11-19 02:36:32', '2026-12-01 19:50:46'),
-(3, 'Fisheries Technician', 'tech2', NULL, '$2y$10$OUmxDH57tBqquW9fpexxQuC/Y.CCxKWxcYjH6ej2B5l4JiGvbDSuW', 'needs_change', NULL, NULL, NULL, 'technician', 'crops', 1, '2026-12-01 21:45:58', '2026-12-01 19:35:15', '2026-12-01 20:14:00');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'user_audit' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'user_audit');
@@ -627,12 +481,6 @@ CREATE TABLE IF NOT EXISTS `user_audit` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Immutable audit trail of user lifecycle events';
 
 
-INSERT IGNORE INTO `user_audit` (`id`, `user_id`, `action`, `old_values`, `new_values`, `actor_id`, `reason`, `created_at`) VALUES
-(1, 2, 'sectors_assigned', NULL, '{\"sector_id\":\"3\",\"sector_name\":\"High-value Crops\"}', 1, NULL, '2026-12-01 19:50:46'),
-(2, 3, 'sectors_assigned', NULL, '{\"sector_id\":\"2\",\"sector_name\":\"Corn\"}', 1, NULL, '2026-12-01 20:04:43'),
-(3, 3, 'sectors_removed', NULL, '{\"sector_id\":2,\"sector_name\":\"Corn\"}', 1, NULL, '2026-12-01 20:04:52'),
-(4, 3, 'sectors_assigned', NULL, '{\"sector_id\":\"2\",\"sector_name\":\"Corn\"}', 1, NULL, '2026-12-01 20:13:54'),
-(5, 3, 'sectors_removed', NULL, '{\"sector_id\":2,\"sector_name\":\"Corn\"}', 1, NULL, '2026-12-01 20:14:00');
 
 
 INSERT INTO `_mao_dump_new_tables` (`table_name`) SELECT 'user_sectors' WHERE NOT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'user_sectors');
@@ -647,12 +495,6 @@ CREATE TABLE IF NOT EXISTS `user_sectors` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT IGNORE INTO `user_sectors` (`id`, `user_id`, `sector_id`, `assigned_by`, `assigned_at`, `removed_at`, `removal_reason`) VALUES
-(1, 2, 7, 1, '2026-12-01 19:40:58', '2026-12-01 19:47:10', 'Updated by user management'),
-(2, 3, 7, 1, '2026-12-01 19:41:17', NULL, NULL),
-(3, 2, 3, 1, '2026-12-01 19:50:46', NULL, NULL),
-(4, 3, 2, 1, '2026-12-01 20:04:43', '2026-12-01 20:04:52', 'Updated by user management'),
-(5, 3, 2, 1, '2026-12-01 20:13:54', '2026-12-01 20:14:00', 'Updated by user management');
 
 
 DROP PROCEDURE IF EXISTS `_mao_dump_add_index_if_missing`;
@@ -861,6 +703,220 @@ CALL `_mao_dump_add_fk_if_missing`('user_sectors', 'fk_user_sectors_user', 'ADD 
 DROP PROCEDURE `_mao_dump_add_index_if_missing`;
 DROP PROCEDURE `_mao_dump_add_fk_if_missing`;
 DROP TEMPORARY TABLE `_mao_dump_new_tables`;
+
+INSERT IGNORE INTO `barangays` (`name`, `psgc_code`) VALUES
+('Poblacion', NULL),
+('Ubay', NULL),
+('Calsada', NULL);
+
+INSERT IGNORE INTO `sectors` (`name`, `code`, `category`, `description`, `icon`, `is_active`) VALUES
+('Rice', 'RICE', 'crops', 'Rice production and cultivation sector', 'fas fa-leaf', 1),
+('Corn', 'CORN', 'crops', 'Corn production and cultivation sector', 'fas fa-corn', 1),
+('High-value Crops', 'HVC', 'crops', 'High-value crop production sector', 'fas fa-apple-alt', 1),
+('Sugarcane', 'SUGARCANE', 'crops', 'Sugarcane production and cultivation sector', 'fas fa-sugar-cane', 1),
+('Livestock', 'LIVESTOCK', 'livestock_poultry', 'Livestock production', 'fas fa-cow', 1),
+('Poultry', 'POULTRY', 'livestock_poultry', 'Poultry production', 'fas fa-feather-alt', 1),
+('Fisheries', 'FISHERIES', 'fisheries', 'Aquaculture and fisheries', 'fas fa-fish', 1);
+
+INSERT IGNORE INTO `assistance_types` (`name`, `category`, `unit`, `duplicate_window_months`, `is_active`, `created_at`, `updated_at`) VALUES
+('Rice Seeds', 'seeds', 'bag', 6, 1, NOW(), NOW()),
+('Complete Fertilizer', 'fertilizer', 'bag', 6, 1, NOW(), NOW()),
+('Fishing Gear', 'fishing_gear', 'set', 12, 1, NOW(), NOW());
+
+INSERT IGNORE INTO `users` (`full_name`, `username`, `email`, `password_hash`, `password_status`, `role`, `sector`, `is_active`, `created_at`, `updated_at`) VALUES
+('Pearl J. Teodoro', 'pearl.teodoro', 'pearl.teodoro@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'agriculturist', 'all', 1, NOW(), NOW()),
+('Gerlie A. Gamboa', 'gerlie.gamboa', 'gerlie.gamboa@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Federico V. Dela Cruz II', 'federico.delacruz', 'federico.delacruz@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Mary Grace M. Miravalles', 'marygrace.miravalles', 'marygrace.miravalles@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Gene Mae N. Sumagang', 'genemae.sumagang', 'genemae.sumagang@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'crops', 1, NOW(), NOW()),
+('Michael Roy L. Reyes', 'michael.reyes', 'michael.reyes@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'livestock_poultry', 1, NOW(), NOW()),
+('Julie Brey L. G. Quijano', 'julie.quijano', 'julie.quijano@example.test', '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', 'technician', 'fisheries', 1, NOW(), NOW());
+
+SET @seed_admin_id = (SELECT `id` FROM `users` WHERE `username` = 'pearl.teodoro' LIMIT 1);
+SET @seed_gerlie_id = (SELECT `id` FROM `users` WHERE `username` = 'gerlie.gamboa' LIMIT 1);
+SET @seed_federico_id = (SELECT `id` FROM `users` WHERE `username` = 'federico.delacruz' LIMIT 1);
+SET @seed_marygrace_id = (SELECT `id` FROM `users` WHERE `username` = 'marygrace.miravalles' LIMIT 1);
+SET @seed_genemae_id = (SELECT `id` FROM `users` WHERE `username` = 'genemae.sumagang' LIMIT 1);
+SET @seed_michael_id = (SELECT `id` FROM `users` WHERE `username` = 'michael.reyes' LIMIT 1);
+SET @seed_julie_id = (SELECT `id` FROM `users` WHERE `username` = 'julie.quijano' LIMIT 1);
+
+INSERT IGNORE INTO `user_sectors` (`user_id`, `sector_id`, `assigned_by`, `assigned_at`)
+SELECT @seed_admin_id, `id`, @seed_admin_id, NOW()
+FROM `sectors`
+WHERE `is_active` = 1
+  AND @seed_admin_id IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM `user_sectors` us
+    WHERE us.`user_id` = @seed_admin_id AND us.`sector_id` = `sectors`.`id` AND us.`removed_at` IS NULL
+  );
+
+INSERT IGNORE INTO `user_sectors` (`user_id`, `sector_id`, `assigned_by`, `assigned_at`)
+SELECT assignments.`user_id`, sectors.`id`, @seed_admin_id, NOW()
+FROM (
+  SELECT @seed_gerlie_id AS `user_id`, 'RICE' AS `sector_code`
+  UNION ALL SELECT @seed_federico_id, 'CORN'
+  UNION ALL SELECT @seed_marygrace_id, 'HVC'
+  UNION ALL SELECT @seed_genemae_id, 'SUGARCANE'
+  UNION ALL SELECT @seed_michael_id, 'LIVESTOCK'
+  UNION ALL SELECT @seed_julie_id, 'FISHERIES'
+) AS assignments
+JOIN `sectors` ON `sectors`.`code` = assignments.`sector_code`
+WHERE assignments.`user_id` IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM `user_sectors` us
+    WHERE us.`user_id` = assignments.`user_id`
+      AND us.`sector_id` = `sectors`.`id`
+      AND us.`removed_at` IS NULL
+  );
+
+INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`, `updated_by`, `updated_at`) VALUES
+('office_name', 'Municipal Agriculture Office', @seed_admin_id, NOW()),
+('municipality', 'Pulupandan', @seed_admin_id, NOW()),
+('province', 'Negros Occidental', @seed_admin_id, NOW()),
+('wet_season_label', 'Wet Season', @seed_admin_id, NOW()),
+('dry_season_label', 'Dry Season', @seed_admin_id, NOW());
+
+SET @seed_barangay_poblacion = (SELECT `id` FROM `barangays` WHERE `name` = 'Poblacion' LIMIT 1);
+SET @seed_barangay_inland = (SELECT `id` FROM `barangays` WHERE `name` = 'Ubay' LIMIT 1);
+SET @seed_barangay_coastal = (SELECT `id` FROM `barangays` WHERE `name` = 'Calsada' LIMIT 1);
+
+INSERT INTO `profiles` (`last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Santos', 'Ana', NULL, NULL, 'Female', '1992-04-20', NULL, @seed_barangay_poblacion, 'Purok 1', 'active', 'santosana', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_poblacion IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `profiles` WHERE `name_key` = 'santosana');
+
+INSERT INTO `profiles` (`last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Mendoza', 'Leo', NULL, NULL, 'Male', '1985-08-03', NULL, @seed_barangay_inland, 'Sitio 2', 'active', 'mendozaleo', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_inland IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `profiles` WHERE `name_key` = 'mendozaleo');
+
+INSERT INTO `profiles` (`last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Reyes', 'Mia', NULL, NULL, 'Female', '1996-11-27', NULL, @seed_barangay_coastal, 'Purok 3', 'active', 'reyesmia', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_coastal IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `profiles` WHERE `name_key` = 'reyesmia');
+
+SET @seed_profile_ana = (SELECT `id` FROM `profiles` WHERE `name_key` = 'santosana' AND `deleted_at` IS NULL ORDER BY `id` LIMIT 1);
+SET @seed_profile_leo = (SELECT `id` FROM `profiles` WHERE `name_key` = 'mendozaleo' AND `deleted_at` IS NULL ORDER BY `id` LIMIT 1);
+SET @seed_profile_mia = (SELECT `id` FROM `profiles` WHERE `name_key` = 'reyesmia' AND `deleted_at` IS NULL ORDER BY `id` LIMIT 1);
+
+INSERT IGNORE INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_ana, @seed_barangay_poblacion, 'Purok 1', 'RSBSA-064528-001', 'active', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_ana IS NOT NULL;
+
+INSERT IGNORE INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, @seed_barangay_inland, 'Sitio 2', 'RSBSA-064528-002', 'active', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_leo IS NOT NULL;
+
+INSERT IGNORE INTO `fishery_profiles` (`id`, `fishery_barangay_id`, `fishery_address_detail`, `rsbsa_no`, `fishr_no`, `status`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_mia, @seed_barangay_coastal, 'Purok 3', NULL, 'FISHR-064528-001', 'active', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_mia IS NOT NULL;
+
+INSERT INTO `farms` (`profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_ana, 'Santos Rice Farm', @seed_barangay_poblacion, 1.2500, 'rice', 'irrigated', 'owner', 10.5220000, 122.8070000, 'Irrigated rice farm', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_ana IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `farms` WHERE `farm_name` = 'Santos Rice Farm');
+
+INSERT INTO `farms` (`profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, 'Mendoza Corn Farm', @seed_barangay_inland, 0.7500, 'corn', 'rainfed', 'tenant', 10.5155000, 122.8190000, 'Rain-fed corn farm', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_leo IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `farms` WHERE `farm_name` = 'Mendoza Corn Farm');
+
+SET @seed_farm_rice = (SELECT `id` FROM `farms` WHERE `farm_name` = 'Santos Rice Farm' ORDER BY `id` LIMIT 1);
+SET @seed_farm_corn = (SELECT `id` FROM `farms` WHERE `farm_name` = 'Mendoza Corn Farm' ORDER BY `id` LIMIT 1);
+
+INSERT INTO `fishery_assets` (`profile_id`, `asset_type`, `name`, `registration_no`, `barangay_id`, `size_capacity`, `area_ha`, `species`, `status`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_mia, 'boat', 'Mia Reyes Fishing Banca', 'FISH-064528-001', @seed_barangay_coastal, '3 GT, 28 ft', NULL, NULL, 'operational', 10.5260000, 122.7985000, 'Traditional banca for coastal fishing', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_mia IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `fishery_assets` WHERE `name` = 'Mia Reyes Fishing Banca');
+
+INSERT INTO `livestock_records` (`profile_id`, `barangay_id`, `category`, `species`, `head_count`, `purpose`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, @seed_barangay_inland, 'livestock', 'goat', 4, 'breeding', 'Raised for breeding', @seed_admin_id, NOW(), NOW()
+WHERE @seed_profile_leo IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `livestock_records` WHERE `profile_id` = @seed_profile_leo AND `species` = 'goat' AND `remarks` = 'Raised for breeding');
+
+INSERT INTO `production_records` (`profile_id`, `farm_id`, `barangay_id`, `commodity`, `season`, `period_month`, `period_half`, `area_planted_ha`, `area_harvested_ha`, `volume`, `unit`, `farm_gate_price`, `date_monitored`, `monitored_by`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_ana, @seed_farm_rice, @seed_barangay_poblacion, 'rice', 'wet', DATE_FORMAT(CURDATE(), '%Y-%m'), 1, 1.2500, 1.1000, 6.20, 'mt', 21.50, CURDATE(), 'Pearl J. Teodoro', 'Wet-season harvest monitoring', @seed_admin_id, NOW(), NOW()
+WHERE @seed_farm_rice IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `production_records` WHERE `farm_id` = @seed_farm_rice AND `period_month` = DATE_FORMAT(CURDATE(), '%Y-%m') AND `remarks` = 'Wet-season harvest monitoring');
+
+INSERT INTO `damage_reports` (`profile_id`, `farm_id`, `barangay_id`, `date_occurred`, `cause_type`, `calamity_name`, `commodity`, `affected_area_ha`, `estimated_loss`, `severity`, `action_taken`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT @seed_profile_leo, @seed_farm_corn, @seed_barangay_inland, DATE_SUB(CURDATE(), INTERVAL 10 DAY), 'pest', 'Fall Armyworm Infestation', 'corn', 0.2000, 5000.00, 'moderate', 'Field inspection and crop management advice provided', 'Affected area assessed during field inspection', @seed_admin_id, NOW(), NOW()
+WHERE @seed_farm_corn IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `damage_reports` WHERE `farm_id` = @seed_farm_corn AND `calamity_name` = 'Fall Armyworm Infestation');
+
+INSERT INTO `organizations` (`name`, `org_type`, `barangay_id`, `registration_no`, `registering_agency`, `date_established`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Pulupandan Rice Farmers Association', 'association', @seed_barangay_poblacion, 'RFA-2024-001', 'Municipal Agriculture Office', '2024-01-15', 'active', 'Organized to support local rice farmers', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_poblacion IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `organizations` WHERE `name` = 'Pulupandan Rice Farmers Association');
+
+SET @seed_org_id = (SELECT `id` FROM `organizations` WHERE `name` = 'Pulupandan Rice Farmers Association' ORDER BY `id` LIMIT 1);
+
+INSERT IGNORE INTO `organization_members` (`organization_id`, `profile_id`, `position`, `created_at`)
+SELECT @seed_org_id, @seed_profile_ana, 'President', NOW()
+WHERE @seed_org_id IS NOT NULL AND @seed_profile_ana IS NOT NULL;
+
+INSERT IGNORE INTO `organization_members` (`organization_id`, `profile_id`, `position`, `created_at`)
+SELECT @seed_org_id, @seed_profile_leo, 'Member', NOW()
+WHERE @seed_org_id IS NOT NULL AND @seed_profile_leo IS NOT NULL;
+
+INSERT INTO `equipment` (`equipment_type`, `description`, `quantity`, `item_condition`, `ownership`, `profile_id`, `organization_id`, `barangay_id`, `date_acquired`, `source`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT 'hand_tractor', 'Hand tractor, 8 HP', 1, 'good', 'organization', NULL, @seed_org_id, @seed_barangay_poblacion, '2024-06-10', 'Department of Agriculture mechanization program', 'Available for member use', @seed_admin_id, NOW(), NOW()
+WHERE @seed_org_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `equipment` WHERE `description` = 'Hand tractor, 8 HP');
+
+INSERT INTO `trainings` (`title`, `activity_type`, `date_held`, `venue`, `barangay_id`, `topic`, `resource_person`, `remarks`, `created_by`, `created_at`, `updated_at`)
+SELECT 'Rice Production and Palay Check Field School', 'training', DATE_SUB(CURDATE(), INTERVAL 7 DAY), 'Poblacion Barangay Hall', @seed_barangay_poblacion, 'Rice crop management and field monitoring', 'Pearl J. Teodoro', 'Season-long production practices and crop monitoring', @seed_admin_id, NOW(), NOW()
+WHERE @seed_barangay_poblacion IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `trainings` WHERE `title` = 'Rice Production and Palay Check Field School');
+
+SET @seed_training_id = (SELECT `id` FROM `trainings` WHERE `title` = 'Rice Production and Palay Check Field School' ORDER BY `id` LIMIT 1);
+
+INSERT IGNORE INTO `training_participants` (`training_id`, `profile_id`, `created_at`)
+SELECT @seed_training_id, @seed_profile_ana, NOW()
+WHERE @seed_training_id IS NOT NULL AND @seed_profile_ana IS NOT NULL;
+
+INSERT IGNORE INTO `training_participants` (`training_id`, `profile_id`, `created_at`)
+SELECT @seed_training_id, @seed_profile_mia, NOW()
+WHERE @seed_training_id IS NOT NULL AND @seed_profile_mia IS NOT NULL;
+
+SET @seed_program_no = CONCAT('PUL-', YEAR(CURDATE()), '-001');
+
+INSERT IGNORE INTO `programs` (`program_no`, `name`, `description`, `objectives`, `source_agency`, `year`, `allocation_amount`, `target_beneficiaries`, `start_date`, `end_date`, `status`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_no, 'Rice and Fisheries Livelihood Assistance Program', 'Livelihood support for rice farmers and municipal fishers.', 'Improve farm productivity and strengthen household income through agricultural inputs and fishing equipment.', 'Municipal Agriculture Office', YEAR(CURDATE()), 85000.00, 3, DATE_SUB(CURDATE(), INTERVAL 30 DAY), DATE_ADD(CURDATE(), INTERVAL 60 DAY), 'ongoing', @seed_admin_id, NOW(), NOW());
+
+SET @seed_program_id = (SELECT `id` FROM `programs` WHERE `program_no` = @seed_program_no LIMIT 1);
+SET @seed_seed_type_id = (SELECT `id` FROM `assistance_types` WHERE `name` = 'Rice Seeds' LIMIT 1);
+SET @seed_gear_type_id = (SELECT `id` FROM `assistance_types` WHERE `name` = 'Fishing Gear' LIMIT 1);
+
+INSERT IGNORE INTO `program_beneficiaries` (`program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_id, @seed_profile_ana, 'served', 'Received rice seed assistance', @seed_admin_id, NOW(), NOW());
+
+INSERT IGNORE INTO `program_beneficiaries` (`program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_id, @seed_profile_leo, 'approved', 'Approved for agricultural input assistance', @seed_admin_id, NOW(), NOW());
+
+INSERT IGNORE INTO `program_beneficiaries` (`program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`)
+VALUES (@seed_program_id, @seed_profile_mia, 'served', 'Received fishing gear assistance', @seed_admin_id, NOW(), NOW());
+
+INSERT IGNORE INTO `program_unit_allocations` (`program_id`, `unit`, `allocated_amount`, `unit_value`, `distributed_amount`, `distributed_value`, `created_at`, `updated_at`)
+VALUES
+(@seed_program_id, 'bag', 100, 750.00, 2, 1500.00, NOW(), NOW()),
+(@seed_program_id, 'set', 20, 1200.00, 1, 1200.00, NOW(), NOW());
+
+SET @seed_beneficiary_ana = (SELECT `id` FROM `program_beneficiaries` WHERE `program_id` = @seed_program_id AND `profile_id` = @seed_profile_ana LIMIT 1);
+SET @seed_beneficiary_mia = (SELECT `id` FROM `program_beneficiaries` WHERE `program_id` = @seed_program_id AND `profile_id` = @seed_profile_mia LIMIT 1);
+
+INSERT INTO `assistance_records` (`assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`)
+SELECT CONCAT('AST-', YEAR(CURDATE()), '-001'), @seed_beneficiary_ana, @seed_seed_type_id, 2.00, 'bag', 750.00, 1500.00, CURDATE(), CONCAT('ACK-', YEAR(CURDATE()), '-001'), 'Pearl J. Teodoro', 0, NULL, @seed_admin_id, NOW(), NOW()
+WHERE @seed_beneficiary_ana IS NOT NULL
+  AND @seed_seed_type_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `assistance_records` WHERE `assistance_no` = CONCAT('AST-', YEAR(CURDATE()), '-001'));
+
+INSERT INTO `assistance_records` (`assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`)
+SELECT CONCAT('AST-', YEAR(CURDATE()), '-002'), @seed_beneficiary_mia, @seed_gear_type_id, 1.00, 'set', 1200.00, 1200.00, CURDATE(), CONCAT('ACK-', YEAR(CURDATE()), '-002'), 'Pearl J. Teodoro', 0, NULL, @seed_admin_id, NOW(), NOW()
+WHERE @seed_beneficiary_mia IS NOT NULL
+  AND @seed_gear_type_id IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM `assistance_records` WHERE `assistance_no` = CONCAT('AST-', YEAR(CURDATE()), '-002'));
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
