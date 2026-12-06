@@ -252,19 +252,24 @@ function confirm(message, onConfirm, onCancel = null) {
   syncAria();
 })();
 
-// Page slide-up (see .page-anim in style.css): once the content has finished
-// sliding, drop the class so the temporary clip/transform don't affect
-// sticky elements, dropdowns or modals inside the page
+// Page slide-up (see .page-anim in style.css): once the page content or panels
+// have finished sliding, drop the class so temporary clipping cannot affect
+// sticky elements, dropdowns or modals inside the page.
 (function () {
   const content = document.querySelector(".app-content");
-  const done = () => document.body.classList.remove("page-anim");
+  const done = () => document.body.classList.remove("page-anim", "page-sidebar-nav");
   if (!content || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     done();
     return;
   }
-  content.addEventListener("animationend", (e) => {
-    if (e.target === content) done();
-  });
+  const animations = content
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation.animationName === "pageContentUp");
+  if (animations.length === 0) {
+    done();
+    return;
+  }
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(done);
   setTimeout(done, 1500); // fallback if animationend never fires
 })();
 
@@ -367,7 +372,11 @@ document.querySelectorAll(".sidebar a.nav-link-item").forEach((link) => {
   nav.querySelectorAll("a.nav-link-item").forEach((link) => {
     link.addEventListener("click", (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      if (!current || link === current || ghost || reduce.matches || drawer.matches) return;
+      if (link === current) return;
+      try {
+        sessionStorage.setItem("mao_page_navigation", "sidebar");
+      } catch (e) {}
+      if (!current || ghost || reduce.matches || drawer.matches) return;
       if (!current.offsetParent || !link.offsetParent) return; // hidden row (closed group)
       e.preventDefault();
 

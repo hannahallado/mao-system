@@ -32,6 +32,12 @@ unset($_SESSION['just_logged_in']);
             document.body.classList.add('sidebar-collapsed');
         }
     } catch (e) {}
+    try {
+        if (sessionStorage.getItem('mao_page_navigation') === 'sidebar') {
+            document.body.classList.add('page-sidebar-nav');
+            sessionStorage.removeItem('mao_page_navigation');
+        }
+    } catch (e) {}
 </script>
 <div class="app">
     <?php require APP_PATH . '/views/partials/topbar.php'; ?>

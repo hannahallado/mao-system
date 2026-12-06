@@ -28,22 +28,27 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
     <aside class="map-sidebar no-print">
 
         <!-- Selected location detail -->
-        <div class="map-selected-detail" id="mapSelectedDetail" hidden>
-            <div class="map-selected-detail-head">
-                <span class="map-selected-detail-title">Selected location</span>
-                <button type="button" class="map-selected-close" id="mapSelectedClose" aria-label="Clear selection">×</button>
+        <div class="map-selected-detail" id="mapSelectedDetail" aria-hidden="true" inert>
+            <div class="map-selected-detail-inner">
+                <div class="map-selected-detail-head">
+                    <span class="map-selected-detail-title">Selected location</span>
+                    <button type="button" class="x-close-btn map-selected-close" id="mapSelectedClose" aria-label="Close location details">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </button>
+                </div>
+                <dl class="map-selected-body" id="mapSelectedBody">
+                    <div class="map-selected-row"><dt id="mapSelKindLabel">Farm / parcel</dt><dd id="mapSelName">—</dd></div>
+                    <div class="map-selected-row"><dt>Owner / operator</dt><dd id="mapSelOwner">—</dd></div>
+                    <div class="map-selected-row"><dt>Barangay</dt><dd id="mapSelBarangay">—</dd></div>
+                    <div class="map-selected-row" id="mapSelCategoryRow"><dt>Category</dt><dd id="mapSelCategory">—</dd></div>
+                    <div class="map-selected-row" id="mapSelAreaRow"><dt>Area (ha)</dt><dd id="mapSelArea">—</dd></div>
+                    <div class="map-selected-row" id="mapSelCommodityRow"><dt>Commodity</dt><dd id="mapSelCommodity">—</dd></div>
+                    <div class="map-selected-row" id="mapSelStatusRow"><dt>Status</dt><dd id="mapSelStatus">—</dd></div>
+                    <div class="map-selected-row" id="mapSelDescriptionRow"><dt>Additional details</dt><dd id="mapSelDescription">—</dd></div>
+                    <div class="map-selected-row" id="mapSelCoordinatesRow"><dt>Coordinates</dt><dd id="mapSelCoordinates">—</dd></div>
+                </dl>
             </div>
-            <dl class="map-selected-body" id="mapSelectedBody">
-                <div class="map-selected-row"><dt id="mapSelKindLabel">Farm / parcel</dt><dd id="mapSelName">—</dd></div>
-                <div class="map-selected-row"><dt>Owner / operator</dt><dd id="mapSelOwner">—</dd></div>
-                <div class="map-selected-row"><dt>Barangay</dt><dd id="mapSelBarangay">—</dd></div>
-                <div class="map-selected-row" id="mapSelCategoryRow"><dt>Category</dt><dd id="mapSelCategory">—</dd></div>
-                <div class="map-selected-row" id="mapSelAreaRow"><dt>Area (ha)</dt><dd id="mapSelArea">—</dd></div>
-                <div class="map-selected-row" id="mapSelCommodityRow"><dt>Commodity</dt><dd id="mapSelCommodity">—</dd></div>
-                <div class="map-selected-row" id="mapSelStatusRow"><dt>Status</dt><dd id="mapSelStatus">—</dd></div>
-                <div class="map-selected-row" id="mapSelDescriptionRow"><dt>Additional details</dt><dd id="mapSelDescription">—</dd></div>
-                <div class="map-selected-row" id="mapSelCoordinatesRow"><dt>Coordinates</dt><dd id="mapSelCoordinates">—</dd></div>
-            </dl>
         </div>
 
         <!-- Count + list -->
@@ -157,7 +162,6 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
 
 <script>
 (function () {
-    const body      = document.getElementById('mapSelectedBody');
     const selectedDetail = document.getElementById('mapSelectedDetail');
     const closeBtn  = document.getElementById('mapSelectedClose');
     const kindLabel = document.getElementById('mapSelKindLabel');
@@ -213,13 +217,15 @@ sort($barangays, SORT_NATURAL | SORT_FLAG_CASE);
             ? latitude.toFixed(5) + ', ' + longitude.toFixed(5)
             : '—';
 
-        selectedDetail.hidden = false;
-        body.classList.add('is-visible');
+        selectedDetail.removeAttribute('inert');
+        selectedDetail.setAttribute('aria-hidden', 'false');
+        selectedDetail.classList.add('is-open');
     }
 
     function clearDetail() {
-        selectedDetail.hidden = true;
-        body.classList.remove('is-visible');
+        selectedDetail.classList.remove('is-open');
+        selectedDetail.setAttribute('aria-hidden', 'true');
+        selectedDetail.setAttribute('inert', '');
         document.querySelectorAll('.map-sidebar-item').forEach(function (el) { el.classList.remove('is-active'); });
         document.dispatchEvent(new CustomEvent('map:deselect'));
     }

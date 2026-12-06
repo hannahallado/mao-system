@@ -274,37 +274,35 @@ code {
   text-overflow: ellipsis;
 }
 
-.profile-btn {
+.profile-link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 0 4px 8px;
+  gap: 8px;
+  height: 38px;
+  padding: 3px 8px 3px 3px;
   border-radius: var(--r-md);
-  background: none;
-  border: 0;
-  cursor: pointer;
-  transition: background 0.15s;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
 }
-.profile-btn:hover,
-.profile-btn[aria-expanded="true"] {
-  background: var(--c-surface-raised);
-}
-
-.profile-btn:hover .profile-chevron,
-.profile-btn[aria-expanded="true"] .profile-chevron {
-  color: var(--c-primary);
+.profile-link:hover {
+  background: var(--c-page);
+  border-color: var(--c-border-2);
+  color: inherit;
 }
 
-.profile-btn:focus-visible {
+.profile-link:focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 2px;
 }
 
 @media (max-width: 575px) {
-  .profile-btn {
-    min-width: 42px;
+  .profile-link {
+    width: 38px;
     justify-content: center;
-    padding: 2px 0 2px 2px;
+    padding: 3px;
   }
 }
 
@@ -330,18 +328,9 @@ code {
   white-space: nowrap;
 }
 
-.profile-chevron {
-  font-size: 14px;
-  color: var(--c-forest);
-  transition: transform 0.2s;
-}
-.profile-btn[aria-expanded="true"] .profile-chevron {
-  transform: rotate(180deg);
-}
-
 .profile-avatar {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   border-radius: 50%;
   overflow: hidden;
@@ -355,39 +344,6 @@ code {
   object-fit: cover;
   display: block;
   border-radius: 50%;
-}
-
-/* Dropdown header: larger avatar + info side by side */
-.profile-menu-header {
-  padding: 10px 16px 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: none;
-}
-
-.profile-menu-avatar {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--c-mint);
-}
-
-.profile-menu-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.profile-menu .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-md);
-  padding: 8px 16px;
 }
 
 /* Right side of the top bar: notifications | profile */
@@ -681,8 +637,7 @@ code {
 
 /* Narrow screens: hide text, keep icon only */
 @media (max-width: 575px) {
-  .profile-info,
-  .profile-chevron {
+  .profile-info {
     display: none;
   }
 }
@@ -4120,9 +4075,37 @@ a.stat-card:hover {
 
 /* Selected location detail */
 .map-selected-detail {
-  padding: 14px 16px 12px;
-  border-bottom: 1px solid var(--c-border);
-  flex-shrink: 0;
+  display: grid;
+  grid-template-rows: 0fr;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-bottom: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    grid-template-rows 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.map-selected-detail.is-open {
+  grid-template-rows: 1fr;
+  border-bottom-color: var(--c-border);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.map-selected-detail-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 16px;
+  transition: padding 0.3s ease;
+}
+
+.map-selected-detail.is-open .map-selected-detail-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .map-selected-detail-head {
@@ -4133,62 +4116,39 @@ a.stat-card:hover {
 }
 
 .map-selected-detail-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--c-ink);
 }
 
 .map-selected-close {
-  width: 22px;
-  height: 22px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--r-xs);
-  background: var(--c-surface);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--c-muted);
-  font-size: 11px;
-  flex-shrink: 0;
-}
-
-.map-selected-close:hover {
-  background: var(--c-row-hover);
-  color: var(--c-ink);
-}
-
-.map-selected-empty {
-  font-size: var(--fs-sm);
-  color: var(--c-muted);
-  display: none; /* hidden when a location IS selected */
-}
-
-.map-selected-body {
-  display: none; /* shown via JS when a location is selected */
-}
-
-.map-selected-body.is-visible {
-  display: block;
+  margin-right: -6px;
 }
 
 .map-selected-row {
   margin-bottom: 8px;
 }
 
+.map-selected-row:last-child {
+  margin-bottom: 0;
+}
+
+.map-selected-body {
+  margin: 0;
+}
+
 .map-selected-row dt {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--c-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .map-selected-row dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--c-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c-ink);
   line-height: 1.4;
 }
 
@@ -4206,8 +4166,8 @@ a.stat-card:hover {
 .map-sidebar-title {
   margin: 0;
   color: var(--c-ink);
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .map-sidebar-count {
@@ -4234,8 +4194,8 @@ a.stat-card:hover {
 .map-sidebar-item {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px;
+  gap: 4px;
+  padding: 11px 14px;
   cursor: pointer;
   border-bottom: 1px solid var(--c-border);
   transition: background 0.12s;
@@ -4254,14 +4214,14 @@ a.stat-card:hover {
 }
 
 .map-sidebar-name {
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-size: var(--fs-md);
+  font-weight: 600;
   color: var(--c-ink);
   line-height: 1.3;
 }
 
 .map-sidebar-owner {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--c-secondary);
   text-decoration: none;
   line-height: 1.3;
@@ -4274,7 +4234,7 @@ a.stat-card:hover {
   gap: 4px;
   min-width: 0;
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
 .map-sidebar-meta-separator,
@@ -4288,8 +4248,16 @@ a.stat-card:hover {
 
 .map-sidebar-empty {
   padding: 14px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   color: var(--c-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-selected-detail,
+  .map-selected-detail-inner {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* ── Right panel (card) ── */
@@ -6311,24 +6279,81 @@ body.page-enter::before {
 }
 
 /* ---------- PAGE CONTENT SLIDE-UP ----------
-   Every page: only the content area (below the top bar) slides up, like the
-   landing page's fadeInUp. The sidebar and top bar stay still.
-   body.page-anim is set in layouts/main.php and removed by app.js when the
-   animation ends. */
+   By default, only content panels animate. Main sidebar navigation opts into
+   the full content area. body.page-anim is set in layouts/main.php and
+   removed by app.js on completion. */
 body.page-anim .app-content {
-  animation: pageContentUp 0.45s cubic-bezier(0.25, 1, 0.5, 1) both;
+  animation: none;
 }
 
-/* Right after login, wait for the green curtain to start lifting */
-body.page-enter.page-anim .app-content {
+body.page-anim.page-sidebar-nav .app-content {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content > :is(
+  .alert,
+  .card,
+  .row,
+  .stat-grid,
+  .dash-row,
+  .table-card-header,
+  .filter-bar,
+  .table-wrap,
+  .list-footer,
+  .tab-content,
+  .reg-top-row,
+  .reg-section,
+  .map-layout
+) {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions) {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim .app-content .reports-panel {
+  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.page-anim.page-sidebar-nav .app-content > :is(
+  .alert,
+  .card,
+  .row,
+  .stat-grid,
+  .dash-row,
+  .table-card-header,
+  .filter-bar,
+  .table-wrap,
+  .list-footer,
+  .tab-content,
+  .reg-top-row,
+  .reg-section,
+  .map-layout
+),
+body.page-anim.page-sidebar-nav .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions),
+body.page-anim.page-sidebar-nav .app-content .reports-panel {
+  animation: none;
+}
+
+/* Right after login, wait for the green curtain to start lifting. */
+body.page-enter.page-anim .app-content > :is(
+  .alert,
+  .card,
+  .row,
+  .stat-grid,
+  .dash-row,
+  .table-card-header,
+  .filter-bar,
+  .table-wrap,
+  .list-footer,
+  .tab-content,
+  .reg-top-row,
+  .reg-section,
+  .map-layout
+),
+body.page-enter.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions) {
   animation-delay: 0.3s;
-}
-
-/* Resource/monitoring tabs and pagination navigate to a fresh page; let their
-   shared content slide-up finish at a more relaxed pace on each navigation. */
-body.page-anim:has(.module-tabs) .app-content {
-  animation-duration: 0.8s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* While sliding, the content sits 30px lower; clip it so the browser doesn't
@@ -6337,11 +6362,11 @@ body.page-anim .app-main {
   overflow: clip;
 }
 
-/* Subtle: a short 8px rise with a quick fade */
+/* A gentle rise and fade for content panels. */
 @keyframes pageContentUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -6353,8 +6378,24 @@ body.page-anim .app-main {
   body.page-enter::before {
     display: none;
   }
-  body.page-anim .app-content,
-  body.page-anim:has(.module-tabs) .app-content,
+  body.page-anim .app-content > :is(
+    .alert,
+    .card,
+    .row,
+    .stat-grid,
+    .dash-row,
+    .table-card-header,
+    .filter-bar,
+    .table-wrap,
+    .list-footer,
+    .tab-content,
+    .reg-top-row,
+    .reg-section,
+    .map-layout
+  ),
+  body.page-anim.page-sidebar-nav .app-content,
+  body.page-anim .app-content .reports-panel,
+  body.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions),
   .view-profile-modal .tab-pane.show.active {
     animation: none;
   }

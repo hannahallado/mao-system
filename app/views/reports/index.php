@@ -293,15 +293,4 @@ $recordCount = count($rows);
     searchInput.addEventListener('search', function () { filterRows(searchInput.value); });
 })();
 
-// Sidebar navigation
-(function () {
-    document.querySelectorAll('[data-report]').forEach(function (link) {
-        link.addEventListener('click', function (e) {
-            e.preventDefault();
-            document.querySelectorAll('[data-report]').forEach(function (l) { l.classList.remove('is-active'); });
-            this.classList.add('is-active');
-            window.location.href = this.href;
-        });
-    });
-})();
 </script>

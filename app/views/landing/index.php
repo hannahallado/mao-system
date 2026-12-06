@@ -1,3 +1,21 @@
+<?php
+$loginMessages = [];
+$loginToasts = [];
+
+foreach (pull_flashes() as $flashMessage) {
+    if (($flashMessage['message'] ?? '') === 'Please log in to continue.') {
+        $loginToasts[] = $flashMessage;
+    } else {
+        $loginMessages[] = $flashMessage;
+    }
+}
+
+foreach (errors() as $fieldErrors) {
+    foreach ((array) $fieldErrors as $message) {
+        $loginMessages[] = ['type' => 'danger', 'message' => $message];
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +31,15 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body<?= ($showSplash ?? true) ? '' : ' class="no-splash is-instant"' ?>>
+  <?php foreach ($loginToasts as $toast): ?>
+    <div class="login-toast" role="alert" aria-live="assertive">
+      <span class="login-toast-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
+      <p class="login-toast-message"><?= e($toast['message']) ?></p>
+      <button type="button" class="login-toast-close" aria-label="Dismiss notification">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+  <?php endforeach; ?>
   <?php if ($showSplash ?? true): ?>
   <div class="loading-screen">
     <div class="loading-content">
@@ -136,20 +163,11 @@
         <div class="login-form-fields">
           <div class="login-heading">
             <img src="<?= asset('img/logo.png') ?>" alt="MAO logo" class="login-logo" width="56" height="56">
-            <h2 class="modal-title">Personnel Login</h2>
-            <p class="login-subtitle">MAO Information Management System</p>
+            <p class="login-republic">Republic of the Philippines</p>
+            <h2 class="modal-title">Municipal Agriculture Office</h2>
+            <p class="login-subtitle">Municipality of Pulupandan</p>
           </div>
 
-          <?php
-          // Messages from the last login attempt / redirect (wrong password,
-          // "Please log in to continue", validation errors)
-          $loginMessages = pull_flashes();
-          foreach (errors() as $fieldErrors) {
-              foreach ((array) $fieldErrors as $msg) {
-                  $loginMessages[] = ['type' => 'danger', 'message' => $msg];
-              }
-          }
-          ?>
           <?php foreach ($loginMessages as $m): ?>
             <div class="login-alert login-alert-<?= e($m['type']) ?>" role="alert"><?= e($m['message']) ?></div>
           <?php endforeach; ?>
@@ -164,13 +182,7 @@
                 <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
             </button>
           </div>
-
-          <div class="checkbox-row">
-            <input type="checkbox" id="agree" required>
-            <label for="agree">
-              I agree to the <span class="terms-link" id="openTermsBtn" role="button" tabindex="0">Terms &amp; Conditions</span> of MAO Admin
-            </label>
-          </div>
+          <p class="login-support">Forgot your password? Contact your Municipal Agriculturist.</p>
         </div>
 
         <div class="login-terms-box" tabindex="0" aria-label="MAO Admin Terms and Conditions">
@@ -206,6 +218,7 @@
         </div>
 
         <button type="submit" class="modal-btn" id="loginSubmitBtn">Log in</button>
+        <p class="login-restricted"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Restricted to authorized government personnel.</p>
       </form>
     </div>
   </div>
