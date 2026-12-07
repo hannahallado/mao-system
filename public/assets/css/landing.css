@@ -15,7 +15,7 @@
 :root {
   --primary: #022f2a;
   --secondary: #034e46;
-  --accent: #9ee0b5;
+  --accent: #e45628;
   --color-shadow: #00000066;
   --beige: #f2f0eb;
   --mint: #9ef7a4;
@@ -495,8 +495,6 @@ body.no-splash.is-instant .marquee {
 }
 
 #loginModal {
-
-
   z-index: 99999;
   flex-direction: column;
   padding: 2rem 3rem;
@@ -560,8 +558,6 @@ body.is-logging-in #loginModal .modal-box {
 #loginModal .modal-box {
   transform: translateY(16px) scale(0.98);
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-
-
 }
 
 #loginModal.is-open .modal-box {
@@ -740,13 +736,7 @@ body.is-logging-in #loginModal .modal-box {
 
 
 #loginModal {
-  background: radial-gradient(
-    ellipse at 50% 0%,
-    rgba(34, 134, 87, 0.42) 0%,
-    rgba(3, 78, 70, 0.82) 38%,
-    rgba(2, 47, 42, 0.96) 100%
-  );
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(5px);
 }
 
 #loginModal .modal-box {
@@ -880,7 +870,7 @@ body.is-logging-in #loginModal .modal-box {
   margin: 0 22px;
   border: 0;
   border-radius: 7px;
-  background: #228657;
+  background: var(--primary);
   color: #fff;
   min-height: 48px;
   font-size: 0.98rem;
@@ -889,7 +879,7 @@ body.is-logging-in #loginModal .modal-box {
 }
 
 #loginModal .modal-btn:hover {
-  background: #2a9870;
+  background: var(--accent);
 }
 
 #loginModal .modal-btn.is-loading {
@@ -1168,35 +1158,32 @@ body.is-logging-in #loginModal .modal-box {
 
 .menu-icon.active .menu-links .menu-label:nth-child(1),
 .menu-links a:nth-child(1) {
-  transition-delay: 0.3s;
+  transition-delay: 0.3s, 0.3s, 0s, 0s, 0s;
 }
 .menu-links a:nth-child(2) {
-  transition-delay: 0.4s;
+  transition-delay: 0.4s, 0.4s, 0s, 0s, 0s;
 }
 .menu-links a:nth-child(3) {
-  transition-delay: 0.5s;
+  transition-delay: 0.5s, 0.5s, 0s, 0s, 0s;
 }
 .menu-links a:nth-child(4) {
-  transition-delay: 0.6s;
+  transition-delay: 0.6s, 0.6s, 0s, 0s, 0s;
 }
 .menu-links a:nth-child(5) {
-  transition-delay: 0.7s;
+  transition-delay: 0.7s, 0.7s, 0s, 0s, 0s;
 }
 .menu-links a:nth-child(6) {
-  transition-delay: 0.8s;
+  transition-delay: 0.8s, 0.8s, 0s, 0s, 0s;
 }
 
 .menu-links a:hover {
-  color: var(--primary);
+  color: var(--accent);
 }
 
 #menuButton.active .menu-links a:is(:hover, :focus-visible, :active, [aria-current="location"]) {
-  color: #14532d;
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--secondary);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+  text-decoration-color: var(--accent);
 }
 
 #menuButton.active .menu-links a:focus-visible {
@@ -1434,19 +1421,17 @@ body.is-logging-in #loginModal .modal-box {
   width: 140px;
   background: var(--primary);
   backdrop-filter: blur(10px);
-  border: 1px solid var(--beige);
+  border: 1px solid var(--accent);
 }
 
 .login-btn:hover i {
   left: 20px;
   transform: translateX(0);
-  color: var(--accent);
 }
 
 .login-btn:hover span {
   right: 20px;
   opacity: 1;
-  color: var(--accent);
 }
 
 
@@ -2584,7 +2569,7 @@ button.access-btn {
 
 .curved-footer-copy {
   font-size: 0.78rem;
-  color: #1a7a4a;
+  color: var(--accent);
   opacity: 1;
 }
 

@@ -452,7 +452,7 @@ $loginToastData = array_map(fn ($f) => [
       </div>
     </div>
 
-    <p class="faq-preview-hint">Scroll to show more FAQs</p>
+    <p class="faq-preview-hint">Click to expand +</p>
   </div>
 </section>
 
