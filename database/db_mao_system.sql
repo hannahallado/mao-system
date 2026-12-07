@@ -1,31 +1,10 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Dec 06, 2026 at 05:12 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
+CREATE DATABASE IF NOT EXISTS `db_mao_system` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `db_mao_system`;
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Database: `db_mao_system`
---
-
--- --------------------------------------------------------
-
---
--- Table structure for table `assistance_records`
---
+SET NAMES utf8mb4;
 
 CREATE TABLE `assistance_records` (
   `id` int(10) UNSIGNED NOT NULL,
@@ -45,10 +24,6 @@ CREATE TABLE `assistance_records` (
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `assistance_records`
---
 
 INSERT INTO `assistance_records` (`id`, `assistance_no`, `program_beneficiary_id`, `assistance_type_id`, `quantity`, `unit`, `unit_value`, `total_value`, `date_distributed`, `ack_receipt_no`, `released_by`, `duplicate_flag`, `override_reason`, `recorded_by`, `created_at`, `updated_at`) VALUES
 (1, 'AST-2026-001', 1, 1, 2.00, 'bag', 750.00, 1500.00, '2026-12-06', 'ACK-2026-001', 'Pearl J. Teodoro', 0, NULL, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
@@ -167,12 +142,6 @@ INSERT INTO `assistance_records` (`id`, `assistance_no`, `program_beneficiary_id
 (212, 'AST-2026-00102', 123, 1, 3.00, 'bag', 1400.00, 4200.00, '2026-12-04', 'AR-2026-0212', 'Municipal Agriculturist', 0, NULL, 1, '2026-12-04 13:51:05', '2026-12-04 13:51:05'),
 (213, 'AST-2026-00103', 198, 6, 2.00, 'head', 5800.00, 11600.00, '2026-12-05', 'AR-2026-0213', 'Municipal Agriculturist', 0, NULL, 1, '2026-12-05 13:07:36', '2026-12-05 13:07:36');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `assistance_types`
---
-
 CREATE TABLE `assistance_types` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(80) NOT NULL,
@@ -184,20 +153,16 @@ CREATE TABLE `assistance_types` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `assistance_types`
---
-
 INSERT INTO `assistance_types` (`id`, `name`, `category`, `unit`, `duplicate_window_months`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Rice Seeds', 'seeds', 'bag', 6, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
 (2, 'Complete Fertilizer', 'fertilizer', 'bag', 6, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
-(3, 'Fishing Gear', 'fishing_gear', 'set', 12, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `audit_logs`
---
+(3, 'Fishing Gear', 'fishing_gear', 'set', 12, 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
+(4, 'Urea Fertilizer', 'fertilizer', 'bag', 6, 1, NULL, NULL),
+(6, 'Livestock', 'livestock', 'head', NULL, 1, NULL, NULL),
+(7, 'Fishing Boat', 'boat', 'unit', NULL, 1, NULL, NULL),
+(8, 'Fishing Equipment Set', 'fishing_gear', 'set', NULL, 1, NULL, NULL),
+(9, 'Cash Assistance', 'cash', 'peso', NULL, 1, NULL, NULL),
+(10, 'Crop Insurance', 'insurance', 'policy', NULL, 1, NULL, NULL);
 
 CREATE TABLE `audit_logs` (
   `id` bigint(20) UNSIGNED NOT NULL,
@@ -211,31 +176,17 @@ CREATE TABLE `audit_logs` (
   `created_at` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `audit_logs`
---
-
 INSERT INTO `audit_logs` (`id`, `user_id`, `action`, `table_name`, `record_id`, `old_values`, `new_values`, `note`, `created_at`) VALUES
 (1, 1, 'create', 'backup', 0, NULL, '{\"tables\":27,\"file\":\"mao-system-20261207-001022-b16b8bef.sql\"}', 'Database backup saved on the server', '2026-12-07 00:10:22'),
 (2, 1, '', 'backup', 0, NULL, '{\"file\":\"mao-system-20261206-230543-ba828af0.sql\",\"success\":false,\"safety_backup\":\"mao-system-pre-restore-20261207-001031-6b876652.sql\"}', 'Database restore failed', '2026-12-07 00:10:32'),
 (3, 1, '', 'backup', 0, NULL, '{\"file\":\"mao-system-pre-restore-20261207-001031-6b876652.sql\",\"valid\":true,\"tables\":27}', 'Database backup verified', '2026-12-07 00:10:42'),
 (4, 1, '', 'backup', 0, NULL, '{\"file\":\"mao-system-20261207-001022-b16b8bef.sql\",\"valid\":true,\"tables\":27}', 'Database backup verified', '2026-12-07 00:10:48');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `barangays`
---
-
 CREATE TABLE `barangays` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(80) NOT NULL,
   `psgc_code` varchar(20) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `barangays`
---
 
 INSERT INTO `barangays` (`id`, `name`, `psgc_code`) VALUES
 (1, 'Barangay Zone 1-A', NULL),
@@ -259,12 +210,6 @@ INSERT INTO `barangays` (`id`, `name`, `psgc_code`) VALUES
 (19, 'Ubay', NULL),
 (20, 'Utod', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `damage_reports`
---
-
 CREATE TABLE `damage_reports` (
   `id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED DEFAULT NULL,
@@ -285,10 +230,6 @@ CREATE TABLE `damage_reports` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `damage_reports`
---
 
 INSERT INTO `damage_reports` (`id`, `profile_id`, `farm_id`, `fishery_asset_id`, `barangay_id`, `date_occurred`, `cause_type`, `calamity_name`, `commodity`, `affected_area_ha`, `estimated_loss`, `severity`, `action_taken`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 2, 2, NULL, 2, '2026-11-26', 'pest', 'Fall Armyworm Infestation', 'corn', 0.2000, 5000.00, 'moderate', 'Field inspection and crop management advice provided', 'Affected area assessed during field inspection', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -312,12 +253,6 @@ INSERT INTO `damage_reports` (`id`, `profile_id`, `farm_id`, `fishery_asset_id`,
 (118, 146, 156, NULL, 20, '2026-07-18', 'pest', 'Coconut scale insect', 'coconut', 1.2550, 43197.07, 'moderate', 'Trunk injection and pruning of infested fronds scheduled.', NULL, 2, '2026-07-18 15:26:03', '2026-07-18 11:23:12', NULL),
 (119, NULL, NULL, NULL, 18, '2026-10-15', 'typhoon', 'Typhoon', 'sugarcane', 42.5000, 1275000.00, 'high', 'Area-wide assessment of sugarcane lodging in Tapong; report submitted to the Provincial Agriculturist.', 'Area-wide report', 1, '2026-10-17 14:19:33', '2026-10-17 15:00:00', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `equipment`
---
-
 CREATE TABLE `equipment` (
   `id` int(10) UNSIGNED NOT NULL,
   `equipment_type` varchar(40) NOT NULL,
@@ -336,10 +271,6 @@ CREATE TABLE `equipment` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `equipment`
---
 
 INSERT INTO `equipment` (`id`, `equipment_type`, `description`, `quantity`, `item_condition`, `ownership`, `profile_id`, `organization_id`, `barangay_id`, `date_acquired`, `source`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'hand_tractor', 'Hand tractor, 8 HP', 1, 'good', 'organization', NULL, 1, 1, '2024-06-10', 'Department of Agriculture mechanization program', 'Available for member use', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -360,12 +291,6 @@ INSERT INTO `equipment` (`id`, `equipment_type`, `description`, `quantity`, `ite
 (115, 'sprayer', 'Knapsack power sprayer', 1, 'good', 'individual', 137, NULL, 5, '2024-03-10', 'Own purchase', NULL, 2, '2025-03-05 16:57:04', '2025-03-05 12:44:05', NULL),
 (116, 'water_pump', 'Water pump, 2-inch', 1, 'good', 'individual', 150, NULL, 3, '2023-01-04', 'DA Program', NULL, 2, '2025-03-05 10:23:39', '2025-03-05 09:07:34', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `farming_profiles`
---
-
 CREATE TABLE `farming_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
   `farm_barangay_id` int(10) UNSIGNED DEFAULT NULL,
@@ -377,10 +302,6 @@ CREATE TABLE `farming_profiles` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `farming_profiles`
---
 
 INSERT INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`, `rsbsa_no`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 1, 'Purok 1', 'RSBSA-064528-001', 'active', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -434,12 +355,6 @@ INSERT INTO `farming_profiles` (`id`, `farm_barangay_id`, `farm_address_detail`,
 (159, NULL, NULL, '06-45-14-262571', 'active', 2, '2026-12-02 08:39:53', '2026-12-02 08:39:53', NULL),
 (160, NULL, NULL, '06-45-20-144760', 'active', 2, '2026-12-04 09:16:50', '2026-12-04 09:16:50', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `farms`
---
-
 CREATE TABLE `farms` (
   `id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
@@ -458,10 +373,6 @@ CREATE TABLE `farms` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `farms`
---
 
 INSERT INTO `farms` (`id`, `profile_id`, `farm_name`, `barangay_id`, `area_ha`, `commodity`, `water_source`, `tenure`, `latitude`, `longitude`, `boundary_geojson`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 1, 'Santos Rice Farm', 1, 1.2500, 'rice', 'irrigated', 'owner', 10.5220000, 122.8070000, NULL, 'Irrigated rice farm', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -537,12 +448,6 @@ INSERT INTO `farms` (`id`, `profile_id`, `farm_name`, `barangay_id`, `area_ha`, 
 (169, 160, 'Santos Farm A', 20, 0.6800, 'rice', 'rainfed', 'owner', 10.4971237, 122.8153873, NULL, NULL, 2, '2026-12-06 12:33:27', '2026-12-06 13:12:11', NULL),
 (170, 160, 'Santos Farm B', 20, 0.4200, 'vegetables', 'rainfed', 'others', 10.4967368, 122.8153902, NULL, NULL, 2, '2026-12-06 13:07:03', '2026-12-06 15:24:18', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `fishery_assets`
---
-
 CREATE TABLE `fishery_assets` (
   `id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
@@ -562,10 +467,6 @@ CREATE TABLE `fishery_assets` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `fishery_assets`
---
 
 INSERT INTO `fishery_assets` (`id`, `profile_id`, `asset_type`, `name`, `registration_no`, `barangay_id`, `size_capacity`, `area_ha`, `species`, `status`, `latitude`, `longitude`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 3, 'boat', 'Mia Reyes Fishing Banca', 'FISH-064528-001', 3, '3 GT, 28 ft', NULL, NULL, 'operational', 10.5260000, 122.7985000, 'Traditional banca for coastal fishing', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -604,12 +505,6 @@ INSERT INTO `fishery_assets` (`id`, `profile_id`, `asset_type`, `name`, `registr
 (133, 159, 'boat', 'MB Hope', 'BFAR-MB-181642', 14, '1 GT, 18 ft', NULL, NULL, 'idle', 10.5016456, 122.7822076, NULL, 2, '2026-12-02 11:13:11', '2026-12-02 13:20:45', NULL),
 (134, 159, 'gear', 'Drift gill net 300 m', NULL, 14, NULL, NULL, NULL, 'damaged', NULL, NULL, NULL, 2, '2026-12-02 12:55:58', '2026-12-02 12:24:30', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `fishery_profiles`
---
-
 CREATE TABLE `fishery_profiles` (
   `id` int(10) UNSIGNED NOT NULL,
   `fishery_barangay_id` int(10) UNSIGNED DEFAULT NULL,
@@ -622,10 +517,6 @@ CREATE TABLE `fishery_profiles` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `fishery_profiles`
---
 
 INSERT INTO `fishery_profiles` (`id`, `fishery_barangay_id`, `fishery_address_detail`, `rsbsa_no`, `fishr_no`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (3, 3, 'Purok 3', NULL, 'FISHR-064528-001', 'active', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -650,33 +541,17 @@ INSERT INTO `fishery_profiles` (`id`, `fishery_barangay_id`, `fishery_address_de
 (157, NULL, NULL, '06-45-20-394063', 'FR-773972', 'active', 1, '2026-02-23 13:09:23', '2026-02-23 13:09:23', NULL),
 (159, NULL, NULL, '06-45-14-262571', 'FR-508210', 'active', 2, '2026-12-02 08:39:53', '2026-12-02 08:39:53', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `id_sequences`
---
-
 CREATE TABLE `id_sequences` (
   `prefix` varchar(10) NOT NULL,
   `year` smallint(6) NOT NULL,
   `last_number` int(10) UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `id_sequences`
---
-
 INSERT INTO `id_sequences` (`prefix`, `year`, `last_number`) VALUES
 ('AST', 2025, 12),
 ('AST', 2026, 103),
 ('PRG', 2025, 1),
 ('PRG', 2026, 9);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `livestock_records`
---
 
 CREATE TABLE `livestock_records` (
   `id` int(10) UNSIGNED NOT NULL,
@@ -692,10 +567,6 @@ CREATE TABLE `livestock_records` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `livestock_records`
---
 
 INSERT INTO `livestock_records` (`id`, `profile_id`, `barangay_id`, `category`, `species`, `head_count`, `purpose`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 2, 2, 'livestock', 'goat', 4, 'breeding', 'Raised for breeding', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -756,23 +627,11 @@ INSERT INTO `livestock_records` (`id`, `profile_id`, `barangay_id`, `category`, 
 (155, 120, 17, 'livestock', 'swine', 5, 'breeding', NULL, 1, '2025-03-26 11:25:26', '2025-03-26 13:31:29', NULL),
 (156, 117, 13, 'livestock', 'goat', 6, 'breeding', NULL, 2, '2025-02-17 09:21:27', '2025-02-17 15:10:48', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `notification_reads`
---
-
 CREATE TABLE `notification_reads` (
   `user_id` int(10) UNSIGNED NOT NULL,
   `notif_key` varchar(100) NOT NULL,
   `read_at` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `organizations`
---
 
 CREATE TABLE `organizations` (
   `id` int(10) UNSIGNED NOT NULL,
@@ -791,10 +650,6 @@ CREATE TABLE `organizations` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `organizations`
---
-
 INSERT INTO `organizations` (`id`, `name`, `org_type`, `barangay_id`, `registration_no`, `registering_agency`, `date_established`, `contact_no`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'Pulupandan Rice Farmers Association', 'association', 1, 'RFA-2024-001', 'Municipal Agriculture Office', '2024-01-15', NULL, 'active', 'Organized to support local rice farmers', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
 (101, 'Pulupandan Rice Farmers Association', 'association', 11, 'DOLE-RO6-2014-0231', 'DOLE', '2014-08-22', '09836190493', 'active', NULL, 1, '2025-01-11 10:04:18', '2025-01-11 15:22:42', NULL),
@@ -808,12 +663,6 @@ INSERT INTO `organizations` (`id`, `name`, `org_type`, `barangay_id`, `registrat
 (109, 'Palaka Norte Farmers Multi-Purpose Cooperative', 'cooperative', 15, 'CDA-0601-9123', 'CDA', '2007-12-20', '09377283311', 'active', NULL, 1, '2025-01-16 12:43:11', '2025-01-16 09:27:27', NULL),
 (110, 'Pag-ayon Small Fisherfolk Association', 'fisherfolk', 14, 'SEC-CN2012-01950', 'SEC', '2012-04-27', '09231772833', 'inactive', NULL, 1, '2025-02-14 10:04:13', '2025-02-14 16:07:49', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `organization_members`
---
-
 CREATE TABLE `organization_members` (
   `id` int(10) UNSIGNED NOT NULL,
   `organization_id` int(10) UNSIGNED NOT NULL,
@@ -821,10 +670,6 @@ CREATE TABLE `organization_members` (
   `position` varchar(40) NOT NULL DEFAULT 'Member',
   `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `organization_members`
---
 
 INSERT INTO `organization_members` (`id`, `organization_id`, `profile_id`, `position`, `created_at`) VALUES
 (1, 1, 1, 'President', '2026-12-06 12:18:26'),
@@ -902,12 +747,6 @@ INSERT INTO `organization_members` (`id`, `organization_id`, `profile_id`, `posi
 (73, 110, 101, 'Member', '2025-02-14 16:54:16'),
 (74, 110, 130, 'Member', '2025-02-14 16:14:25');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `production_records`
---
-
 CREATE TABLE `production_records` (
   `id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
@@ -930,10 +769,6 @@ CREATE TABLE `production_records` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `production_records`
---
 
 INSERT INTO `production_records` (`id`, `profile_id`, `farm_id`, `barangay_id`, `commodity`, `season`, `period_month`, `period_half`, `area_planted_ha`, `area_harvested_ha`, `volume`, `unit`, `farm_gate_price`, `date_monitored`, `monitored_by`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 1, 1, 1, 'rice', 'wet', '2026-12', 1, 1.2500, 1.1000, 6.20, 'mt', 21.50, '2026-12-06', 'Pearl J. Teodoro', 'Wet-season harvest monitoring', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -1066,12 +901,6 @@ INSERT INTO `production_records` (`id`, `profile_id`, `farm_id`, `barangay_id`, 
 (227, 158, 166, 7, 'rice', 'wet', '2026-11', 1, 1.4000, 1.1975, 4.87, 'mt', 19749.43, '2026-11-08', 'Crop Technician', NULL, 2, '2026-11-08 09:21:13', '2026-11-08 09:35:31', NULL),
 (228, 158, 166, 7, 'rice', 'wet', '2026-11', 2, 1.2712, 1.2648, 5.73, 'mt', 20896.73, '2026-11-26', 'Crop Technician', NULL, 2, '2026-11-26 16:05:33', '2026-11-26 08:08:03', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `profiles`
---
-
 CREATE TABLE `profiles` (
   `id` int(10) UNSIGNED NOT NULL,
   `last_name` varchar(60) NOT NULL,
@@ -1090,10 +919,6 @@ CREATE TABLE `profiles` (
   `updated_at` datetime DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `profiles`
---
 
 INSERT INTO `profiles` (`id`, `last_name`, `first_name`, `middle_name`, `suffix`, `sex`, `birthdate`, `contact_no`, `barangay_id`, `address_detail`, `status`, `name_key`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'Santos', 'Ana', NULL, NULL, 'Female', '1992-04-20', NULL, 1, 'Purok 1', 'active', 'santosana', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
@@ -1160,12 +985,6 @@ INSERT INTO `profiles` (`id`, `last_name`, `first_name`, `middle_name`, `suffix`
 (159, 'Navarra', 'Herminio', 'Sabando', NULL, 'Male', '1987-09-02', '09334747772', 14, 'Pag-ayon, Pulupandan, Negros Occidental, Philippines', 'active', 'navarraherminio', 2, '2026-12-02 08:39:53', '2026-12-02 14:11:23', NULL),
 (160, 'Santos', 'Orlando', 'Santos', NULL, 'Male', '1983-06-17', '09588845543', 20, 'Purok 7, Utod, Pulupandan, Negros Occidental, Philippines', 'active', 'santosorlando', 2, '2026-12-04 09:16:50', '2026-12-04 12:39:10', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `programs`
---
-
 CREATE TABLE `programs` (
   `id` int(10) UNSIGNED NOT NULL,
   `program_no` varchar(20) NOT NULL,
@@ -1185,10 +1004,6 @@ CREATE TABLE `programs` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `programs`
---
-
 INSERT INTO `programs` (`id`, `program_no`, `name`, `description`, `objectives`, `source_agency`, `year`, `allocation_amount`, `target_beneficiaries`, `start_date`, `end_date`, `status`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'PUL-2026-001', 'Rice and Fisheries Livelihood Assistance Program', 'Livelihood support for rice farmers and municipal fishers.', 'Improve farm productivity and strengthen household income through agricultural inputs and fishing equipment.', 'Municipal Agriculture Office', 2026, 85000.00, 3, '2026-11-06', '2027-02-04', 'ongoing', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
 (101, 'PRG-2026-003', 'Vegetable Seeds and Backyard Gardening Kit', 'Vegetable seed packs for household and community gardens.', 'Improve household food security.', 'LGU', 2026, 16500.00, 20, '2026-02-01', '2026-10-31', 'ongoing', 1, '2026-01-08 15:18:46', '2026-01-08 16:42:32', NULL),
@@ -1200,12 +1015,6 @@ INSERT INTO `programs` (`id`, `program_no`, `name`, `description`, `objectives`,
 (107, 'PRG-2025-001', 'Rice Seed Distribution 2025', 'Certified rice seeds for registered rice farmers (2025 wet season).', 'Increase use of certified seeds.', 'Department of Agriculture', 2025, 56000.00, 12, '2025-04-01', '2025-12-31', 'completed', 1, '2025-03-11 15:26:18', '2025-03-11 10:21:12', NULL),
 (108, 'PRG-2026-009', 'Typhoon Recovery Cash Assistance', 'Emergency cash assistance for farmers affected by the October typhoon.', 'Support affected farmers\' recovery.', 'LGU', 2026, 60000.00, 12, '2026-10-20', '2026-11-25', 'completed', 1, '2026-09-27 15:00:52', '2026-09-27 14:32:29', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `program_beneficiaries`
---
-
 CREATE TABLE `program_beneficiaries` (
   `id` int(10) UNSIGNED NOT NULL,
   `program_id` int(10) UNSIGNED NOT NULL,
@@ -1216,10 +1025,6 @@ CREATE TABLE `program_beneficiaries` (
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `program_beneficiaries`
---
 
 INSERT INTO `program_beneficiaries` (`id`, `program_id`, `profile_id`, `status`, `remarks`, `created_by`, `created_at`, `updated_at`) VALUES
 (1, 1, 1, 'served', 'Received rice seed assistance', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
@@ -1365,12 +1170,6 @@ INSERT INTO `program_beneficiaries` (`id`, `program_id`, `profile_id`, `status`,
 (238, 105, 110, 'identified', NULL, 1, '2026-12-06 11:03:09', '2026-12-06 09:12:25'),
 (239, 105, 156, 'identified', NULL, 1, '2026-12-06 10:05:55', '2026-12-06 16:48:47');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `program_unit_allocations`
---
-
 CREATE TABLE `program_unit_allocations` (
   `id` int(11) NOT NULL,
   `program_id` int(10) UNSIGNED NOT NULL,
@@ -1383,10 +1182,6 @@ CREATE TABLE `program_unit_allocations` (
   `created_at` datetime DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `program_unit_allocations`
---
 
 INSERT INTO `program_unit_allocations` (`id`, `program_id`, `unit`, `allocated_amount`, `unit_value`, `distributed_amount`, `distributed_value`, `created_at`, `updated_at`) VALUES
 (1, 1, 'bag', 100.00, 1500.00, 45.00, 61700.00, '2026-12-06 12:18:26', '2026-12-06 15:50:55'),
@@ -1401,12 +1196,6 @@ INSERT INTO `program_unit_allocations` (`id`, `program_id`, `unit`, `allocated_a
 (10, 106, 'policy', 20.00, 600.00, 18.00, 10800.00, '2026-02-12 16:59:11', '2026-12-06 15:50:55'),
 (11, 108, 'peso', 60000.00, 1.00, 52000.00, 52000.00, '2026-09-27 15:09:29', '2026-12-06 15:50:55');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `sectors`
---
-
 CREATE TABLE `sectors` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(255) NOT NULL,
@@ -1419,10 +1208,6 @@ CREATE TABLE `sectors` (
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `sectors`
---
-
 INSERT INTO `sectors` (`id`, `name`, `code`, `category`, `description`, `icon`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Rice', 'RICE', 'crops', 'Rice production and cultivation sector', 'fas fa-leaf', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
 (2, 'Corn', 'CORN', 'crops', 'Corn production and cultivation sector', 'fas fa-corn', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
@@ -1432,22 +1217,12 @@ INSERT INTO `sectors` (`id`, `name`, `code`, `category`, `description`, `icon`, 
 (6, 'Poultry', 'POULTRY', 'livestock_poultry', 'Poultry production', 'fas fa-feather-alt', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
 (7, 'Fisheries', 'FISHERIES', 'fisheries', 'Aquaculture and fisheries', 'fas fa-fish', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `settings`
---
-
 CREATE TABLE `settings` (
   `setting_key` varchar(60) NOT NULL,
   `setting_value` varchar(255) DEFAULT NULL,
   `updated_by` int(10) UNSIGNED DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `settings`
---
 
 INSERT INTO `settings` (`setting_key`, `setting_value`, `updated_by`, `updated_at`) VALUES
 ('approved_by', NULL, NULL, '2026-12-07 00:06:15'),
@@ -1460,12 +1235,6 @@ INSERT INTO `settings` (`setting_key`, `setting_value`, `updated_by`, `updated_a
 ('prepared_by', NULL, NULL, '2026-12-07 00:06:15'),
 ('province', 'Negros Occidental', 1, '2026-12-06 12:18:26'),
 ('wet_season_label', 'Wet Season', 1, '2026-12-06 12:18:26');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `trainings`
---
 
 CREATE TABLE `trainings` (
   `id` int(10) UNSIGNED NOT NULL,
@@ -1483,10 +1252,6 @@ CREATE TABLE `trainings` (
   `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `trainings`
---
-
 INSERT INTO `trainings` (`id`, `title`, `activity_type`, `date_held`, `venue`, `barangay_id`, `topic`, `resource_person`, `remarks`, `created_by`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'Rice Production and Palay Check Field School', 'training', '2026-11-29', 'Poblacion Barangay Hall', 1, 'Rice crop management and field monitoring', 'Pearl J. Teodoro', 'Season-long production practices and crop monitoring', 1, '2026-12-06 12:18:26', '2026-12-06 12:18:26', NULL),
 (101, 'Palay Check System Training', 'training', '2026-01-28', 'Barangay Hall, Canjusa', 10, 'Rice crop management', 'Crop Technician', NULL, 1, '2026-01-14 14:38:10', '2026-01-14 10:44:42', NULL),
@@ -1500,22 +1265,12 @@ INSERT INTO `trainings` (`id`, `title`, `activity_type`, `date_held`, `venue`, `
 (109, 'Dry Season Vegetable Production Training', 'training', '2026-12-10', 'Barangay Hall, Patic', 17, 'Dry season vegetable production', 'Crop Technician', NULL, 1, '2026-11-26 11:47:58', '2026-11-26 14:30:32', NULL),
 (110, 'Farmers and Fisherfolk Organization Strengthening Meeting', 'meeting', '2026-12-15', 'Municipal Hall Session Room', 11, 'Organization updates and planning', 'Municipal Agriculturist', NULL, 1, '2026-12-01 08:47:52', '2026-12-01 09:39:17', NULL);
 
--- --------------------------------------------------------
-
---
--- Table structure for table `training_participants`
---
-
 CREATE TABLE `training_participants` (
   `id` int(10) UNSIGNED NOT NULL,
   `training_id` int(10) UNSIGNED NOT NULL,
   `profile_id` int(10) UNSIGNED NOT NULL,
   `created_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `training_participants`
---
 
 INSERT INTO `training_participants` (`id`, `training_id`, `profile_id`, `created_at`) VALUES
 (1, 1, 1, '2026-12-06 12:18:26'),
@@ -1646,12 +1401,6 @@ INSERT INTO `training_participants` (`id`, `training_id`, `profile_id`, `created
 (126, 110, 137, '2026-12-06 08:30:12'),
 (127, 110, 129, '2026-12-06 09:39:48');
 
--- --------------------------------------------------------
-
---
--- Table structure for table `users`
---
-
 CREATE TABLE `users` (
   `id` int(10) UNSIGNED NOT NULL,
   `full_name` varchar(120) NOT NULL,
@@ -1671,10 +1420,6 @@ CREATE TABLE `users` (
   `updated_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `users`
---
-
 INSERT INTO `users` (`id`, `full_name`, `username`, `email`, `avatar`, `password_hash`, `password_status`, `deactivation_reason`, `deactivated_at`, `deactivated_by`, `role`, `sector`, `is_active`, `last_login_at`, `created_at`, `updated_at`) VALUES
 (1, 'Pearl J. Teodoro', 'pearl.teodoro', 'pearl.teodoro@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'agriculturist', 'all', 1, '2026-12-06 23:51:31', '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
 (2, 'Gerlie A. Gamboa', 'gerlie.gamboa', 'gerlie.gamboa@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'crops', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
@@ -1683,12 +1428,6 @@ INSERT INTO `users` (`id`, `full_name`, `username`, `email`, `avatar`, `password
 (5, 'Gene Mae N. Sumagang', 'genemae.sumagang', 'genemae.sumagang@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'crops', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
 (6, 'Michael Roy L. Reyes', 'michael.reyes', 'michael.reyes@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'livestock_poultry', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26'),
 (7, 'Julie Brey L. G. Quijano', 'julie.quijano', 'julie.quijano@example.test', NULL, '$2y$10$WAYqrhAZEClsmMSn3ejbr.aHG4bNkA2bVbCwYm75iqNiIWPOWW.GS', 'active', NULL, NULL, NULL, 'technician', 'fisheries', 1, NULL, '2026-12-06 12:18:26', '2026-12-06 12:18:26');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `user_audit`
---
 
 CREATE TABLE `user_audit` (
   `id` bigint(20) UNSIGNED NOT NULL,
@@ -1701,12 +1440,6 @@ CREATE TABLE `user_audit` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'When this audit event was recorded'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Immutable audit trail of user lifecycle events';
 
--- --------------------------------------------------------
-
---
--- Table structure for table `user_sectors`
---
-
 CREATE TABLE `user_sectors` (
   `id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
@@ -1716,10 +1449,6 @@ CREATE TABLE `user_sectors` (
   `removed_at` datetime DEFAULT NULL,
   `removal_reason` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `user_sectors`
---
 
 INSERT INTO `user_sectors` (`id`, `user_id`, `sector_id`, `assigned_by`, `assigned_at`, `removed_at`, `removal_reason`) VALUES
 (1, 1, 1, 1, '2026-12-06 12:18:26', NULL, NULL),
@@ -1736,13 +1465,6 @@ INSERT INTO `user_sectors` (`id`, `user_id`, `sector_id`, `assigned_by`, `assign
 (12, 2, 1, 1, '2026-12-06 12:18:26', NULL, NULL),
 (13, 5, 4, 1, '2026-12-06 12:18:26', NULL, NULL);
 
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `assistance_records`
---
 ALTER TABLE `assistance_records`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `assistance_no` (`assistance_no`),
@@ -1752,31 +1474,19 @@ ALTER TABLE `assistance_records`
   ADD KEY `fk_ar_type` (`assistance_type_id`),
   ADD KEY `fk_ar_recorded_by` (`recorded_by`);
 
---
--- Indexes for table `assistance_types`
---
 ALTER TABLE `assistance_types`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `name` (`name`);
 
---
--- Indexes for table `audit_logs`
---
 ALTER TABLE `audit_logs`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_audit_record` (`table_name`,`record_id`),
   ADD KEY `idx_audit_user` (`user_id`);
 
---
--- Indexes for table `barangays`
---
 ALTER TABLE `barangays`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `name` (`name`);
 
---
--- Indexes for table `damage_reports`
---
 ALTER TABLE `damage_reports`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_dm_profile` (`profile_id`),
@@ -1786,9 +1496,6 @@ ALTER TABLE `damage_reports`
   ADD KEY `fk_dm_created_by` (`created_by`),
   ADD KEY `idx_dm_fishery_asset` (`fishery_asset_id`);
 
---
--- Indexes for table `equipment`
---
 ALTER TABLE `equipment`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_eq_type` (`equipment_type`),
@@ -1797,9 +1504,6 @@ ALTER TABLE `equipment`
   ADD KEY `idx_eq_barangay` (`barangay_id`),
   ADD KEY `fk_eq_created_by` (`created_by`);
 
---
--- Indexes for table `farming_profiles`
---
 ALTER TABLE `farming_profiles`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`),
@@ -1807,9 +1511,6 @@ ALTER TABLE `farming_profiles`
   ADD KEY `idx_farming_profiles_barangay` (`farm_barangay_id`),
   ADD KEY `fk_farming_profiles_created_by` (`created_by`);
 
---
--- Indexes for table `farms`
---
 ALTER TABLE `farms`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_farm_profile` (`profile_id`),
@@ -1817,9 +1518,6 @@ ALTER TABLE `farms`
   ADD KEY `idx_farm_commodity` (`commodity`),
   ADD KEY `fk_farm_created_by` (`created_by`);
 
---
--- Indexes for table `fishery_assets`
---
 ALTER TABLE `fishery_assets`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_fa_profile` (`profile_id`),
@@ -1827,9 +1525,6 @@ ALTER TABLE `fishery_assets`
   ADD KEY `idx_fa_type` (`asset_type`),
   ADD KEY `fk_fa_created_by` (`created_by`);
 
---
--- Indexes for table `fishery_profiles`
---
 ALTER TABLE `fishery_profiles`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `rsbsa_no` (`rsbsa_no`),
@@ -1838,15 +1533,9 @@ ALTER TABLE `fishery_profiles`
   ADD KEY `idx_fishery_profiles_barangay` (`fishery_barangay_id`),
   ADD KEY `fk_fishery_profiles_created_by` (`created_by`);
 
---
--- Indexes for table `id_sequences`
---
 ALTER TABLE `id_sequences`
   ADD PRIMARY KEY (`prefix`,`year`);
 
---
--- Indexes for table `livestock_records`
---
 ALTER TABLE `livestock_records`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_ls_profile` (`profile_id`),
@@ -1854,32 +1543,20 @@ ALTER TABLE `livestock_records`
   ADD KEY `idx_ls_species` (`species`),
   ADD KEY `fk_ls_created_by` (`created_by`);
 
---
--- Indexes for table `notification_reads`
---
 ALTER TABLE `notification_reads`
   ADD PRIMARY KEY (`user_id`,`notif_key`);
 
---
--- Indexes for table `organizations`
---
 ALTER TABLE `organizations`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_org_barangay` (`barangay_id`),
   ADD KEY `idx_org_type` (`org_type`),
   ADD KEY `fk_org_created_by` (`created_by`);
 
---
--- Indexes for table `organization_members`
---
 ALTER TABLE `organization_members`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_org_member` (`organization_id`,`profile_id`),
   ADD KEY `idx_org_member_profile` (`profile_id`);
 
---
--- Indexes for table `production_records`
---
 ALTER TABLE `production_records`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_pr_profile` (`profile_id`),
@@ -1889,9 +1566,6 @@ ALTER TABLE `production_records`
   ADD KEY `idx_pr_commodity` (`commodity`),
   ADD KEY `fk_pr_created_by` (`created_by`);
 
---
--- Indexes for table `profiles`
---
 ALTER TABLE `profiles`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_profiles_name` (`last_name`,`first_name`,`birthdate`),
@@ -1900,9 +1574,6 @@ ALTER TABLE `profiles`
   ADD KEY `idx_profiles_status` (`status`),
   ADD KEY `fk_profiles_created_by` (`created_by`);
 
---
--- Indexes for table `programs`
---
 ALTER TABLE `programs`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `program_no` (`program_no`),
@@ -1910,26 +1581,17 @@ ALTER TABLE `programs`
   ADD KEY `idx_programs_year` (`year`),
   ADD KEY `fk_programs_created_by` (`created_by`);
 
---
--- Indexes for table `program_beneficiaries`
---
 ALTER TABLE `program_beneficiaries`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_program_profile` (`program_id`,`profile_id`),
   ADD KEY `idx_pb_profile` (`profile_id`),
   ADD KEY `fk_pb_created_by` (`created_by`);
 
---
--- Indexes for table `program_unit_allocations`
---
 ALTER TABLE `program_unit_allocations`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uk_program_unit` (`program_id`,`unit`),
   ADD KEY `idx_program_id` (`program_id`);
 
---
--- Indexes for table `sectors`
---
 ALTER TABLE `sectors`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `name` (`name`),
@@ -1938,33 +1600,21 @@ ALTER TABLE `sectors`
   ADD KEY `idx_code` (`code`),
   ADD KEY `idx_is_active` (`is_active`);
 
---
--- Indexes for table `settings`
---
 ALTER TABLE `settings`
   ADD PRIMARY KEY (`setting_key`),
   ADD KEY `fk_settings_updated_by` (`updated_by`);
 
---
--- Indexes for table `trainings`
---
 ALTER TABLE `trainings`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_tr_date` (`date_held`),
   ADD KEY `idx_tr_barangay` (`barangay_id`),
   ADD KEY `fk_tr_created_by` (`created_by`);
 
---
--- Indexes for table `training_participants`
---
 ALTER TABLE `training_participants`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_training_participant` (`training_id`,`profile_id`),
   ADD KEY `idx_tp_profile` (`profile_id`);
 
---
--- Indexes for table `users`
---
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `username` (`username`),
@@ -1976,9 +1626,6 @@ ALTER TABLE `users`
   ADD KEY `idx_users_username` (`username`),
   ADD KEY `idx_users_created` (`created_at`);
 
---
--- Indexes for table `user_audit`
---
 ALTER TABLE `user_audit`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_user_id` (`user_id`),
@@ -1987,9 +1634,6 @@ ALTER TABLE `user_audit`
   ADD KEY `idx_user_action_date` (`user_id`,`action`,`created_at`),
   ADD KEY `fk_user_audit_actor` (`actor_id`);
 
---
--- Indexes for table `user_sectors`
---
 ALTER TABLE `user_sectors`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `idx_user_sector_active` (`user_id`,`sector_id`,`removed_at`),
@@ -1998,157 +1642,77 @@ ALTER TABLE `user_sectors`
   ADD KEY `idx_removed_at` (`removed_at`),
   ADD KEY `idx_assigned_by` (`assigned_by`);
 
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `assistance_records`
---
 ALTER TABLE `assistance_records`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=214;
 
---
--- AUTO_INCREMENT for table `assistance_types`
---
 ALTER TABLE `assistance_types`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
---
--- AUTO_INCREMENT for table `audit_logs`
---
 ALTER TABLE `audit_logs`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
---
--- AUTO_INCREMENT for table `barangays`
---
 ALTER TABLE `barangays`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
---
--- AUTO_INCREMENT for table `damage_reports`
---
 ALTER TABLE `damage_reports`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=120;
 
---
--- AUTO_INCREMENT for table `equipment`
---
 ALTER TABLE `equipment`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=117;
 
---
--- AUTO_INCREMENT for table `farms`
---
 ALTER TABLE `farms`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=171;
 
---
--- AUTO_INCREMENT for table `fishery_assets`
---
 ALTER TABLE `fishery_assets`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=135;
 
---
--- AUTO_INCREMENT for table `livestock_records`
---
 ALTER TABLE `livestock_records`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=157;
 
---
--- AUTO_INCREMENT for table `organizations`
---
 ALTER TABLE `organizations`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=111;
 
---
--- AUTO_INCREMENT for table `organization_members`
---
 ALTER TABLE `organization_members`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=75;
 
---
--- AUTO_INCREMENT for table `production_records`
---
 ALTER TABLE `production_records`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=229;
 
---
--- AUTO_INCREMENT for table `profiles`
---
 ALTER TABLE `profiles`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=161;
 
---
--- AUTO_INCREMENT for table `programs`
---
 ALTER TABLE `programs`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=109;
 
---
--- AUTO_INCREMENT for table `program_beneficiaries`
---
 ALTER TABLE `program_beneficiaries`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=240;
 
---
--- AUTO_INCREMENT for table `program_unit_allocations`
---
 ALTER TABLE `program_unit_allocations`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
---
--- AUTO_INCREMENT for table `sectors`
---
 ALTER TABLE `sectors`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
---
--- AUTO_INCREMENT for table `trainings`
---
 ALTER TABLE `trainings`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=111;
 
---
--- AUTO_INCREMENT for table `training_participants`
---
 ALTER TABLE `training_participants`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
 
---
--- AUTO_INCREMENT for table `users`
---
 ALTER TABLE `users`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
---
--- AUTO_INCREMENT for table `user_audit`
---
 ALTER TABLE `user_audit`
   MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
---
--- AUTO_INCREMENT for table `user_sectors`
---
 ALTER TABLE `user_sectors`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `assistance_records`
---
 ALTER TABLE `assistance_records`
   ADD CONSTRAINT `fk_ar_beneficiary` FOREIGN KEY (`program_beneficiary_id`) REFERENCES `program_beneficiaries` (`id`),
   ADD CONSTRAINT `fk_ar_recorded_by` FOREIGN KEY (`recorded_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_ar_type` FOREIGN KEY (`assistance_type_id`) REFERENCES `assistance_types` (`id`);
 
---
--- Constraints for table `damage_reports`
---
 ALTER TABLE `damage_reports`
   ADD CONSTRAINT `fk_dm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_dm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
@@ -2156,147 +1720,86 @@ ALTER TABLE `damage_reports`
   ADD CONSTRAINT `fk_dm_fishery_asset` FOREIGN KEY (`fishery_asset_id`) REFERENCES `fishery_assets` (`id`),
   ADD CONSTRAINT `fk_dm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
 
---
--- Constraints for table `equipment`
---
 ALTER TABLE `equipment`
   ADD CONSTRAINT `fk_eq_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_eq_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_eq_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`),
   ADD CONSTRAINT `fk_eq_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
 
---
--- Constraints for table `farming_profiles`
---
 ALTER TABLE `farming_profiles`
   ADD CONSTRAINT `fk_farming_profiles_barangay` FOREIGN KEY (`farm_barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_farming_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_farming_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
 
---
--- Constraints for table `farms`
---
 ALTER TABLE `farms`
   ADD CONSTRAINT `fk_farm_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_farm_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_farm_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
 
---
--- Constraints for table `fishery_assets`
---
 ALTER TABLE `fishery_assets`
   ADD CONSTRAINT `fk_fa_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_fa_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_fa_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
 
---
--- Constraints for table `fishery_profiles`
---
 ALTER TABLE `fishery_profiles`
   ADD CONSTRAINT `fk_fishery_profiles_barangay` FOREIGN KEY (`fishery_barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_fishery_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_fishery_profiles_profile` FOREIGN KEY (`id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
 
---
--- Constraints for table `livestock_records`
---
 ALTER TABLE `livestock_records`
   ADD CONSTRAINT `fk_ls_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_ls_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_ls_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
 
---
--- Constraints for table `notification_reads`
---
 ALTER TABLE `notification_reads`
   ADD CONSTRAINT `fk_nr_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
---
--- Constraints for table `organizations`
---
 ALTER TABLE `organizations`
   ADD CONSTRAINT `fk_org_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_org_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
 
---
--- Constraints for table `organization_members`
---
 ALTER TABLE `organization_members`
   ADD CONSTRAINT `fk_orgmem_org` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_orgmem_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE;
 
---
--- Constraints for table `production_records`
---
 ALTER TABLE `production_records`
   ADD CONSTRAINT `fk_pr_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_pr_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_pr_farm` FOREIGN KEY (`farm_id`) REFERENCES `farms` (`id`),
   ADD CONSTRAINT `fk_pr_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`);
 
---
--- Constraints for table `profiles`
---
 ALTER TABLE `profiles`
   ADD CONSTRAINT `fk_profiles_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_profiles_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
 
---
--- Constraints for table `programs`
---
 ALTER TABLE `programs`
   ADD CONSTRAINT `fk_programs_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
 
---
--- Constraints for table `program_beneficiaries`
---
 ALTER TABLE `program_beneficiaries`
   ADD CONSTRAINT `fk_pb_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`),
   ADD CONSTRAINT `fk_pb_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`),
   ADD CONSTRAINT `fk_pb_program` FOREIGN KEY (`program_id`) REFERENCES `programs` (`id`);
 
---
--- Constraints for table `settings`
---
 ALTER TABLE `settings`
   ADD CONSTRAINT `fk_settings_updated_by` FOREIGN KEY (`updated_by`) REFERENCES `users` (`id`);
 
---
--- Constraints for table `trainings`
---
 ALTER TABLE `trainings`
   ADD CONSTRAINT `fk_tr_barangay` FOREIGN KEY (`barangay_id`) REFERENCES `barangays` (`id`),
   ADD CONSTRAINT `fk_tr_created_by` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`);
 
---
--- Constraints for table `training_participants`
---
 ALTER TABLE `training_participants`
   ADD CONSTRAINT `fk_tp_profile` FOREIGN KEY (`profile_id`) REFERENCES `profiles` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_tp_training` FOREIGN KEY (`training_id`) REFERENCES `trainings` (`id`) ON DELETE CASCADE;
 
---
--- Constraints for table `users`
---
 ALTER TABLE `users`
   ADD CONSTRAINT `fk_users_deactivated_by` FOREIGN KEY (`deactivated_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
---
--- Constraints for table `user_audit`
---
 ALTER TABLE `user_audit`
   ADD CONSTRAINT `fk_user_audit_actor` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   ADD CONSTRAINT `fk_user_audit_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
---
--- Constraints for table `user_sectors`
---
 ALTER TABLE `user_sectors`
   ADD CONSTRAINT `fk_user_sectors_assigned_by` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_user_sectors_sector` FOREIGN KEY (`sector_id`) REFERENCES `sectors` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_user_sectors_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE;
 COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

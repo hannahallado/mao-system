@@ -6,6 +6,7 @@ class ProgramController extends Controller
         'name' => 'Program name', 'source_agency' => 'Source agency', 'year' => 'Year',
         'allocation_amount' => 'Allocation', 'target_beneficiaries' => 'Target beneficiaries',
         'start_date' => 'Start date', 'end_date' => 'End date', 'status' => 'Status',
+        'assistance_allocations' => 'Assistance items',
     ];
     private const FIELDS = [
         'name', 'description', 'objectives', 'source_agency', 'year', 'allocation_amount',
@@ -200,7 +201,7 @@ class ProgramController extends Controller
     {
         $allocationData = $this->input('assistance_allocations', []);
         if (!is_array($allocationData)) {
-            return;
+            throw new UnexpectedValueException('Program allocation data must be an array.');
         }
         foreach ($this->rowsToAllocations($allocationData) as $unit => $data) {
             Model::query(
@@ -215,8 +216,11 @@ class ProgramController extends Controller
     {
         $unitMap = [];
         foreach ($allocationData as $alloc) {
+            if (!is_array($alloc)) {
+                continue;
+            }
             $unit = $alloc['unit'] ?? null;
-            if (!$unit) {
+            if (!is_string($unit) || $unit === '') {
                 continue;
             }
             $unitMap[$unit] ??= ['amount' => 0, 'unit_value' => null];
@@ -329,9 +333,36 @@ class ProgramController extends Controller
         if ($clean['start_date'] && $clean['end_date'] && !isset($errors['end_date']) && $clean['end_date'] < $clean['start_date']) {
             $errors['end_date'][] = 'End date cannot be before the start date.';
         }
+        $allocationData = $this->input('assistance_allocations', []);
+        if (!is_array($allocationData)) {
+            $errors['assistance_allocations'][] = 'Assistance allocation data is invalid.';
+        } else {
+            $validUnits = array_values(array_filter(
+                array_column($this->assistanceTypes(), 'unit'),
+                static fn ($unit) => is_string($unit) && $unit !== ''
+            ));
+            foreach ($allocationData as $allocation) {
+                if (!is_array($allocation)) {
+                    $errors['assistance_allocations'][] = 'An assistance item is invalid.';
+                    continue;
+                }
+                $unit = $allocation['unit'] ?? null;
+                $quantity = $allocation['quantity'] ?? null;
+                $unitValue = $allocation['unit_value'] ?? '';
+                if (!is_string($unit) || !in_array($unit, $validUnits, true)) {
+                    $errors['assistance_allocations'][] = 'An assistance item has an invalid unit.';
+                }
+                if (!is_scalar($quantity) || !is_numeric($quantity) || (float) $quantity <= 0) {
+                    $errors['assistance_allocations'][] = 'Assistance item quantities must be greater than zero.';
+                }
+                if ($unitValue !== '' && (!is_scalar($unitValue) || !is_numeric($unitValue) || (float) $unitValue < 0)) {
+                    $errors['assistance_allocations'][] = 'Assistance item values cannot be negative.';
+                }
+            }
+        }
         if ($errors) {
             flash_errors($errors);
-            flash_old($data + ['assistance_allocations' => $_POST['assistance_allocations'] ?? []]);
+            flash_old($data + ['assistance_allocations' => $allocationData]);
             redirect($backTo);
         }
         return $clean;

@@ -7,7 +7,7 @@ $get = static fn (string $key, string $default = '') => $env[$key] ?? (getenv($k
 
 return [
     'app_name'        => 'Municipal Agriculture Office',
-    'debug'           => $get('APP_DEBUG', 'true') === 'true',
+    'debug'           => $get('APP_DEBUG', 'false') === 'true',
 
     'base_url'        => rtrim($get('BASE_URL', ''), '/'),
     'timezone'        => 'Asia/Manila',

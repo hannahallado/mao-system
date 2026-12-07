@@ -338,7 +338,7 @@ function confirm(message, onConfirm, onCancel = null) {
     return;
   }
   Promise.allSettled(animations.map((animation) => animation.finished)).then(done);
-  setTimeout(done, 1500);
+  setTimeout(done, 2000);
 })();
 
 
@@ -426,42 +426,50 @@ function confirm(message, onConfirm, onCancel = null) {
 
 
 (function () {
-  const accountLayout = document.querySelector(".account-settings-layout");
-  if (!accountLayout) return;
-
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const cleanups = new WeakMap();
 
-  accountLayout.addEventListener("shown.bs.tab", (event) => {
+  function slideIn(element, className) {
+    const previousCleanup = cleanups.get(element);
+    if (previousCleanup) {
+      element.removeEventListener("animationend", previousCleanup);
+      cleanups.delete(element);
+    }
+
+    element.classList.remove(className);
+    if (reduceMotion.matches) return;
+
+    void element.offsetWidth;
+    element.classList.add(className);
+    const finish = (animationEvent) => {
+      if (animationEvent.target !== element || animationEvent.animationName !== "pageContentUp") return;
+      element.classList.remove(className);
+      element.removeEventListener("animationend", finish);
+      cleanups.delete(element);
+    };
+    cleanups.set(element, finish);
+    element.addEventListener("animationend", finish);
+  }
+
+  document.addEventListener("shown.bs.tab", (event) => {
     const tab = event.target;
     if (!(tab instanceof Element) || !tab.matches('[data-bs-toggle="tab"]')) return;
 
     const selector = tab.getAttribute("data-bs-target");
     if (!selector || !selector.startsWith("#")) return;
 
-    const pane = accountLayout.querySelector(selector);
-    if (!pane) return;
-
-    const previousCleanup = cleanups.get(pane);
-    if (previousCleanup) {
-      pane.removeEventListener("animationend", previousCleanup);
-      cleanups.delete(pane);
+    const pane = document.getElementById(selector.slice(1));
+    if (pane && pane.classList.contains("tab-pane")) {
+      slideIn(pane, "tab-pane-slide-in");
     }
+  });
 
-    pane.classList.remove("account-tab-slide");
-    if (reduceMotion.matches) return;
+  document.addEventListener("show.bs.modal", (event) => {
+    const modal = event.target;
+    if (!(modal instanceof Element) || !modal.matches(".register-modal")) return;
 
-    void pane.offsetWidth;
-    pane.classList.add("account-tab-slide");
-
-    const finish = (animationEvent) => {
-      if (animationEvent.target !== pane || animationEvent.animationName !== "pageContentUp") return;
-      pane.classList.remove("account-tab-slide");
-      pane.removeEventListener("animationend", finish);
-      cleanups.delete(pane);
-    };
-    cleanups.set(pane, finish);
-    pane.addEventListener("animationend", finish);
+    const body = modal.querySelector(".modal-body");
+    if (body) slideIn(body, "modal-body-slide-in");
   });
 })();
 

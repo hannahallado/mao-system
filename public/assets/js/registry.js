@@ -72,7 +72,9 @@
             avatar.disabled = false;
             avatar.setAttribute("aria-label", "View profile photo of " + meta.name);
           }
-        } catch (e) {                           }
+        } catch (error) {
+          console.error("Could not read profile preview metadata.", error);
+        }
         metaEl.remove();
       }
 

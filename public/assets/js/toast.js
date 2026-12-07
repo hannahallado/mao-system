@@ -201,8 +201,12 @@
     if (!data) return;
     let list = [];
     try {
-      list = JSON.parse(data.textContent || "[]");
-    } catch (e) {}
+      const parsed = JSON.parse(data.textContent || "[]");
+      if (!Array.isArray(parsed)) throw new TypeError("Flash notification data must be an array.");
+      list = parsed;
+    } catch (error) {
+      console.error("Could not parse flash notification data.", error);
+    }
     data.remove();
 
     list.forEach((f, i) => setTimeout(() => show(f), 250 + i * 120));

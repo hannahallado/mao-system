@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(app|config|database|storage|tests)(/|$) - [F,NC,L]

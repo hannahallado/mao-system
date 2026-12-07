@@ -27,12 +27,8 @@
 
   function parseJson(root, id) {
     const el = root.querySelector(`#${id}`);
-    if (!el) return null;
-    try {
-      return JSON.parse(el.textContent);
-    } catch (e) {
-      return null;
-    }
+    if (!el) throw new Error(`Missing allocation data element: ${id}`);
+    return JSON.parse(el.textContent);
   }
 
   function init(root = document) {
@@ -49,8 +45,28 @@
     const addedItems = [];
 
 
-    const existing = parseJson(form, "program_allocations_data") || {};
-    const types = parseJson(form, "program_assistance_types") || {};
+    let existing;
+    let types;
+    try {
+      existing = parseJson(form, "program_allocations_data");
+      types = parseJson(form, "program_assistance_types");
+      if (!existing || typeof existing !== "object" || Array.isArray(existing) ||
+          !types || typeof types !== "object" || Array.isArray(types)) {
+        throw new Error("Allocation data must contain JSON objects.");
+      }
+    } catch (error) {
+      console.error("Could not initialize program allocation data.", error);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }, true);
+      form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((button) => {
+        button.disabled = true;
+      });
+      showAlert("Allocation details could not be loaded. Reopen this form before saving.");
+      return;
+    }
+
     Object.keys(existing).forEach((unit) => {
       const alloc = existing[unit] || {};
       const type = Object.values(types).find((t) => t && t.unit === unit);
@@ -89,7 +105,7 @@
               <input type="hidden" name="assistance_allocations[${idx}][type_name]" value="${escapeHtml(item.typeName || "")}">
               <input type="hidden" name="assistance_allocations[${idx}][unit]" value="${escapeHtml(item.unit || "")}">
               <input type="hidden" name="assistance_allocations[${idx}][quantity]" value="${item.quantity}">
-              <input type="hidden" name="assistance_allocations[${idx}][unit_value]" value="${item.unitValue || ""}">
+              <input type="hidden" name="assistance_allocations[${idx}][unit_value]" value="${item.unitValue !== null && item.unitValue !== undefined ? item.unitValue : ""}">
             </td>
           </tr>`;
       });
@@ -122,7 +138,8 @@
       const value = valueInput.value !== "" ? parseFloat(valueInput.value) : null;
 
       if (!typeId) return showAlert("Please select an assistance item");
-      if (!qty || qty <= 0) return showAlert("Please enter a valid quantity");
+      if (!Number.isFinite(qty) || qty <= 0) return showAlert("Please enter a valid quantity");
+      if (value !== null && (!Number.isFinite(value) || value < 0)) return showAlert("Please enter a valid value per unit");
       if (addedItems.find((item) => item.unit === unit && item.typeName === typeName)) {
         return showAlert("This item is already added");
       }

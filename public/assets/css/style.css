@@ -1372,7 +1372,7 @@ a.card:hover,
 
 .table-wrap {
   border: 1px solid var(--c-border);
-  border-radius: var(--r-lg);
+  border-radius: 0;
   overflow: hidden;
   background: var(--c-surface);
   box-shadow: var(--shadow-sm);
@@ -2414,7 +2414,7 @@ textarea.form-control {
 }
 
 .view-profile-modal .tab-pane.show.active {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .view-photo-lightbox {
@@ -4760,12 +4760,12 @@ a.stat-card:hover {
 
 
 .modal.fade {
-  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modal.fade .modal-dialog {
-  transform: translateY(32px);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(20px);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .modal.show .modal-dialog {
@@ -4803,6 +4803,10 @@ a.stat-card:hover {
 
 
 @media (prefers-reduced-motion: reduce) {
+  .modal.fade {
+    transition: none;
+  }
+
   .modal.fade .modal-dialog {
     transform: none;
     transition: none;
@@ -5189,8 +5193,9 @@ html {
   padding-top: 0;
 }
 
-.account-settings-layout .tab-pane.account-tab-slide {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+.tab-pane.tab-pane-slide-in,
+.register-modal .modal-body.modal-body-slide-in {
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .account-profile-edit-layout {
@@ -5924,7 +5929,7 @@ html {
 }
 
 .table-wrap {
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow: 0 2px 8px rgba(25, 65, 43, 0.04);
 }
 
@@ -6157,7 +6162,7 @@ body.page-enter::before {
   background: var(--c-sidebar);
   z-index: 2000;
   pointer-events: none;
-  animation: pageEnterCurtain 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+  animation: pageEnterCurtain 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
 }
 
 @keyframes pageEnterCurtain {
@@ -6175,7 +6180,7 @@ body.page-anim .app-content {
 }
 
 body.page-anim.page-sidebar-nav .app-content {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.page-anim .app-content > :is(
@@ -6186,6 +6191,7 @@ body.page-anim .app-content > :is(
   .dash-row,
   .table-card-header,
   .filter-bar,
+  .filter-results,
   .table-wrap,
   .list-footer,
   .tab-content,
@@ -6193,24 +6199,24 @@ body.page-anim .app-content > :is(
   .reg-section,
   .map-layout
 ) {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.page-anim .app-content > .account-settings-layout .account-profile-column,
 body.page-anim .app-content > .account-settings-layout .account-content-column {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.page-anim .app-content > .account-settings-layout .account-content-column {
-  animation-delay: 0.04s;
+  animation-delay: 0.02s;
 }
 
 body.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions) {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.page-anim .app-content .reports-panel {
-  animation: pageContentUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageContentUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body.page-anim.page-sidebar-nav .app-content > :is(
@@ -6221,6 +6227,7 @@ body.page-anim.page-sidebar-nav .app-content > :is(
   .dash-row,
   .table-card-header,
   .filter-bar,
+  .filter-results,
   .table-wrap,
   .list-footer,
   .tab-content,
@@ -6244,6 +6251,7 @@ body.page-enter.page-anim .app-content > :is(
   .dash-row,
   .table-card-header,
   .filter-bar,
+  .filter-results,
   .table-wrap,
   .list-footer,
   .tab-content,
@@ -6286,6 +6294,7 @@ body.page-anim .app-main {
     .dash-row,
     .table-card-header,
     .filter-bar,
+    .filter-results,
     .table-wrap,
     .list-footer,
     .tab-content,
@@ -6297,7 +6306,8 @@ body.page-anim .app-main {
   body.page-anim .app-content > .account-settings-layout .account-content-column,
   body.page-anim.page-sidebar-nav .app-content,
   body.page-anim .app-content .reports-panel,
-  .account-settings-layout .tab-pane.account-tab-slide,
+  .tab-pane.tab-pane-slide-in,
+  .register-modal .modal-body.modal-body-slide-in,
   body.page-anim .app-content > form > :is(.reg-top-row, .reg-section, .form-section, .form-actions),
   .view-profile-modal .tab-pane.show.active {
     animation: none;
