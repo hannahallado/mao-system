@@ -492,6 +492,7 @@ class SystemController extends Controller
     private function auditData(): array
     {
         $filters = [
+            'q'         => trim((string) $this->input('q', '')),
             'table'     => (string) $this->input('table', ''),
             'action'    => (string) $this->input('action', ''),
             'user_id'   => (string) $this->input('user_id', ''),
@@ -504,20 +505,49 @@ class SystemController extends Controller
 
         $where = [];
         $params = [];
-        if (isset($tables[$filters['table']]))    { $where[] = 'a.table_name = ?'; $params[] = $filters['table']; }
-        if (isset($actions[$filters['action']]))  { $where[] = 'a.action = ?';     $params[] = $filters['action']; }
-        if (isset($users[$filters['user_id']]))   { $where[] = 'a.user_id = ?';    $params[] = $filters['user_id']; }
+        if ($filters['table'] !== '' && isset($tables[$filters['table']])) {
+            $where[] = 'a.table_name = ?';
+            $params[] = $filters['table'];
+        } else {
+            $filters['table'] = '';
+        }
+        if ($filters['action'] !== '' && isset($actions[$filters['action']])) {
+            $where[] = 'a.action = ?';
+            $params[] = $filters['action'];
+        } else {
+            $filters['action'] = '';
+        }
+        if ($filters['user_id'] !== '' && isset($users[$filters['user_id']])) {
+            $where[] = 'a.user_id = ?';
+            $params[] = $filters['user_id'];
+        } else {
+            $filters['user_id'] = '';
+        }
+        if ($filters['q'] !== '') {
+            $where[] = "CAST(LOWER(CONCAT_WS(' ', COALESCE(u.full_name, 'System'), CAST(a.user_id AS CHAR), a.action,
+                CASE a.action WHEN 'create' THEN 'Created' WHEN 'update' THEN 'Updated' WHEN 'archive' THEN 'Archived deleted'
+                    WHEN 'override' THEN 'Duplicate override' ELSE '' END,
+                a.table_name, REPLACE(a.table_name, '_', ' '), CAST(a.record_id AS CHAR),
+                COALESCE(a.note, ''), COALESCE(a.old_values, ''), COALESCE(a.new_values, ''))) AS BINARY) LIKE CAST(? AS BINARY)";
+            $params[] = '%' . addcslashes(mb_strtolower($filters['q']), '%_\\') . '%';
+        }
         foreach (['date_from' => '>=', 'date_to' => '<='] as $k => $op) {
-            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $filters[$k])) { $where[] = "DATE(a.created_at) $op ?"; $params[] = $filters[$k]; }
-            else { $filters[$k] = ''; }
+            $date = DateTime::createFromFormat('!Y-m-d', $filters[$k]);
+            if ($date && $date->format('Y-m-d') === $filters[$k]) {
+                $where[] = "DATE(a.created_at) $op ?";
+                $params[] = $filters[$k];
+            } else {
+                $filters[$k] = '';
+            }
         }
         $sqlWhere = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 
         $perPage = 25;
-        $total = (int) Model::query('SELECT COUNT(*) FROM audit_logs a' . $sqlWhere, $params)->fetchColumn();
+        $from = ' FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id';
+        $total = (int) Model::query('SELECT COUNT(*)' . $from . $sqlWhere, $params)->fetchColumn();
         $pages = max(1, (int) ceil($total / $perPage));
         $page  = min(max(1, (int) $this->input('page', 1)), $pages);
-        $rows  = Model::raw('SELECT a.*, u.full_name FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id' . $sqlWhere
+        $rows  = Model::raw('SELECT a.*, u.full_name' . $from . $sqlWhere
             . ' ORDER BY a.created_at DESC, a.id DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage), $params);
 
         return ['filters' => $filters, 'tables' => $tables, 'auditUsers' => $users, 'actions' => $actions,

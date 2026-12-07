@@ -192,42 +192,21 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
 
 <?php elseif ($tab === 'audit'): ?>
     <?= Ui::tableCardHeader('Audit entries') ?>
-    <form method="get" action="<?= url('/system') ?>" class="filter-bar system-audit-filters">
-        <input type="hidden" name="tab" value="audit">
-        <div class="filter-field">
-            <label class="filter-label" for="auditFilterTable">Record type</label>
-            <select class="form-select" id="auditFilterTable" name="table">
-                <option value="">All record types</option>
-                <?php foreach ($tables as $t): ?><option value="<?= e($t) ?>" <?= $filters['table'] === $t ? 'selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $t))) ?></option><?php endforeach; ?>
-            </select>
-        </div>
-        <div class="filter-field">
-            <label class="filter-label" for="auditFilterAction">Action</label>
-            <select class="form-select" id="auditFilterAction" name="action">
-                <option value="">All actions</option>
-                <?php foreach ($actions as $k => $l): ?><option value="<?= e($k) ?>" <?= $filters['action'] === $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
-            </select>
-        </div>
-        <div class="filter-field">
-            <label class="filter-label" for="auditFilterUser">User</label>
-            <select class="form-select" id="auditFilterUser" name="user_id">
-                <option value="">All users</option>
-                <?php foreach ($auditUsers as $k => $l): ?><option value="<?= e($k) ?>" <?= $filters['user_id'] === (string) $k ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
-            </select>
-        </div>
-        <div class="filter-field">
-            <label class="filter-label" for="auditFilterFrom">From</label>
-            <input type="date" class="form-control" id="auditFilterFrom" name="date_from" value="<?= e($filters['date_from']) ?>">
-        </div>
-        <div class="filter-field">
-            <label class="filter-label" for="auditFilterTo">To</label>
-            <input type="date" class="form-control" id="auditFilterTo" name="date_to" value="<?= e($filters['date_to']) ?>">
-        </div>
-        <div class="system-audit-filter-actions">
-            <button class="btn btn-primary btn-sm" type="submit">Filter</button>
-            <?php if (array_filter($filters)): ?><a class="btn btn-sm btn-outline-danger filter-clear" href="<?= e($tabUrl('audit')) ?>"><i class="bi bi-x-lg" aria-hidden="true"></i> Clear filters</a><?php endif; ?>
-        </div>
-    </form>
+    <?php
+    $auditTableOptions = [];
+    foreach ($tables as $table) {
+        $auditTableOptions[$table] = ucwords(str_replace('_', ' ', $table));
+    }
+    ?>
+    <?= str_replace('</form>', '<input type="hidden" name="tab" value="audit"></form>', Ui::filterBar('/system?tab=audit', [
+        ['type' => 'search', 'name' => 'q', 'label' => 'Search audit logs', 'placeholder' => 'Search user, record, or details'],
+        ['name' => 'table', 'all' => 'All record types', 'options' => $auditTableOptions],
+        ['name' => 'action', 'all' => 'All actions', 'options' => $actions],
+        ['name' => 'user_id', 'all' => 'All users', 'options' => $auditUsers],
+        ['type' => 'date', 'name' => 'date_from', 'label' => 'From'],
+        ['type' => 'date', 'name' => 'date_to', 'label' => 'To'],
+    ], $filters, 'system-audit-filters')) ?>
+    <div class="filter-results" data-filter-results aria-live="polite" aria-busy="false">
     <?php
     $changes = function (array $r): string {
         $old = json_decode((string) $r['old_values'], true) ?: [];
@@ -255,7 +234,8 @@ $addUserButton = '<button type="button" class="btn btn-primary btn-sm" data-user
         ['label' => 'Record', 'render' => fn ($r) => e(ucwords(str_replace('_', ' ', $r['table_name']))) . ($r['record_id'] ? ' <span class="text-muted">#' . (int) $r['record_id'] . '</span>' : '')],
         ['label' => 'Details', 'render' => $changes],
     ], $result['data'], ['empty' => Ui::emptyState('No audit entries', 'Changes to records will be listed here.')]) ?>
-    <?= Ui::pagination($result, '/system', array_filter($filters) + ['tab' => 'audit']) ?>
+    <?= Ui::pagination($result, '/system', array_filter($filters, static fn ($value) => $value !== '') + ['tab' => 'audit']) ?>
+    </div>
 
 <?php elseif ($tab === 'backup'): ?>
     <div class="row g-3">

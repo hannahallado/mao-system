@@ -602,6 +602,11 @@ document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
     .forEach((sel) =>
       sel.addEventListener("change", () => form.requestSubmit()),
     );
+  form
+    .querySelectorAll('input[type="date"]')
+    .forEach((input) =>
+      input.addEventListener("change", () => form.requestSubmit()),
+    );
 });
 
 

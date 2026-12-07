@@ -50,23 +50,29 @@ class Ui
     }
 
 
-    public static function filterBar(string $action, array $fields, array $values = []): string
+    public static function filterBar(string $action, array $fields, array $values = [], string $class = ''): string
     {
-        $html = '<form method="get" action="' . e(url($action)) . '" class="filter-bar" data-auto-submit role="search">';
+        $html = '<form method="get" action="' . e(url($action)) . '" class="filter-bar'
+            . ($class !== '' ? ' ' . e($class) : '') . '" data-auto-submit role="search">';
         $active = false;
         foreach ($fields as $f) {
             $name = $f['name'];
             $val  = (string) ($values[$name] ?? '');
             $active = $active || $val !== '';
             if (($f['type'] ?? 'select') === 'search') {
-                $html .= '<div class="filter-field"><label class="filter-label" for="filter_search">Search records</label>'
+                $html .= '<div class="filter-field"><label class="filter-label" for="filter_search">' . e($f['label'] ?? 'Search records') . '</label>'
                     . '<div class="filter-search"><i class="bi bi-search" aria-hidden="true"></i>'
                     . '<input type="search" class="form-control" id="filter_search" name="' . e($name) . '" value="' . e($val)
                     . '" placeholder="' . e($f['placeholder'] ?? 'Search records…') . '" aria-label="' . e($f['placeholder'] ?? 'Search') . '"></div></div>';
                 continue;
             }
+            if (($f['type'] ?? '') === 'date') {
+                $html .= '<div class="filter-field"><label class="filter-label" for="filter_' . e($name) . '">' . e($f['label'] ?? $name) . '</label>'
+                    . '<input type="date" class="form-control" id="filter_' . e($name) . '" name="' . e($name) . '" value="' . e($val) . '"></div>';
+                continue;
+            }
             $allLabel = (string) ($f['all'] ?? 'All');
-            $fieldLabel = trim(preg_replace('/^All\s+/i', '', $allLabel) ?: $name);
+            $fieldLabel = $f['label'] ?? (trim(preg_replace('/^All\s+/i', '', $allLabel) ?: $name));
             $html .= '<div class="filter-field"><label class="filter-label" for="filter_' . e($name) . '">' . e($fieldLabel) . '</label>'
                 . '<select class="form-select" id="filter_' . e($name) . '" name="' . e($name) . '" aria-label="' . e($allLabel) . '">';
             $html .= '<option value="">' . e(ucwords($allLabel)) . '</option>';

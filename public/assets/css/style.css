@@ -3318,7 +3318,7 @@ a.report-row:hover .report-row-title {
 }
 
 .system-audit-filters {
-  grid-template-columns: repeat(3, minmax(150px, 1fr)) repeat(2, minmax(130px, 0.8fr)) auto;
+  grid-template-columns: minmax(210px, 2fr) repeat(3, minmax(130px, 1fr)) repeat(2, minmax(130px, 0.8fr)) auto;
 }
 
 .system-audit-filters .filter-field {
@@ -3329,13 +3329,6 @@ a.report-row:hover .report-row-title {
 .system-audit-filters .filter-field .form-select {
   width: 100%;
   min-width: 0;
-}
-
-.system-audit-filter-actions {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  white-space: nowrap;
 }
 
 @media (max-width: 1199px) {
