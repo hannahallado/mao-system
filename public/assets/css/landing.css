@@ -919,6 +919,7 @@ body.is-logging-in #loginModal .modal-box {
 #loginModal .login-restricted i {
   margin-right: 5px;
   font-size: 0.72rem;
+  color: var(--accent);
 }
 
 #loginModal .login-close-btn {
