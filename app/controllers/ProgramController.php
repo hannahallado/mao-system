@@ -26,21 +26,36 @@ class ProgramController extends Controller
         $editId      = (string) $this->input('edit', '');
         $editProgram = ctype_digit($editId) ? Program::withStats((int) $editId) : null;
         if ($editProgram && Auth::isAgriculturist()) {
-
-
             $editProgram = $this->formValues($editProgram);
         } else {
             $editProgram = null;
         }
 
+        $viewId = (string) $this->input('view', '');
+        $viewProgram = null;
+        $viewTab = (string) $this->input('tab', 'overview');
+        if (!in_array($viewTab, ['overview', 'beneficiaries', 'distributions'], true)) {
+            $viewTab = 'overview';
+        }
+        if ($viewId !== '') {
+            $viewProgram = ctype_digit($viewId) ? Program::withStats((int) $viewId) : null;
+            if (!$viewProgram) {
+                abort(404, 'Program not found.');
+            }
+        }
 
         $old = $_SESSION['old'] ?? [];
         $createProgram = [
             'start_date' => date('Y-m-d'),
+            'beneficiary_profile_ids' => $old['beneficiary_profile_ids'] ?? [],
         ];
         if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {
             $createProgram['allocations'] = $this->rowsToAllocations($old['assistance_allocations']);
         }
+        $selectedBeneficiaries = $editProgram['beneficiary_rows'] ?? [];
+        $beneficiaryProfiles = Auth::isAgriculturist()
+            ? $this->beneficiaryProfiles($selectedBeneficiaries)
+            : [];
         $openCreate = !$editProgram && (isset($_GET['create']) || isset($_SESSION['errors']));
 
         $this->view('programs/index', [
@@ -50,10 +65,14 @@ class ProgramController extends Controller
             'result'      => Program::search($filters, (int) $this->input('page', 1)),
             'years'       => Program::years(),
             'editProgram' => $editProgram,
+            'viewProgram' => $viewProgram,
+            'viewTab' => $viewTab,
             'createProgram' => $createProgram,
+            'beneficiaryProfiles' => $beneficiaryProfiles,
+            'selectedBeneficiaries' => $selectedBeneficiaries,
             'openCreate'  => $openCreate,
             'assistanceTypes' => $this->assistanceTypes(),
-            'scripts'     => ['js/list-modals.js', 'js/program-allocations.js'],
+            'scripts'     => ['js/list-modals.js', 'js/program-allocations.js', 'js/program-beneficiaries.js'],
         ]);
     }
 
@@ -65,7 +84,7 @@ class ProgramController extends Controller
 
     public function store(): void
     {
-        $clean = $this->check($this->formData(), '/programs?create=1');
+        [$clean, $beneficiaryProfileIds] = $this->check($this->formData(), '/programs?create=1');
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
@@ -74,6 +93,7 @@ class ProgramController extends Controller
 
 
             $this->saveAllocations((int) $id);
+            $this->syncBeneficiaries((int) $id, $beneficiaryProfileIds);
 
             AuditService::log('create', 'programs', $id, null, $row);
             $pdo->commit();
@@ -81,7 +101,7 @@ class ProgramController extends Controller
             $pdo->rollBack();
             throw $e;
         }
-        flash('success', 'Program ' . $row['program_no'] . ' created. Add its beneficiaries next.');
+        flash('success', 'Program ' . $row['program_no'] . ' created.');
         $this->redirect('/programs/' . $id . '?tab=beneficiaries');
     }
 
@@ -135,21 +155,19 @@ class ProgramController extends Controller
         if ($this->isAjax()) {
             $this->view('programs/_view_body', [
                 'program'       => $program,
+                'beneficiaries' => ProgramBeneficiary::forProgram((int) $program['id']),
                 'distributions' => AssistanceRecord::forProgram((int) $program['id']),
+                'activeTab'     => in_array($this->input('tab'), ['overview', 'beneficiaries', 'distributions'], true)
+                    ? $this->input('tab')
+                    : 'overview',
             ], null);
             return;
         }
 
-        $tab = in_array($this->input('tab'), ['overview', 'beneficiaries', 'distributions'], true) ? $this->input('tab') : 'overview';
-        $this->view('programs/show', [
-            'title'         => $program['name'],
-            'breadcrumbs'   => [['Home', '/home'], ['Programs', '/programs'], [$program['name'], null]],
-            'program'       => $program,
-            'tab'           => $tab,
-            'beneficiaries' => ProgramBeneficiary::forProgram((int) $program['id']),
-            'distributions' => AssistanceRecord::forProgram((int) $program['id']),
-            'scripts'       => ['js/beneficiary-picker.js', 'js/list-modals.js'],
-        ]);
+        $tab = in_array($this->input('tab'), ['overview', 'beneficiaries', 'distributions'], true)
+            ? $this->input('tab')
+            : 'overview';
+        $this->redirect('/programs?view=' . (int) $program['id'] . '&tab=' . urlencode((string) $tab));
     }
 
     public function edit(string $id): void
@@ -157,9 +175,13 @@ class ProgramController extends Controller
         $program = $this->findOr404($id);
 
         if ($this->isAjax()) {
+            $program = $this->formValues($program);
+            $selectedBeneficiaries = $program['beneficiary_rows'];
             $this->view('programs/_edit_body', [
-                'program'          => $this->formValues($program),
+                'program'          => $program,
                 'assistanceTypes'  => $this->assistanceTypes(),
+                'beneficiaryProfiles' => $this->beneficiaryProfiles($selectedBeneficiaries),
+                'selectedBeneficiaries' => $selectedBeneficiaries,
             ], null);
             return;
         }
@@ -173,7 +195,7 @@ class ProgramController extends Controller
 
         $fromList  = $this->input('back') === 'list';
         $backTo    = $fromList ? '/programs?edit=' . (int) $program['id'] : '/programs/' . $program['id'] . '/edit';
-        $clean = $this->check($this->formData(), $backTo);
+        [$clean, $beneficiaryProfileIds] = $this->check($this->formData(), $backTo, (int) $program['id']);
         $pdo = Database::connect();
         $pdo->beginTransaction();
         try {
@@ -182,6 +204,7 @@ class ProgramController extends Controller
 
             Model::query('DELETE FROM program_unit_allocations WHERE program_id = ?', [(int) $program['id']]);
             $this->saveAllocations((int) $program['id']);
+            $this->syncBeneficiaries((int) $program['id'], $beneficiaryProfileIds);
 
             [$old, $new] = AuditService::diff($program, $clean, array_keys($clean));
             if ($new) {
@@ -259,9 +282,18 @@ class ProgramController extends Controller
     private function formValues(array $program): array
     {
         $values = $program + $this->editData((int) $program['id']);
+        $beneficiaries = ProgramBeneficiary::forProgram((int) $program['id']);
+        $values['beneficiary_rows'] = $beneficiaries;
+        $values['beneficiary_profile_ids'] = array_map(
+            'strval',
+            array_column($beneficiaries, 'profile_id')
+        );
         $old = $_SESSION['old'] ?? [];
         if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {
             $values['allocations'] = $this->rowsToAllocations($old['assistance_allocations']);
+        }
+        if (isset($old['beneficiary_profile_ids']) && is_array($old['beneficiary_profile_ids'])) {
+            $values['beneficiary_profile_ids'] = $old['beneficiary_profile_ids'];
         }
         return $values;
     }
@@ -279,9 +311,37 @@ class ProgramController extends Controller
             'title'            => $title,
             'breadcrumbs'      => $crumbs,
             'program'          => $program,
+            'beneficiaryProfiles' => $this->beneficiaryProfiles($program['beneficiary_rows'] ?? []),
+            'selectedBeneficiaries' => $program['beneficiary_rows'] ?? [],
             'assistanceTypes' => $this->assistanceTypes(),
-            'scripts'          => ['js/program-allocations.js'],
+            'scripts'          => ['js/program-allocations.js', 'js/program-beneficiaries.js'],
         ]);
+    }
+
+    private function beneficiaryProfiles(array $selectedBeneficiaries = []): array
+    {
+        $options = [];
+        $profiles = Model::raw(
+            "SELECT id, last_name, first_name, middle_name, suffix
+             FROM profiles WHERE deleted_at IS NULL AND status = 'active'
+             ORDER BY last_name, first_name LIMIT 2000"
+        );
+        foreach ($profiles as $profile) {
+            $options[(int) $profile['id']] = [
+                'label' => Profile::fullName($profile),
+                'active' => true,
+            ];
+        }
+        foreach ($selectedBeneficiaries as $beneficiary) {
+            $profileId = (int) $beneficiary['profile_id'];
+            if (!isset($options[$profileId])) {
+                $options[$profileId] = [
+                    'label' => Profile::fullName($beneficiary),
+                    'active' => false,
+                ];
+            }
+        }
+        return $options;
     }
 
     private function findOr404(string $id): array
@@ -296,6 +356,7 @@ class ProgramController extends Controller
     private function formData(): array
     {
         $data = $this->only(self::FIELDS);
+        $data['beneficiary_profile_ids'] = $this->input('beneficiary_profile_ids', []);
         foreach (['name', 'source_agency', 'year', 'target_beneficiaries', 'status'] as $k) {
             $data[$k] = is_string($data[$k]) ? preg_replace('/\s+/', ' ', $data[$k]) : $data[$k];
         }
@@ -304,7 +365,7 @@ class ProgramController extends Controller
     }
 
 
-    private function check(array $data, string $backTo): array
+    private function check(array $data, string $backTo, ?int $programId = null): array
     {
         $v = Validator::make($data, [
             'name'                 => 'required|max:150',
@@ -320,6 +381,12 @@ class ProgramController extends Controller
         ], self::LABELS);
         $errors = $v->errors();
         $clean = $v->validated();
+        $beneficiaryProfileIds = $this->validateBeneficiarySelection(
+            $data['beneficiary_profile_ids'] ?? [],
+            $programId,
+            (string) ($data['status'] ?? ''),
+            $errors
+        );
 
         if (!isset($errors['year']) && $clean['year'] !== null && ((int) $clean['year'] < 2000 || (int) $clean['year'] > 2100)) {
             $errors['year'][] = 'Year must be between 2000 and 2100.';
@@ -365,6 +432,127 @@ class ProgramController extends Controller
             flash_old($data + ['assistance_allocations' => $allocationData]);
             redirect($backTo);
         }
-        return $clean;
+        return [$clean, $beneficiaryProfileIds];
+    }
+
+    private function validateBeneficiarySelection(mixed $selection, ?int $programId, string $programStatus, array &$errors): array
+    {
+        if (!is_array($selection)) {
+            $errors['beneficiary_profile_ids'][] = 'The beneficiary selection is invalid.';
+            return [];
+        }
+
+        $profileIds = [];
+        foreach ($selection as $value) {
+            if (!is_string($value) && !is_int($value)) {
+                $errors['beneficiary_profile_ids'][] = 'The beneficiary selection is invalid.';
+                continue;
+            }
+            $value = (string) $value;
+            if (!ctype_digit($value) || (int) $value < 1) {
+                $errors['beneficiary_profile_ids'][] = 'The beneficiary selection contains an invalid profile.';
+                continue;
+            }
+            $profileIds[] = (int) $value;
+        }
+        $profileIds = array_values(array_unique($profileIds));
+        if (count($profileIds) > 2000) {
+            $errors['beneficiary_profile_ids'][] = 'Select no more than 2,000 beneficiaries.';
+            return [];
+        }
+
+        $existingIds = $programId
+            ? array_map('intval', array_column(
+                Model::raw('SELECT profile_id FROM program_beneficiaries WHERE program_id = ? AND status <> "removed"', [$programId]),
+                'profile_id'
+            ))
+            : [];
+        if ($profileIds) {
+            $placeholders = implode(',', array_fill(0, count($profileIds), '?'));
+            $profiles = Model::raw(
+                "SELECT id, status FROM profiles WHERE deleted_at IS NULL AND id IN ($placeholders)",
+                $profileIds
+            );
+            $validProfiles = [];
+            foreach ($profiles as $profile) {
+                $validProfiles[(int) $profile['id']] = $profile['status'];
+            }
+            foreach ($profileIds as $profileId) {
+                if (!array_key_exists($profileId, $validProfiles)) {
+                    $errors['beneficiary_profile_ids'][] = 'One or more selected beneficiaries are no longer available.';
+                    continue;
+                }
+                if ($validProfiles[$profileId] !== 'active' && !in_array($profileId, $existingIds, true)) {
+                    $errors['beneficiary_profile_ids'][] = 'Only active profiles can be added as beneficiaries.';
+                    continue;
+                }
+                if ($programStatus === 'completed' && !in_array($profileId, $existingIds, true)) {
+                    $errors['beneficiary_profile_ids'][] = 'Completed programs cannot have new beneficiaries.';
+                }
+            }
+        }
+        return $profileIds;
+    }
+
+    private function syncBeneficiaries(int $programId, array $profileIds): void
+    {
+        $selected = array_fill_keys(array_map('intval', $profileIds), true);
+        $current = Model::raw(
+            'SELECT pb.id, pb.profile_id, pb.status,
+                    (SELECT COUNT(*) FROM assistance_records ar WHERE ar.program_beneficiary_id = pb.id) AS assistance_count
+             FROM program_beneficiaries pb
+             WHERE pb.program_id = ? AND pb.status <> "removed"',
+            [$programId]
+        );
+
+        foreach ($current as $beneficiary) {
+            $profileId = (int) $beneficiary['profile_id'];
+            if (isset($selected[$profileId]) || (int) $beneficiary['assistance_count'] > 0) {
+                continue;
+            }
+            ProgramBeneficiary::update((int) $beneficiary['id'], ['status' => 'removed']);
+            AuditService::log(
+                'archive',
+                'program_beneficiaries',
+                (int) $beneficiary['id'],
+                ['status' => $beneficiary['status']],
+                ['status' => 'removed']
+            );
+        }
+
+        foreach ($profileIds as $profileId) {
+            $existing = ProgramBeneficiary::findInProgram($programId, (int) $profileId);
+            if ($existing && $existing['status'] !== 'removed') {
+                continue;
+            }
+            if ($existing) {
+                $hasAssistance = (int) Model::query(
+                    'SELECT COUNT(*) FROM assistance_records WHERE program_beneficiary_id = ?',
+                    [(int) $existing['id']]
+                )->fetchColumn() > 0;
+                $status = $hasAssistance ? 'served' : 'identified';
+                ProgramBeneficiary::update((int) $existing['id'], ['status' => $status]);
+                AuditService::log(
+                    'update',
+                    'program_beneficiaries',
+                    (int) $existing['id'],
+                    ['status' => 'removed'],
+                    ['status' => $status]
+                );
+                continue;
+            }
+            $beneficiaryId = ProgramBeneficiary::insert([
+                'program_id' => $programId,
+                'profile_id' => (int) $profileId,
+                'status' => 'identified',
+            ]);
+            AuditService::log(
+                'create',
+                'program_beneficiaries',
+                $beneficiaryId,
+                null,
+                ['program_id' => $programId, 'profile_id' => (int) $profileId]
+            );
+        }
     }
 }

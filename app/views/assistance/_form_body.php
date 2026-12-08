@@ -11,12 +11,12 @@ $programSelected = $editing
     ? (string) $record['program_id']
     : (string) old('program_id', $programId);
 ?>
-<?= Ui::section('Who received what',
+<?= Ui::section('Distribution information',
     ($editing
-        ? '<div class="col-md-6"><label class="form-label">Program</label>'
+        ? '<div class="col-12"><label class="form-label">Program</label>'
           . '<div class="form-control bg-light" readonly>' . e($record['program_name']) . ' (' . e($record['program_no']) . ')</div></div>'
         : Ui::select('program_id', 'Program', $programs, ['value' => $programSelected, 'required' => true, 'col' => 'col-md-6']))
-  . '<div class="col-md-6"><label class="form-label" for="f_program_beneficiary_id">Beneficiary <span class="text-danger">*</span></label>'
+  . '<div class="' . ($editing ? 'col-12' : 'col-md-6') . '"><label class="form-label" for="f_program_beneficiary_id">Beneficiary <span class="text-danger">*</span></label>'
   . ($editing
         ? '<div class="form-control bg-light">' . e(Profile::fullName($record)) . ($record['barangay_name'] ? ' - ' . e($record['barangay_name']) : '') . '</div>'
         : '<select class="form-select' . (errors('program_beneficiary_id') ? ' is-invalid' : '') . '" id="f_program_beneficiary_id" name="program_beneficiary_id"'

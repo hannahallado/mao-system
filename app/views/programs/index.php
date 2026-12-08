@@ -53,10 +53,30 @@ $empty = $hasFilters
 
 
 $editing    = !empty($editProgram);
-$editBody   = $editing ? partial('programs/_edit_body', ['program' => $editProgram, 'assistanceTypes' => $assistanceTypes]) : '';
+$editBody   = $editing ? partial('programs/_edit_body', [
+    'program' => $editProgram,
+    'assistanceTypes' => $assistanceTypes,
+    'beneficiaryProfiles' => $beneficiaryProfiles,
+    'selectedBeneficiaries' => $selectedBeneficiaries,
+]) : '';
 
 
-$createBody = $canManage && !$editing ? partial('programs/_form', ['program' => $createProgram, 'assistanceTypes' => $assistanceTypes]) : '';
+$createBody = $canManage && !$editing ? partial('programs/_form', [
+    'program' => $createProgram,
+    'assistanceTypes' => $assistanceTypes,
+    'beneficiaryProfiles' => $beneficiaryProfiles,
+    'selectedBeneficiaries' => [],
+]) : '';
+$viewModalAttributes = '';
+if ($viewProgram) {
+    $viewModalAttributes = ' data-open-on-load="1"'
+        . ' data-name="' . e($viewProgram['name']) . '"'
+        . ' data-subtitle="' . e($viewProgram['program_no'] . ' · ' . $viewProgram['source_agency'] . ' · ' . $viewProgram['year']) . '"'
+        . ' data-url="' . e(url('/programs/' . (int) $viewProgram['id'])) . '"'
+        . ' data-tab="' . e($viewTab) . '"'
+        . ' data-edit-url="' . e(url('/programs/' . (int) $viewProgram['id'] . '/edit')) . '"'
+        . ' data-update-url="' . e(url('/programs/' . (int) $viewProgram['id'])) . '"';
+}
 ?>
 <?= Ui::pageHead('Programs') ?>
 <?= partial('programs/_tabs', ['active' => 'programs']) ?>
@@ -75,7 +95,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
 </div>
 
 
-<div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
+<div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true"<?= $viewModalAttributes ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="view-modal-header">
@@ -87,6 +107,7 @@ $createBody = $canManage && !$editing ? partial('programs/_form', ['program' => 
                     <span class="bar"></span><span class="bar"></span>
                 </button>
             </div>
+            <div class="view-modal-tabs" data-role="tabs"></div>
             <div class="modal-body" data-role="body"></div>
         </div>
     </div>

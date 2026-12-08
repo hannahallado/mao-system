@@ -64,6 +64,12 @@ if (empty($assistanceTypes)) {
 
 <?= Ui::section('Assistance items', $assistanceInputs) ?>
 
+<?= Ui::section('Beneficiaries', partial('programs/_beneficiaries', [
+    'program' => $program,
+    'beneficiaryProfiles' => $beneficiaryProfiles ?? [],
+    'selectedBeneficiaries' => $selectedBeneficiaries ?? [],
+])) ?>
+
 <?php                                                                                                  ?>
 <script type="application/json" id="program_allocations_data"><?= json_encode($allocations, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script type="application/json" id="program_assistance_types"><?= json_encode($assistanceTypes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
