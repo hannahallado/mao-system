@@ -3361,6 +3361,20 @@ a.report-row:hover .report-row-title {
   font-weight: 700;
 }
 
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/SourceSans3-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/SourceSans3-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+}
+
 .report-doc {
   padding: 28px 20px 20px;
   background: transparent;
@@ -5511,8 +5525,8 @@ html {
   }
 
   .table > thead > tr > th {
-    background: #eee !important;
-    color: #000;
+    background: #1e5c45 !important;
+    color: #fff;
   }
 
   .app-main {
@@ -5531,10 +5545,51 @@ html {
     border: 0;
     box-shadow: none;
     padding: 0;
+    font-family: "Source Sans 3", sans-serif;
+  }
+  .report-doc-head {
+    margin-bottom: 3mm;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .report-doc-office {
+    font-size: 9pt;
+  }
+  .report-doc-place {
+    font-size: 8pt;
+  }
+  .report-doc-title-print {
+    margin: 1mm 0 2mm;
+    font-size: 8pt;
+  }
+  .report-doc-meta {
+    display: block;
+    max-width: none;
+    margin: 2mm 0 0;
+    font-size: 7pt;
+  }
+  .report-doc-meta > div {
+    display: flex;
+    gap: 1mm;
+  }
+  .report-doc-meta dt {
+    flex: none;
+    font-size: 7pt;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .report-doc-meta dt::after {
+    content: ":";
+  }
+  .report-doc-meta dd {
+    margin: 0;
+    line-height: 1.2;
   }
   .report-card {
     border: 0;
     box-shadow: none;
+    overflow: visible;
+    container-type: normal;
   }
   .report-doc-title-print {
     display: block;
@@ -5547,7 +5602,34 @@ html {
     padding: 0;
   }
   .report-table {
-    font-size: 10px;
+    width: 100% !important;
+    max-width: 100%;
+    table-layout: fixed;
+    font-size: 7pt;
+  }
+  .report-table th,
+  .report-table td {
+    padding: 1.5mm !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .report-table > thead > tr > th,
+  .report-table > tbody > tr > td,
+  .report-table > tfoot > tr > th {
+    position: static;
+    font-size: 7pt;
+  }
+  .report-table > tbody > tr > td {
+    background: #fff !important;
+    color: #000;
+  }
+  .report-table > tfoot > tr > th {
+    background: #eef2ef !important;
+    color: #000;
+  }
+  .report-table th:first-child,
+  .report-table td:first-child {
+    width: 4%;
   }
   .report-table thead {
     display: table-header-group;
@@ -5560,13 +5642,26 @@ html {
     overflow: visible;
   }
   .report-doc-sign {
+    gap: 14mm;
+    margin-top: 8mm;
+    font-size: 7pt;
     break-inside: avoid;
+  }
+  .report-doc-sign > div {
+    width: 65mm;
+  }
+  .report-sign-label {
+    margin-bottom: 10mm;
+  }
+  .report-sign-line {
+    min-height: 4mm;
+    border-bottom-width: 0.2mm;
   }
 }
 
 @page {
   size: A4 landscape;
-  margin: 4mm 12mm 5mm;
+  margin: 4mm 8mm 5mm;
 
   @top-left-corner { content: none; }
   @top-left { content: none; }

@@ -482,6 +482,9 @@ function escapeHtml(text) {
 
 
 const filterRequests = new WeakMap();
+const appBasePath = document.currentScript?.src
+  ? new URL("../../", document.currentScript.src).pathname.replace(/\/$/, "")
+  : "";
 
 async function updateFilterResults(form, results) {
   filterRequests.get(form)?.abort();
@@ -489,6 +492,14 @@ async function updateFilterResults(form, results) {
   filterRequests.set(form, controller);
 
   const url = new URL(form.action, window.location.href);
+  if (
+    url.origin === window.location.origin &&
+    appBasePath &&
+    url.pathname !== appBasePath &&
+    !url.pathname.startsWith(appBasePath + "/")
+  ) {
+    url.pathname = appBasePath + url.pathname;
+  }
   const params = new URLSearchParams();
   new FormData(form).forEach((value, name) => {
     if (typeof value === "string" && value !== "") params.append(name, value);
@@ -530,7 +541,8 @@ async function updateFilterResults(form, results) {
     );
   } catch (error) {
     if (error.name !== "AbortError") {
-      Toast.error("Could not refresh the search results. Please try again.");
+      console.error("Could not refresh filter results; falling back to a full page request.", error);
+      window.location.assign(url.href);
     }
   } finally {
     if (filterRequests.get(form) === controller) {
@@ -570,6 +582,17 @@ document.querySelectorAll('input[type="search"]').forEach((input) => {
 
 document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
   let searchTimer;
+  if (form.matches(".system-audit-filters")) {
+    form.querySelector('input[type="search"]')?.addEventListener("input", () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => form.requestSubmit(), 400);
+    });
+    form
+      .querySelectorAll("select, input[type='date']")
+      .forEach((input) => input.addEventListener("change", () => form.requestSubmit()));
+    return;
+  }
+
   const results = form.nextElementSibling?.matches("[data-filter-results]")
     ? form.nextElementSibling
     : null;
