@@ -32,18 +32,38 @@
   }
 
 
-  function openView(btn) {
+  function openViewData(name, subtitle, url, editUrl, updateUrl, activeTab = "overview") {
     if (!viewEl) return;
-    viewEl.querySelector('[data-role="title"]').textContent = btn.dataset.name || "";
+    viewEl.querySelector('[data-role="title"]').textContent = name || "";
     const sub = viewEl.querySelector('[data-role="subtitle"]');
-    if (sub) sub.textContent = btn.dataset.subtitle || "";
-    viewEl.dataset.name = btn.dataset.name || "";
-    viewEl.dataset.editUrl = btn.dataset.editUrl || "";
-    viewEl.dataset.updateUrl = btn.dataset.updateUrl || "";
+    if (sub) sub.textContent = subtitle || "";
+    viewEl.dataset.name = name || "";
+    viewEl.dataset.editUrl = editUrl || "";
+    viewEl.dataset.updateUrl = updateUrl || "";
+    const tabsSlot = viewEl.querySelector('[data-role="tabs"]');
+    if (tabsSlot) tabsSlot.replaceChildren();
     modal(viewEl).show();
-    load(btn.dataset.url, viewEl.querySelector('[data-role="body"]')).then((ok) => {
-      if (ok && window.listModalAfterLoad) window.listModalAfterLoad(viewEl);
+    load(url, viewEl.querySelector('[data-role="body"]')).then((ok) => {
+      if (!ok) return;
+      const tabsNav = viewEl.querySelector('[data-role="body"] [data-role="tabs-nav"]');
+      if (tabsSlot && tabsNav) tabsSlot.appendChild(tabsNav);
+      if (activeTab !== "overview" && tabsSlot) {
+        const tabButton = tabsSlot.querySelector(`[data-bs-target="#tab-${activeTab}"]`);
+        if (tabButton) bootstrap.Tab.getOrCreateInstance(tabButton).show();
+      }
+      if (window.listModalAfterLoad) window.listModalAfterLoad(viewEl);
     });
+  }
+
+  function openView(btn) {
+    openViewData(
+      btn.dataset.name,
+      btn.dataset.subtitle,
+      btn.dataset.url,
+      btn.dataset.editUrl,
+      btn.dataset.updateUrl,
+      btn.dataset.tab || "overview",
+    );
   }
 
 
@@ -108,6 +128,17 @@
   }
   [viewEl, editEl, deleteEl].forEach((el) => {
     if (el && el.dataset.openOnLoad) {
+      if (el === viewEl) {
+        openViewData(
+          el.dataset.name,
+          el.dataset.subtitle,
+          el.dataset.url,
+          el.dataset.editUrl,
+          el.dataset.updateUrl,
+          el.dataset.tab || "overview",
+        );
+        return;
+      }
       if (el === editEl && window.setModalSaveChangesTracking) {
         const form = el.querySelector("form");
         const submit = form?.querySelector('[type="submit"]');

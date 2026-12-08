@@ -81,6 +81,7 @@ $router->post('/programs/{id}/beneficiaries/{bid}/remove', 'BeneficiaryControlle
 $router->get('/assistance',                       'AssistanceController@index');
 $router->get('/assistance/create',                'AssistanceController@create');
 $router->post('/assistance/check-duplicate',      'AssistanceController@checkDuplicate');
+$router->get('/assistance/programs/{id}/types',   'AssistanceController@programTypes');
 $router->post('/assistance',                      'AssistanceController@store');
 $router->get('/assistance/history',               'AssistanceController@history');
 $router->get('/profiles/{id}/assistance-history', 'AssistanceController@profileHistory');
