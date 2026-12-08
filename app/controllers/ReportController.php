@@ -36,6 +36,7 @@ class ReportController extends Controller
             'allSlugs'    => $allSlugs,
             'activeSlug'  => $activeSlug,
             'reportData'  => $reportData,
+            'searchValue' => mb_substr(trim((string) ($_GET['search'] ?? '')), 0, 80),
             'settings'    => Setting::all(),
             'breadcrumbs' => [['Home', '/home'], ['Reports', null]],
             'scripts'     => ['js/reports.js'],

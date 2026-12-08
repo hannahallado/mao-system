@@ -87,12 +87,16 @@ $recordCount = count($rows);
             <header class="report-card-head no-print">
                 <h2 class="report-card-title"><?= e($report['title']) ?></h2>
                 <div class="report-card-actions">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-report-action="pdf"
+                            data-filename="<?= e($exportName) ?>">
+                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Download PDF
+                    </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-report-action="excel"
                             data-filename="<?= e($exportName) ?>" data-sheet="<?= e(mb_substr($report['title'], 0, 31)) ?>">
                         <i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel
                     </button>
-                    <button type="button" class="btn btn-primary btn-sm" data-report-action="print" title="Print or save as PDF">
-                        <i class="bi bi-printer" aria-hidden="true"></i> PDF / Print
+                    <button type="button" class="btn btn-primary btn-sm" data-report-action="print" title="Print this report">
+                        <i class="bi bi-printer" aria-hidden="true"></i> Print
                     </button>
                 </div>
             </header>
@@ -106,7 +110,7 @@ $recordCount = count($rows);
                     <span class="reports-filter-label">Search records</span>
                     <span class="reports-filter-search-control">
                         <i class="bi bi-search" aria-hidden="true"></i>
-                        <input type="search" id="reportSearch" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
+                        <input type="search" id="reportSearch" name="search" value="<?= e($searchValue) ?>" placeholder="Search records…" autocomplete="off" aria-label="Search report records">
                     </span>
                 </div>
 
@@ -226,6 +230,8 @@ $recordCount = count($rows);
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js" defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 
 <script>
@@ -241,13 +247,20 @@ $recordCount = count($rows);
         el.addEventListener('change', function () { form.submit(); });
     });
 
-    form.querySelectorAll('input[type="date"], input[type="search"]').forEach(function (el) {
+    form.querySelectorAll('input[type="date"]').forEach(function (el) {
         el.addEventListener('change', function () { form.submit(); });
         el.addEventListener('input', function () {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(function () { form.submit(); }, 600);
         });
     });
+
+    const searchInput = document.getElementById('reportSearch');
+    if (searchInput) {
+        searchInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') event.preventDefault();
+        });
+    }
 })();
 
 
@@ -267,7 +280,7 @@ $recordCount = count($rows);
         });
 
         let noResult = tbody.querySelector('.report-search-empty');
-        if (!match && visible === 0) {
+        if (visible === 0) {
             if (!noResult) {
                 const cols = tbody.closest('table').querySelectorAll('thead th').length;
                 noResult = document.createElement('tr');
@@ -281,6 +294,8 @@ $recordCount = count($rows);
             noResult.style.display = 'none';
         }
     }
+
+    filterRows(searchInput.value);
 
     let debounce;
     searchInput.addEventListener('input', function () {
