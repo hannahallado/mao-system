@@ -34,7 +34,7 @@ $assistanceInputs = '<div class="col-md-4">'
 
 if (!empty($assistanceTypes)) {
     foreach ($assistanceTypes as $typeId => $typeData) {
-        $assistanceInputs .= '<option value="' . e($typeId) . '" data-unit="' . e($typeData['unit']) . '">'
+        $assistanceInputs .= '<option value="' . e($typeId) . '" data-name="' . e($typeData['name']) . '" data-unit="' . e($typeData['unit']) . '">'
             . e($typeData['name']) . ' (' . e($typeData['unit']) . ')'
             . '</option>';
     }
@@ -71,5 +71,4 @@ if (empty($assistanceTypes)) {
 ])) ?>
 
 <?php                                                                                                  ?>
-<script type="application/json" id="program_allocations_data"><?= json_encode($allocations, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
-<script type="application/json" id="program_assistance_types"><?= json_encode($assistanceTypes, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<script type="application/json" id="program_allocations_data"><?= json_encode((object) $allocations, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
