@@ -3,8 +3,9 @@
 (function () {
   const viewEl = document.getElementById("viewModal");
   const editEl = document.getElementById("editModal");
+  const createEl = document.getElementById("createModal");
   const deleteEl = document.getElementById("deleteModal");
-  if (!window.bootstrap || (!viewEl && !editEl && !deleteEl)) return;
+  if (!window.bootstrap || (!viewEl && !editEl && !createEl && !deleteEl)) return;
 
   const modal = (el) => bootstrap.Modal.getOrCreateInstance(el);
   const LOADING =
@@ -126,7 +127,7 @@
     const qs = params.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
-  [viewEl, editEl, deleteEl].forEach((el) => {
+  [viewEl, editEl, createEl, deleteEl].forEach((el) => {
     if (el && el.dataset.openOnLoad) {
       if (el === viewEl) {
         openViewData(
@@ -137,6 +138,10 @@
           el.dataset.updateUrl,
           el.dataset.tab || "overview",
         );
+        return;
+      }
+      if (el === createEl) {
+        modal(el).show();
         return;
       }
       if (el === editEl && window.setModalSaveChangesTracking) {

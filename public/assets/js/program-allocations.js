@@ -34,7 +34,6 @@
   function init(root = document) {
     const container = root.querySelector("#assistance_items_container");
     if (!container || container.dataset.allocInit) return;
-    container.dataset.allocInit = "1";
     const form = container.closest("form");
     const typeSelect = form?.querySelector("#assistance_type_select");
     const qtyInput = form?.querySelector("#assistance_qty");
@@ -46,13 +45,10 @@
 
 
     let existing;
-    let types;
     try {
       existing = parseJson(form, "program_allocations_data");
-      types = parseJson(form, "program_assistance_types");
-      if (!existing || typeof existing !== "object" || Array.isArray(existing) ||
-          !types || typeof types !== "object" || Array.isArray(types)) {
-        throw new Error("Allocation data must contain JSON objects.");
+      if (!existing || typeof existing !== "object" || Array.isArray(existing)) {
+        throw new Error("Allocation data must be a JSON object.");
       }
     } catch (error) {
       console.error("Could not initialize program allocation data.", error);
@@ -67,13 +63,14 @@
       return;
     }
 
+    container.dataset.allocInit = "1";
     Object.keys(existing).forEach((unit) => {
       const alloc = existing[unit] || {};
-      const type = Object.values(types).find((t) => t && t.unit === unit);
+      const type = [...typeSelect.options].find((option) => option.value && option.dataset.unit === unit);
       if (type) {
         addedItems.push({
           typeId: null,
-          typeName: type.name,
+          typeName: type.dataset.name,
           unit: unit,
           quantity: parseFloat(alloc.amount) || 0,
           unitValue: alloc.unit_value !== null && alloc.unit_value !== undefined ? parseFloat(alloc.unit_value) : null,
@@ -132,8 +129,9 @@
 
     addBtn.addEventListener("click", () => {
       const typeId = typeSelect.value;
-      const typeName = typeSelect.options[typeSelect.selectedIndex].text;
-      const unit = typeSelect.options[typeSelect.selectedIndex].getAttribute("data-unit");
+      const selectedType = typeSelect.options[typeSelect.selectedIndex];
+      const typeName = selectedType.dataset.name;
+      const unit = selectedType.dataset.unit;
       const qty = parseFloat(qtyInput.value);
       const value = valueInput.value !== "" ? parseFloat(valueInput.value) : null;
 
@@ -157,10 +155,15 @@
 
   window.initProgramAllocationForm = init;
 
-
+  const previousAfterLoad = window.listModalAfterLoad;
   window.listModalAfterLoad = (modal) => {
+    if (previousAfterLoad) previousAfterLoad(modal);
     if (modal && (modal.id === "editModal" || modal.id === "createModal")) init(modal);
   };
+
+  document.addEventListener("shown.bs.modal", (event) => {
+    if (event.target.matches("#createModal, #editModal")) init(event.target);
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

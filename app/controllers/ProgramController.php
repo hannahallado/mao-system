@@ -47,6 +47,7 @@ class ProgramController extends Controller
         $old = $_SESSION['old'] ?? [];
         $createProgram = [
             'start_date' => date('Y-m-d'),
+            'status' => 'planned',
             'beneficiary_profile_ids' => $old['beneficiary_profile_ids'] ?? [],
         ];
         if (isset($old['assistance_allocations']) && is_array($old['assistance_allocations'])) {
