@@ -330,16 +330,7 @@ class AssistanceController extends Controller
         if (!$profile) {
             abort(404, 'Profile not found.');
         }
-        $live = Profile::getLivelihoods((int) $profile['id']);
-        $profile['has_farming'] = $live['farming'] !== null;
-        $profile['has_fishery'] = $live['fishery'] !== null;
-        $this->view('assistance/profile-history', [
-            'title'       => 'Assistance History',
-            'breadcrumbs' => [['Home', '/home'], ['Programs', '/programs'], ['History', '/assistance/history'], [Profile::fullName($profile), null]],
-            'profile'     => $profile,
-            'records'     => AssistanceRecord::timelineForProfile((int) $profile['id']),
-            'menu_active' => '/assistance/history',
-        ]);
+        $this->redirect('/farmers?view=' . (int) $profile['id']);
     }
 
 

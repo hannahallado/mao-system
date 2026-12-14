@@ -88,7 +88,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
                 return $html . '</select></form>';
             }],
             ['label' => 'Assistance', 'class' => 'num', 'render' => fn ($r) => $r['assistance_count'] > 0
-                ? '<a href="' . e(url('/profiles/' . $r['profile_id'] . '/assistance-history')) . '">' . e($r['assistance_count']) . ' received</a>' : '<span class="text-muted">None yet</span>'],
+                ? '<a href="' . e(url('/farmers?view=' . $r['profile_id'])) . '">' . e($r['assistance_count']) . ' received</a>' : '<span class="text-muted">None yet</span>'],
             ['label' => 'Actions', 'class' => 'table-actions', 'render' => function ($r) use ($id) {
                 $name = Profile::fullName($r);
                 $give = Ui::action('Give aid', 'box-seam', ['href' => url('/assistance/create?program_id=' . $id . '&beneficiary=' . $r['id']),
@@ -111,7 +111,7 @@ $actions = Ui::statusBadge($program['status'], Program::STATUSES[$program['statu
         $dcols = [
             ['label' => 'Date', 'render' => fn ($r) => e(format_date($r['date_distributed']))],
             ['label' => 'Assistance ID', 'render' => fn ($r) => '<code>' . e($r['assistance_no']) . '</code>'],
-            ['label' => 'Beneficiary', 'render' => fn ($r) => '<a href="' . e(url('/profiles/' . $r['profile_id'] . '/assistance-history')) . '">' . e(Profile::fullName($r)) . '</a>'],
+            ['label' => 'Beneficiary', 'render' => fn ($r) => '<a href="' . e(url('/farmers?view=' . $r['profile_id'])) . '">' . e(Profile::fullName($r)) . '</a>'],
             ['label' => 'Assistance', 'key' => 'type_name'],
             ['label' => 'Quantity', 'class' => 'num', 'render' => fn ($r) => e(AssistanceRecord::qty($r))],
             ['label' => '', 'render' => fn ($r) => $r['duplicate_flag'] ? '<span title="' . e($r['override_reason']) . '">' . Ui::badge('Duplicate override', 'warning') . '</span>' : ''],
