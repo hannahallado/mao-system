@@ -42,7 +42,7 @@ $columns = [
             . ' data-url="' . e(url('/assistance/' . (int) $r['id'])) . '">'
             . '<code>' . e($r['assistance_no']) . '</code></button>' . $overrideIndicator . '</span>';
     }],
-    ['label' => 'Beneficiary', 'render' => fn ($r) => '<a class="fw-semibold" href="' . e(url('/profiles/' . $r['profile_id'] . '/assistance-history')) . '">' . e(Profile::fullName($r)) . '</a>'],
+    ['label' => 'Beneficiary', 'render' => fn ($r) => '<a class="fw-semibold" href="' . e(url('/farmers?view=' . $r['profile_id'])) . '">' . e(Profile::fullName($r)) . '</a>'],
     ['label' => 'Barangay', 'key' => 'barangay_name'],
     ['label' => 'Program', 'render' => fn ($r) => '<a href="' . e(url('/programs/' . $r['program_id'] . '?tab=distributions')) . '">' . e($r['program_name']) . '</a>'],
     ['label' => 'Assistance', 'key' => 'type_name'],

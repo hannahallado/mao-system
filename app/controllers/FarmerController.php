@@ -40,6 +40,15 @@ class FarmerController extends Controller
         $editId      = (string) $this->input('edit', '');
         $editProfile = ctype_digit($editId) ? $this->loadProfile((int) $editId) : null;
 
+        $viewId = (string) $this->input('view', '');
+        $viewProfile = null;
+        if ($viewId !== '') {
+            $viewProfile = ctype_digit($viewId) ? $this->loadProfile((int) $viewId) : null;
+            if (!$viewProfile) {
+                abort(404, 'Profile not found.');
+            }
+        }
+
         $this->view('farmers/index', [
             'title'            => 'Registry',
             'breadcrumbs'      => [['Home', '/home'], ['Registry', null]],
@@ -48,6 +57,7 @@ class FarmerController extends Controller
             'barangays'        => Lookup::barangays(),
             'openRegister'     => isset($_GET['register']) || ($duplicate['for'] ?? '') === 'register',
             'editProfile'      => $editProfile,
+            'viewProfile'      => $viewProfile,
             'duplicatePayload' => $duplicate['payload'] ?? null,
             'duplicateFor'     => $duplicate['for'] ?? null,
             'scripts'          => ['js/duplicate-guard.js', 'js/registry.js', 'js/profile-addresses.js'],
@@ -269,7 +279,7 @@ class FarmerController extends Controller
             return;
         }
 
-        $this->redirect('/farmers');
+        $this->redirect('/farmers?view=' . (int) $profile['id']);
     }
 
     public function photo(string $id): void

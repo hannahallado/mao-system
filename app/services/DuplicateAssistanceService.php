@@ -94,7 +94,7 @@ class DuplicateAssistanceService
             'meta'     => trim($qty . ' ' . ($r['unit'] ?? '')) . ' · ' . format_date($r['date_distributed']) . ' · ' . $r['assistance_no'],
             'reason'   => $reason,
             'strength' => $strength,
-            'url'      => url('/profiles/' . $profileId . '/assistance-history'),
+            'url'      => url('/farmers?view=' . $profileId),
         ];
     }
 }

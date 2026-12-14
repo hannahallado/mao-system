@@ -180,7 +180,12 @@ if ($editing) {
 </div>
 
 
-<div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true">
+<div class="modal fade register-modal view-profile-modal" id="viewModal" tabindex="-1" aria-labelledby="viewModalTitle" aria-hidden="true"<?= !empty($viewProfile)
+    ? ' data-open-on-load="1" data-name="' . e(Farmer::fullName($viewProfile)) . '"'
+        . ' data-url="' . e(url('/farmers/' . $viewProfile['id'])) . '"'
+        . ' data-edit-url="' . e(url('/farmers/' . $viewProfile['id'] . '/edit')) . '"'
+        . ' data-update-url="' . e(url('/farmers/' . $viewProfile['id'])) . '"'
+    : '' ?>>
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
 

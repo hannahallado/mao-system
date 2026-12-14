@@ -170,7 +170,7 @@ class DuplicateProfileService
             'meta'     => implode(' · ', $bits),
             'reason'   => $reason,
             'strength' => $strength,
-            'url'      => url('/profiles/' . $row['id']),
+            'url'      => url('/farmers?view=' . $row['id']),
         ];
     }
 }

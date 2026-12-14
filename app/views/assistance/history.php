@@ -24,7 +24,7 @@ $seg = fn (string $key, string $label) => '<li class="nav-item"><a class="nav-li
                 ['label' => 'Status', 'render' => fn ($r) => Ui::statusBadge($r['status'], Profile::STATUSES[$r['status']] ?? null)],
                 ['label' => 'Assistance received', 'class' => 'num', 'render' => fn ($r) => e($counts[$r['id']] ?? 0)],
                 ['label' => 'Actions', 'class' => 'table-actions', 'render' => fn ($r) => Ui::actions(
-                    Ui::action('History', 'clock-history', ['href' => url('/profiles/' . $r['id'] . '/assistance-history'), 'aria' => 'View assistance history of ' . Profile::fullName($r)])
+                    Ui::action('View profile', 'person', ['href' => url('/farmers?view=' . $r['id']), 'aria' => 'View profile of ' . Profile::fullName($r)])
                 )],
             ], $people, ['empty' => Ui::emptyState('No matching profiles', 'Check the spelling, or search by RSBSA/FishR number.')]) ?>
         <?php endif; ?>
@@ -46,7 +46,7 @@ $seg = fn (string $key, string $label) => '<li class="nav-item"><a class="nav-li
     <?php else: ?>
         <?= Ui::dataTable([
             ['label' => 'Date', 'render' => fn ($r) => e(format_date($r['date_distributed']))],
-            ['label' => 'Beneficiary', 'render' => fn ($r) => '<a class="fw-semibold" href="' . e(url('/profiles/' . $r['profile_id'] . '/assistance-history')) . '">' . e(Profile::fullName($r)) . '</a>'],
+            ['label' => 'Beneficiary', 'render' => fn ($r) => '<a class="fw-semibold" href="' . e(url('/farmers?view=' . $r['profile_id'])) . '">' . e(Profile::fullName($r)) . '</a>'],
             ['label' => 'Barangay', 'key' => 'barangay_name'],
             ['label' => 'Assistance', 'key' => 'type_name'],
             ['label' => 'Quantity', 'class' => 'num', 'render' => fn ($r) => e(AssistanceRecord::qty($r))],

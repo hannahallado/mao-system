@@ -3996,27 +3996,44 @@ a.stat-card:hover {
 }
 
 .timeline {
+  position: relative;
   list-style: none;
   margin: 0;
-  padding: 0 0 0 14px;
-  border-left: 2px solid var(--c-border);
+  padding: 0 0 0 28px;
+  border-left: 0;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--c-border);
 }
 
 .timeline > li {
   position: relative;
-  padding: 0 0 var(--sp-4) var(--sp-4);
+  padding: 0 0 var(--sp-4) 16px;
+}
+
+.timeline > li:last-child {
+  padding-bottom: 0;
 }
 
 .timeline > li::before {
   content: "";
   position: absolute;
-  left: -22px;
+  left: -21px;
   top: 4px;
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--c-primary);
-  border: 2px solid #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px var(--c-primary);
+  z-index: 1;
 }
 
 .dropdown-menu {

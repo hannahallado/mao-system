@@ -34,13 +34,13 @@ $beneficiaryColumns = [
         return $html . '</select></form>';
     }],
     ['label' => 'Assistance', 'class' => 'num', 'render' => fn ($row) => $row['assistance_count'] > 0
-        ? '<a href="' . e(url('/profiles/' . $row['profile_id'] . '/assistance-history')) . '">' . e($row['assistance_count']) . ' received</a>'
+        ? '<a href="' . e(url('/farmers?view=' . $row['profile_id'])) . '">' . e($row['assistance_count']) . ' received</a>'
         : '<span class="text-muted">None yet</span>'],
 ];
 $distributionColumns = [
     ['label' => 'Date', 'render' => fn ($row) => e(format_date($row['date_distributed']))],
     ['label' => 'Assistance ID', 'render' => fn ($row) => '<code>' . e($row['assistance_no']) . '</code>'],
-    ['label' => 'Beneficiary', 'render' => fn ($row) => '<a href="' . e(url('/profiles/' . $row['profile_id'] . '/assistance-history')) . '">' . e(Profile::fullName($row)) . '</a>'],
+    ['label' => 'Beneficiary', 'render' => fn ($row) => '<a href="' . e(url('/farmers?view=' . $row['profile_id'])) . '">' . e(Profile::fullName($row)) . '</a>'],
     ['label' => 'Assistance', 'key' => 'type_name'],
     ['label' => 'Quantity', 'class' => 'num', 'render' => fn ($row) => e(AssistanceRecord::qty($row))],
     ['label' => '', 'render' => fn ($row) => $row['duplicate_flag']

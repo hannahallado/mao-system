@@ -216,6 +216,9 @@
         modal(el).show();
       }
     });
+    if (viewEl.dataset.openOnLoad) {
+      openView({ dataset: viewEl.dataset });
+    }
   }
 })();
 
